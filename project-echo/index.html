@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Echo Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16181d; --muted:#5b606b; --line:#e6e7eb; --bg:#f6f6f4; --card:#fff;
+  --shop:#0f2a44; --shop-accent:#c4420c;
+  --echo:#6d4aff; --echo-soft:#f1edff; --echo-ink:#2b1a80;
+  --ok:#14975a; --ok-soft:#e7f6ee; --warn:#c77700; --warn-soft:#fff4e0; --bad:#d63c3c; --bad-soft:#fdecec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+
+/* ---------- mockup control bar (not part of the design) ---------- */
+.ctl{position:sticky;top:0;z-index:50;background:#111;color:#ddd;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:10px 20px;font-size:12px}
+.ctl b{color:#fff;font-weight:600;margin-right:4px}
+.seg{display:inline-flex;background:#222;border-radius:8px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:#c8c8c8;padding:5px 10px;border-radius:6px}
+.seg button.on{background:#fff;color:#111}
+
+/* ---------- retailer chrome (fictional store) ---------- */
+.top{background:var(--shop);color:#fff}
+.top .in{max-width:1200px;margin:auto;display:flex;align-items:center;gap:24px;padding:14px 20px}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--shop-accent)}
+.search{flex:1;background:#fff;border-radius:8px;padding:10px 14px;color:#6b6b6b}
+.icons{display:flex;gap:18px;font-size:13px;opacity:.9}
+.nav{background:#fff;border-bottom:1px solid var(--line)}
+.nav .in{max-width:1200px;margin:auto;display:flex;gap:22px;padding:11px 20px;font-weight:500;color:#333;overflow-x:auto;white-space:nowrap}
+.nav .in span.cur{color:var(--shop-accent)}
+.crumbs{max-width:1200px;margin:auto;padding:14px 20px;color:var(--muted);font-size:12px}
+
+/* ---------- PDP ---------- */
+.pdp{max-width:1200px;margin:auto;padding:0 20px 60px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.gallery{background:var(--card);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.hero{background:linear-gradient(#fafafa,#efefed);border-radius:10px;display:grid;place-items:center;aspect-ratio:1/1.05;position:relative}
+#heroImg{height:86%;width:100%;display:flex;justify-content:center}
+.hero svg{height:100%}
+.badge-energy{position:absolute;left:14px;top:14px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-weight:600;font-size:12px}
+.thumbs{display:flex;gap:10px}
+.thumbs div{flex:1;aspect-ratio:1;background:#f2f2f0;border-radius:8px;border:2px solid transparent}
+.thumbs div:first-child{border-color:var(--shop)}
+.buy{display:flex;flex-direction:column;gap:16px}
+.brand{color:var(--muted);font-weight:500;font-size:13px}
+h1{font-size:24px;line-height:1.25;letter-spacing:-.3px}
+.rating{color:var(--muted);font-size:13px}.rating b{color:#f5a623}
+.price{display:flex;align-items:baseline;gap:10px}
+.price .now{font-size:30px;font-weight:700}
+.price .was{color:var(--muted);text-decoration:line-through}
+.price .off{background:var(--shop-accent);color:#fff;font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500}
+.cart{display:flex;gap:10px}
+.cart button{flex:1;border:0;border-radius:10px;padding:15px;font-weight:600;font-size:15px}
+.cart .add{background:var(--shop-accent);color:#fff}
+.cart .fav{flex:0 0 52px;background:#fff;border:1px solid var(--line)}
+.ship{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:#444;display:grid;gap:6px}
+.specs{grid-column:1/-1;background:var(--card);border-radius:14px;padding:24px}
+.specs h2{font-size:17px;margin-bottom:12px}
+.specs table{width:100%;border-collapse:collapse}
+.specs td{padding:10px 0;border-bottom:1px solid var(--line)}
+.specs td:first-child{color:var(--muted);width:40%}
+.specs tr.hl td{background:var(--echo-soft)}
+.specs tr.hl td:first-child{padding-left:10px}
+.specs .why{color:var(--echo);font-size:12px;font-weight:600;margin-left:8px}
+
+/* ---------- ECHO ---------- */
+.echo-mark{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--echo-ink);font-size:13px}
+.echo-mark small{font-weight:500;color:var(--muted);font-size:11px}
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;padding:4px 10px;border-radius:999px}
+.v-ok{background:var(--ok-soft);color:var(--ok)}.v-warn{background:var(--warn-soft);color:var(--warn)}.v-bad{background:var(--bad-soft);color:var(--bad)}
+
+/* inline card */
+.echo-card{background:#fff;border:1px solid #ddd5ff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px -8px rgba(0,0,0,.18)}
+.echo-card .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:linear-gradient(90deg,var(--echo-soft),#fff)}
+.echo-card .bd{padding:14px 16px;display:grid;gap:12px}
+.echo-card .msg{font-size:15px;line-height:1.5}
+.echo-card .msg strong{font-weight:600}
+.profile{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);align-items:center}
+.profile span{background:#f4f4f6;border-radius:6px;padding:3px 7px;color:#444}
+.checks{display:grid;gap:7px}
+.check{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:start;font-size:13px}
+.check .ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;margin-top:1px}
+.check .ic.ok{background:var(--ok)}.check .ic.warn{background:var(--warn)}.check .ic.bad{background:var(--bad)}
+.check .val{color:var(--muted);font-size:12px;white-space:nowrap}
+.alt{display:flex;gap:12px;align-items:center;border:1px dashed #cfc4ff;border-radius:10px;padding:10px;background:#fbfaff}
+.alt .th{width:48px;height:56px;background:#f0f0ee;border-radius:6px;display:grid;place-items:center;flex:none}
+.alt .th svg{height:48px}
+.alt .tx{flex:1;font-size:12px;color:var(--muted)}
+.alt .tx b{display:block;color:var(--ink);font-size:13px}
+.alt a{background:var(--echo);color:#fff;text-decoration:none;font-weight:600;font-size:12px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+.echo-card .ft{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.echo-card .ft a{color:var(--echo);text-decoration:none;font-weight:500}
+.typing::after{content:"▍";color:var(--echo);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* top strip */
+.echo-strip{max-width:1200px;margin:0 auto 16px;padding:0 20px}
+.echo-strip .in{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #ddd5ff;border-radius:10px;padding:12px 16px;flex-wrap:wrap}
+.echo-strip .t{flex:1;min-width:240px;font-size:14px}
+.echo-strip a{color:var(--echo);font-weight:600;text-decoration:none;white-space:nowrap}
+
+/* floating */
+.echo-fab{position:fixed;right:22px;bottom:22px;z-index:40;width:360px;max-width:calc(100vw - 32px)}
+.echo-fab .pill{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--echo-ink);color:#fff;border:0;border-radius:999px;padding:10px 16px 10px 12px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}
+.echo-fab .pill .dot{width:10px;height:10px;border-radius:50%}
+.echo-fab .panel{display:none;margin-bottom:10px}
+.echo-fab.open .panel{display:block}
+
+[hidden]{display:none!important}
+@media (max-width:860px){
+  .pdp{grid-template-columns:1fr}
+  .icons{display:none}
+  .hero{aspect-ratio:1/0.9}
+}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <span><b>Project Echo</b> mockup</span>
+  <span>Scenario <span class="seg" id="sc">
+    <button data-v="bad" class="on">Too small</button><button data-v="warn">Partial fit</button><button data-v="ok">Good fit</button>
+  </span></span>
+  <span>Placement <span class="seg" id="pl">
+    <button data-v="inline" class="on">Inline card</button><button data-v="strip">Top strip</button><button data-v="fab">Floating</button>
+  </span></span>
+</div>
+
+<header class="top"><div class="in">
+  <div class="logo">kelvin<span>.</span></div>
+  <div class="search">Search appliances, brands…</div>
+  <div class="icons"><span>Stores</span><span>Account</span><span>Cart (0)</span></div>
+</div></header>
+<nav class="nav"><div class="in">
+  <span class="cur">Refrigerators</span><span>Washing Machines</span><span>Dishwashers</span><span>Ovens</span><span>Dryers</span><span>Freezers</span><span>Small Appliances</span>
+</div></nav>
+<div class="crumbs">Home / White Goods / Refrigerators / <span id="crumb"></span></div>
+
+<div class="echo-strip" id="strip" hidden><div class="in">
+  <span class="echo-mark">◉ Echo</span>
+  <span id="stripVerdict"></span>
+  <span class="t" id="stripText"></span>
+  <a href="#" id="stripLink"></a>
+</div></div>
+
+<main class="pdp">
+  <section class="gallery">
+    <div class="hero"><span class="badge-energy" id="energyBadge"></span><div id="heroImg"></div></div>
+    <div class="thumbs"><div></div><div></div><div></div><div></div></div>
+  </section>
+
+  <section class="buy">
+    <div>
+      <div class="brand">KELVIN HOME</div>
+      <h1 id="title"></h1>
+      <div class="rating"><b>★★★★☆</b> <span id="reviews"></span></div>
+    </div>
+    <div class="price"><span class="now" id="price"></span><span class="was" id="was"></span><span class="off" id="off"></span></div>
+    <div class="chips" id="chips"></div>
+
+    <div id="inlineSlot"></div>
+
+    <div class="cart"><button class="add">Add to cart</button><button class="fav">♡</button></div>
+    <div class="ship">
+      <span>🚚 Free delivery &amp; installation · Tue, 18 Nov</span>
+      <span>♻️ We take your old fridge away for free</span>
+      <span>🛡️ 3-year manufacturer warranty</span>
+    </div>
+  </section>
+
+  <section class="specs">
+    <h2>Specifications</h2>
+    <table id="specTable"></table>
+  </section>
+</main>
+
+<div class="echo-fab" id="fab" hidden>
+  <div class="panel" id="fabPanel"></div>
+  <button class="pill" id="fabPill"><span class="dot" id="fabDot"></span><span id="fabText"></span></button>
+</div>
+
+<script>
+// What the shopper told the Poltio finder earlier in the session
+const PROFILE = ['5 people at home','Open-plan kitchen','Energy bills matter','Budget ≤ €1,500'];
+
+const fridge = (type, w = 220) => {
+  const steel = `<defs><linearGradient id="s${type}" x1="0" x2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset=".5" stop-color="#f4f5f6"/><stop offset="1" stop-color="#c9cdd1"/></linearGradient></defs>`;
+  const f = `url(#s${type})`, h = '#9aa0a6';
+  const body = {
+    bottom: `<rect x="10" y="5" width="140" height="290" rx="8" fill="${f}" stroke="#b5babf"/>
+             <line x1="10" y1="190" x2="150" y2="190" stroke="#b5babf" stroke-width="2"/>
+             <rect x="132" y="40" width="5" height="70" rx="2" fill="${h}"/><rect x="132" y="210" width="5" height="45" rx="2" fill="${h}"/>`,
+    french: `<rect x="5" y="5" width="190" height="290" rx="8" fill="${f}" stroke="#b5babf"/>
+             <line x1="100" y1="5" x2="100" y2="185" stroke="#b5babf" stroke-width="2"/>
+             <line x1="5" y1="185" x2="195" y2="185" stroke="#b5babf" stroke-width="2"/>
+             <rect x="88" y="50" width="5" height="80" rx="2" fill="${h}"/><rect x="107" y="50" width="5" height="80" rx="2" fill="${h}"/>
+             <rect x="60" y="200" width="80" height="5" rx="2" fill="${h}"/>
+             <rect x="28" y="40" width="40" height="22" rx="3" fill="#2b2f33"/><text x="48" y="55" font-size="10" fill="#7ee0ff" text-anchor="middle" font-family="Inter">3°C</text>`,
+    side:   `<rect x="5" y="5" width="190" height="290" rx="8" fill="${f}" stroke="#b5babf"/>
+             <line x1="90" y1="5" x2="90" y2="295" stroke="#b5babf" stroke-width="2"/>
+             <rect x="78" y="70" width="5" height="120" rx="2" fill="${h}"/><rect x="97" y="70" width="5" height="120" rx="2" fill="${h}"/>
+             <rect x="25" y="45" width="42" height="55" rx="4" fill="#3a3f44"/><rect x="36" y="80" width="20" height="12" rx="2" fill="#555"/>`
+  }[type];
+  const vb = type === 'bottom' ? '0 0 160 300' : '0 0 200 300';
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${steel}${body}</svg>`;
+};
+
+const PICK = { name:'Kelvin FrostLine 560 French Door', meta:'560 L · 35 dB · A · €1,299 · 96% match', img:'french' };
+
+const S = {
+  bad: {
+    title:'Kelvin Frost 320 Bottom-Freezer Fridge, 320 L, Stainless', crumb:'Frost 320', img:'bottom',
+    price:'€649', was:'€749', off:'-13%', energy:'B', reviews:'4.3 · 812 reviews',
+    chips:['320 L','No Frost','37 dB','Energy B','60 cm wide'],
+    verdict:['v-bad','Might be too small'], short:'Might be too small for 5 people',
+    msg:`<strong>This one might be too small for your household.</strong> You mentioned 5 people live with you, and at 320 L you’d likely run out of space well before the next weekly shop. It’s nicely quiet for your open-plan kitchen, though.`,
+    checks:[['bad','Capacity','320 L · 5 people need ~500 L+'],['ok','Noise','37 dB · quiet enough'],['ok','Energy','Class B'],['ok','Budget','€649']],
+    alt:PICK, altLabel:'See our pick', hl:'Total capacity',
+    specs:[['Total capacity','320 L'],['Fridge / Freezer','230 L / 90 L'],['Noise level','37 dB'],['Energy class','B'],['Dimensions (H×W×D)','186 × 60 × 66 cm'],['Defrost','No Frost']]
+  },
+  warn: {
+    title:'Kelvin MaxCool 540 Side-by-Side Fridge, 540 L, Water Dispenser', crumb:'MaxCool 540', img:'side',
+    price:'€1,099', was:'€1,249', off:'-12%', energy:'E', reviews:'4.1 · 356 reviews',
+    chips:['540 L','Water dispenser','43 dB','Energy E','91 cm wide'],
+    verdict:['v-warn','Fits, with trade-offs'], short:'Right size, but loud for an open kitchen',
+    msg:`<strong>The size is right for 5, but there are two trade-offs.</strong> At 43 dB you’ll hear it from the living area of an open-plan kitchen, and its E energy rating adds about €60 a year to your bill compared with our pick.`,
+    checks:[['ok','Capacity','540 L · fits 5 people'],['warn','Noise','43 dB · audible in open plan'],['warn','Energy','Class E · ~€60/yr more'],['ok','Budget','€1,099']],
+    alt:PICK, altLabel:'Compare', hl:'Noise level',
+    specs:[['Total capacity','540 L'],['Fridge / Freezer','355 L / 185 L'],['Noise level','43 dB'],['Energy class','E'],['Dimensions (H×W×D)','178 × 91 × 72 cm'],['Defrost','No Frost']]
+  },
+  ok: {
+    title:'Kelvin FrostLine 560 French Door Fridge, 560 L, Inverter', crumb:'FrostLine 560', img:'french',
+    price:'€1,299', was:'€1,499', off:'-13%', energy:'A', reviews:'4.7 · 1,204 reviews',
+    chips:['560 L','French door','35 dB','Energy A','84 cm wide'],
+    verdict:['v-ok','Great fit for you'], short:'This is the one we picked for you',
+    msg:`<strong>This is the one we picked for you.</strong> 560 L comfortably holds a weekly shop for 5, and at 35 dB it’s quieter than a library, so it won’t compete with conversation in your open-plan kitchen. Class A also keeps running costs low.`,
+    checks:[['ok','Capacity','560 L · fits 5 people'],['ok','Noise','35 dB · whisper quiet'],['ok','Energy','Class A'],['ok','Budget','€1,299']],
+    alt:null, hl:'Total capacity',
+    specs:[['Total capacity','560 L'],['Fridge / Freezer','380 L / 180 L'],['Noise level','35 dB'],['Energy class','A'],['Dimensions (H×W×D)','182 × 84 × 70 cm'],['Defrost','No Frost']]
+  }
+};
+
+const ICON = {ok:'✓', warn:'!', bad:'✕'};
+let sc = 'bad', pl = 'inline';
+const $ = id => document.getElementById(id);
+
+function card(d, compact){
+  const alt = d.alt ? `<div class="alt"><div class="th">${fridge(d.alt.img)}</div>
+      <div class="tx"><b>${d.alt.name}</b>${d.alt.meta}</div><a href="#">${d.altLabel} →</a></div>` : '';
+  return `<div class="echo-card">
+    <div class="hd"><span class="echo-mark">◉ Echo <small>by Poltio</small></span><span class="verdict ${d.verdict[0]}">${d.verdict[1]}</span></div>
+    <div class="bd">
+      <div class="profile">Based on your answers: ${PROFILE.map(p=>`<span>${p}</span>`).join('')}</div>
+      <p class="msg typing" id="msg"></p>
+      <div class="checks">${d.checks.map(c=>`<div class="check"><span class="ic ${c[0]}">${ICON[c[0]]}</span><span>${c[1]}</span><span class="val">${c[2]}</span></div>`).join('')}</div>
+      ${alt}
+    </div>
+    <div class="ft"><a href="#">Edit my answers</a><a href="#" style="color:var(--muted)">Hide for this visit</a></div>
+  </div>`;
+}
+
+// Simulates the LLM text streaming in, once per render
+let timer;
+function stream(html){
+  const el = $('msg'); if(!el) return;
+  clearInterval(timer);
+  const plain = html.replace(/<[^>]+>/g,''); let i = 0;
+  timer = setInterval(()=>{
+    i += 3;
+    if(i >= plain.length){ clearInterval(timer); el.innerHTML = html; el.classList.remove('typing'); return; }
+    el.textContent = plain.slice(0,i);
+  }, 14);
+}
+
+function render(){
+  const d = S[sc];
+  $('title').textContent = d.title; $('crumb').textContent = d.crumb;
+  $('price').textContent = d.price; $('was').textContent = d.was; $('off').textContent = d.off;
+  $('reviews').textContent = d.reviews; $('energyBadge').textContent = 'Energy ' + d.energy;
+  $('heroImg').innerHTML = fridge(d.img);
+  $('chips').innerHTML = d.chips.map(c=>`<span>${c}</span>`).join('');
+  $('specTable').innerHTML = d.specs.map(r=> r[0]===d.hl && sc!=='ok'
+    ? `<tr class="hl"><td>${r[0]}</td><td>${r[1]}<span class="why">◉ Echo: ${d.checks.find(c=>c[0]!=='ok')[2].split('·')[1].trim()}</span></td></tr>`
+    : `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+  $('inlineSlot').innerHTML = pl==='inline' ? card(d) : '';
+  $('strip').hidden = pl!=='strip';
+  $('fab').hidden = pl!=='fab';
+
+  if(pl==='strip'){
+    $('stripVerdict').className = 'verdict ' + d.verdict[0]; $('stripVerdict').textContent = d.verdict[1];
+    $('stripText').innerHTML = d.msg.replace(/<\/?strong>/g,'').split('. ').slice(0,2).join('. ').replace(/\.?$/,'.');
+    $('stripLink').textContent = d.alt ? 'See our pick: FrostLine 560 →' : 'Why it fits →';
+  }
+  if(pl==='fab'){
+    $('fabPanel').innerHTML = card(d);
+    $('fabText').textContent = 'Echo · ' + d.short;
+    $('fabDot').style.background = {ok:'#3ddc84',warn:'#ffb020',bad:'#ff5a5a'}[sc];
+    $('fab').classList.remove('open');
+  }
+  stream(d.msg);
+}
+
+const qs = new URLSearchParams(location.search);
+sc = qs.get('sc') ?? sc; pl = qs.get('pl') ?? pl;
+for (const [id, v] of [['sc', sc], ['pl', pl]]) [...$(id).children].forEach(x=>x.classList.toggle('on', x.dataset.v===v));
+
+$('fabPill').onclick = () => { $('fab').classList.toggle('open'); if($('fab').classList.contains('open')) stream(S[sc].msg); };
+for (const [id, set] of [['sc', v=>sc=v], ['pl', v=>pl=v]]) {
+  $(id).onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    [...$(id).children].forEach(x=>x.classList.toggle('on', x===b));
+    set(b.dataset.v); render();
+  };
+}
+render();
+if (qs.has('open')) $('fab').classList.add('open');
+</script>
+</body>
+</html>
