@@ -88,7 +88,8 @@
 
   /* ---------- Panel ---------- */
   let el, thread, S;
-  const fresh = () => ({ cat: null, budget: null, asked: 0, busy: false });
+  const fresh = () => ({ cat: null, budget: null, asked: 0, skipped: [], current: null, told: false, said: [], n: null });
+  const MAX_Q = 4; // guided, but never an interrogation
 
   function build() {
     el = document.createElement('div');
@@ -124,9 +125,14 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden) close(); });
   }
 
-  function open(query) {
+  /* mode 'drop': centred dropdown under the header search bar; 'side': drawer from the right. */
+  function open(query, mode = 'side') {
     if (!el) build();
     if (el.hidden) { S = fresh(); thread.innerHTML = ''; renderChips(); setQR([]); }
+    el.classList.toggle('ak--drop', mode === 'drop');
+    el.classList.toggle('ak--side', mode !== 'drop');
+    const bar = document.querySelector('[data-ak-form]');
+    if (mode === 'drop' && bar) el.style.setProperty('--ak-top', Math.max(8, bar.getBoundingClientRect().bottom + 8) + 'px');
     el.hidden = false;
     document.documentElement.classList.add('ak-open');
     if (query) handle(query);
@@ -190,6 +196,7 @@
       const rq = refine && S.cat && missing().map(Q).find(x => x.short.toLowerCase() === refine[1]);
       if (rq) return nextFor(rq);
       if (text === 'Show similar options') return results();
+      if (text === 'Skip this question') { if (S.current) S.skipped.push(S.current); return next(); }
       if (/^(start over|reset|new search)/.test(lower)) { S = fresh(); renderChips(); return bot(bb => say(bb, 'Fresh start. What are you looking for?')); }
       if (/^show (me )?(the )?results|^skip/.test(lower)) return results();
       if (/cheaper|less expensive|budget/.test(lower) && S.cat && !/\$?\d/.test(lower)) { const top = topList(); S.budget = Math.max(5, Math.floor((top[0] ? top[0].price : 20) - 1)); renderChips(); return results(); }
@@ -197,7 +204,7 @@
       if (r.cat) S.cat = r.cat;
       if (r.budget) S.budget = r.budget;
       const learned = Object.entries(r.a).filter(([k]) => Q(k));
-      learned.forEach(([k, v]) => State.setAnswer(k, v, 'search')); // every search adds to the profile
+      learned.forEach(([k, v]) => { State.setAnswer(k, v, 'search'); S.said.push(k); }); // every search adds to the profile
       renderChips();
 
       if (r.exact) {
@@ -230,28 +237,40 @@
     return d;
   }
 
-  const missing = () => { const a = State.getAnswers(); return root.Match.keysFor(S.cat).filter(k => !a[k]); };
-  const known = () => root.Match.keysFor(S.cat).length - missing().length;
+  // lips have only two product keys, so make-up style (a ranking boost) joins the guided questions there
+  const asks = () => root.Match.keysFor(S.cat).concat(S.cat === 'lips' ? ['style'] : []);
+  const missing = () => { const a = State.getAnswers(); return asks().filter(k => !a[k] && !S.skipped.includes(k)); };
+  const fitCount = () => { const a = State.getAnswers(); return topList().filter(p => root.Match.tier(p, a) === 'great').length; };
 
-  /* Ask only what's missing, at most two questions, then show results. */
+  /* Guided: walk the shopper through what's still unknown for this category (up to MAX_Q),
+     one question at a time, showing how the shortlist narrows. Profile answers are never re-asked. */
   async function next() {
     const gap = missing();
-    if (known() >= 2 || S.asked >= 2 || !gap.length) return results();
+    if (!gap.length || S.asked >= MAX_Q) { S.current = null; return results(); }
     const q = Q(gap[0]);
-    S.asked++;
+    const total = Math.min(S.asked + gap.length, MAX_Q);
+    S.asked++; S.current = q.key;
+    const a = State.getAnswers();
+    const fromProfile = !S.told && root.Match.keysFor(S.cat).filter(k => a[k] && !S.said.includes(k)).map(k => label(k, a[k]).toLowerCase());
+    S.told = true;
+    const n = fitCount(), all = topList().length, prev = S.n; S.n = n;
     await bot(async bb => {
-      await say(bb, S.asked === 1 ? 'One quick question so I pick the right ones:' : 'And one more:');
+      if (fromProfile && fromProfile.length) await say(bb, `From your profile I already know: ${fromProfile.join(', ')}. I won't ask again.`);
+      const lead = S.asked === 1 ? (n ? `${n} of ${all} KIKO ${CAT_WORD[S.cat]} products fit so far.` : `I'll pick from ${all} KIKO ${CAT_WORD[S.cat]} products.`) + ` ${total > 1 ? `${total} quick questions` : 'One quick question'} and I'll narrow it down:`
+        : n && n < prev ? `Down to ${n}. Next:` : 'Got it. Next:';
+      await say(bb, lead);
       const d = document.createElement('div'); d.className = 'ak__card';
-      d.innerHTML = `<b>${esc(q.title)}</b><div class="ak__ans">${q.answers.map(x => `<button type="button" data-v="${x.key}">${x.visual && q.type !== 'chips' ? `<i style="background:${esc(x.visual)}"></i>` : ''}${esc(x.title)}</button>`).join('')}</div><small>or type your own answer below</small>`;
+      d.innerHTML = `<div class="ak__prog"><span>Question ${S.asked} of ${total}</span><span class="ak__dots">${Array.from({ length: total }, (_, i) => `<i${i < S.asked ? ' class="on"' : ''}></i>`).join('')}</span></div>
+        <b>${esc(q.title)}</b><div class="ak__ans">${q.answers.map(x => `<button type="button" data-v="${x.key}">${x.visual && q.type !== 'chips' ? `<i style="background:${esc(x.visual)}"></i>` : ''}${esc(x.title)}</button>`).join('')}</div><small>or type your own answer below</small>`;
       d.addEventListener('click', e => {
         const b = e.target.closest('[data-v]'); if (!b) return;
         d.querySelectorAll('[data-v]').forEach(x => x.disabled = true);
-        State.setAnswer(q.key, b.dataset.v, 'search'); renderChips();
+        State.setAnswer(q.key, b.dataset.v, 'search'); S.said.push(q.key); renderChips();
         queue(async () => { me(b.textContent.trim()); await next(); });
       });
       bb.append(d);
     });
-    setQR(['Show results now', 'Start over']);
+    setQR(['Skip this question', 'Show results now', 'Start over']);
   }
 
   function topList() {

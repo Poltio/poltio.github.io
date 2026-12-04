@@ -165,7 +165,8 @@
     });
     // The search box is the AI search: free text opens the Ask KIKO conversation.
     const bar = document.querySelector('[data-ak-form]');
-    bar.addEventListener('submit', e => { e.preventDefault(); const i = bar.querySelector('input'); root.AskKiko.open(i.value.trim()); i.value = ''; i.blur(); });
+    bar.addEventListener('submit', e => { e.preventDefault(); const i = bar.querySelector('input'); root.AskKiko.open(i.value.trim(), 'drop'); i.value = ''; i.blur(); });
+    bar.querySelector('input').addEventListener('click', e => { if (!e.target.value) root.AskKiko.open('', 'drop'); });
     document.addEventListener('click', e => { const ex = e.target.closest('[data-ak-ask]'); if (ex) root.AskKiko.open(ex.dataset.akAsk); });
     State.onChange(update);
     update();
