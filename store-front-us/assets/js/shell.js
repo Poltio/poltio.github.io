@@ -50,7 +50,7 @@
       <form class="ak-bar wrap" data-ak-form role="search" autocomplete="off">
         <span class="ak-bar__badge">${ICON.spark}AI</span>
         <label class="visually-hidden" for="ak-bar-input">Ask KIKO: describe what you need</label>
-        <input id="ak-bar-input" placeholder="Ask KIKO anything: “matte foundation for oily skin under $25”">
+        <input id="ak-bar-input" placeholder="${root.matchMedia('(max-width: 759px)').matches ? 'Ask KIKO anything…' : 'Ask KIKO anything: “matte foundation for oily skin under $25”'}">
         <button class="ak-bar__go" aria-label="Ask">${ICON.search}</button>
       </form>
       <nav class="nav us-nav" aria-label="Main" data-nav></nav>

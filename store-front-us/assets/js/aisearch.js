@@ -133,13 +133,17 @@
     el.classList.toggle('ak--side', mode !== 'drop');
     const bar = document.querySelector('[data-ak-form]');
     if (mode === 'drop' && bar) el.style.setProperty('--ak-top', Math.max(8, bar.getBoundingClientRect().bottom + 8) + 'px');
-    el.hidden = false;
+    el.hidden = false; fit();
     document.documentElement.classList.add('ak-open');
     if (query) handle(query);
     else if (!thread.children.length) greet();
     setTimeout(() => $('#ak-input', el).focus(), 50);
   }
   function close() { el.hidden = true; document.documentElement.classList.remove('ak-open'); }
+  // Track the visible viewport (it shrinks when the phone keyboard opens) so the sheet's input stays on screen.
+  const vv = root.visualViewport;
+  const fit = () => { if (el && vv) { el.style.setProperty('--ak-vh', vv.height + 'px'); el.style.transform = `translateY(${vv.offsetTop}px)`; } };
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
 
   const scroll = () => { const t = $('.ak__thread', el); t.scrollTop = t.scrollHeight; };
   function me(text) { const d = document.createElement('div'); d.className = 'ak__me'; d.textContent = text; thread.append(d); scroll(); }

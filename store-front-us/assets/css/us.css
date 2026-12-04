@@ -149,3 +149,33 @@ html.ak-open { overflow: hidden; }
 .ak__form button svg { width: 16px; height: 16px; }
 .ak__legal { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .ak__typing i { animation: none; } }
+
+/* ---------- Phones ---------- */
+/* iOS Safari zooms into any field under 16px; zoom is what pushed the panel off-screen */
+.ak-bar input, .ak__form input, .ask__form input, .sort select { font-size: 16px; }
+@media (max-width: 759px) {
+  /* On a phone Ask KIKO is a full-screen sheet sized to the visible viewport, so the keyboard never covers the input */
+  .ak--drop .ak__backdrop { top: 0; }
+  .ak .ak__panel, .ak--drop .ak__panel { inset: 0 0 auto; width: 100%; height: var(--ak-vh, 100dvh); border-radius: 0; box-shadow: none; animation: none; }
+  .ak__head { padding: 10px 12px; gap: 10px; }
+  .ak__head small { display: none; }
+  .ak__classic { font-size: 12px; white-space: nowrap; }
+  .ak__thread { padding: 14px 12px; overscroll-behavior: contain; }
+  .ak__understood { padding: 8px 12px; }
+  .ak__foot { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .ak__legal { font-size: 10px; margin-top: 6px; }
+  .ak__me { max-width: 88%; }
+  .ak__pr { grid-template-columns: 64px 1fr; padding: 8px; column-gap: 10px; }
+  .ak__img { width: 64px; height: 64px; }
+  .ak-bar { height: 44px; margin-inline: var(--gutter); max-width: none; width: auto; }
+  .ak-bar__badge { height: 26px; padding: 0 8px; }
+  .ask { border-radius: 0; margin-top: 32px; padding-block: 32px; }
+  .ask__form .btn { padding: 0 16px; }
+}
+/* PDP: the fixed add-to-bag bar must not cover the end of the page */
+@media (max-width: 1023px) { body:has(.buy) .us-footer { padding-bottom: 96px; } }
+/* Home: example prompts swipe in one row on phones instead of stacking */
+@media (max-width: 759px) {
+  .ask__examples { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4vw, 56px)); padding-inline: clamp(20px, 4vw, 56px); scrollbar-width: none; }
+  .ask__examples button { flex: none; white-space: nowrap; }
+}
