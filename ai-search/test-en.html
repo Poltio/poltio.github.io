@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>AI Search mapper check (English)</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}#app{display:none}</style></head>
+<body data-mode="overlay">
+<h1>Intent mapper self-check</h1>
+<pre id="out"></pre>
+<script src="assets/catalog.en.js"></script>
+<script src="assets/app.en.js"></script>
+<script>
+  // The store renders too; hide it and report only the mapper results.
+  document.querySelectorAll('.demo-bar,.st-head,.st-cats,.st-main').forEach((e) => (e.style.display = 'none'));
+  const m = window.__ps.mapText;
+  const cases = [
+    ['I have a cat, need a vacuum under $500', (r) => r.flow === 'supurge' && r.a.pet === true && r.a.budget === 500 && r.p.petWord === 'cat'],
+    ['Quiet robot vacuum for a 3-bedroom home', (r) => r.a.type === 'robot' && r.p.quiet && r.p.big === true && r.a.budget === undefined],
+    ['budget of $1,500', (r) => r.a.budget === 1500],
+    ['around 1.5k', (r) => r.a.budget === 1500],
+    ['300 dollars', (r) => r.a.budget === 300],
+    ['carpet and hardwood', (r) => r.a.floor === 'karisik'],
+    ['mostly carpet', (r) => r.a.floor === 'hali'],
+    ['we have no pets', (r) => r.a.pet === false],
+    ['Hardwood and rugs, my dog sheds a lot', (r) => r.flow === 'supurge' && r.p.petWord === 'dog' && r.a.floor === 'karisik'],
+    ['Robot or stick?', (r) => r.intents.includes('explain') && !r.a.type],
+    ['Wireless earbuds for running', (r) => r.flow === 'kulaklik' && r.feats.includes('spor')],
+    ['Aurix R20', (r) => r.exact && r.exact.id === 'r20' && r.a.budget === undefined],
+    ['Compare 1 and 2', (r) => r.intents.includes('compare') && r.a.budget === undefined],
+    ['small apartment', (r) => r.p.big === false],
+    ['Show cheaper', (r) => r.intents.includes('cheaper')],
+    ['Under $70', (r) => r.a.budget === 70],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    const r = m(t), ok = f(r);
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify(r)}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+</script>
+</body>
+</html>

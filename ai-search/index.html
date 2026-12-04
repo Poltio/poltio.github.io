@@ -19,10 +19,11 @@
     h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; }
     header p { font-size: 18px; max-width: 640px; margin: 0; opacity: .95; }
     main { margin-top: -28px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 680px) { .cards { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 6px 24px rgba(23, 41, 58, .08); display: flex; flex-direction: column; gap: 10px; }
     .card .tag { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
-    .card:nth-child(1) .tag { color: #8d2f99; } .card:nth-child(2) .tag { color: #b8391f; }
+    .card:nth-child(odd) .tag { color: #8d2f99; } .card:nth-child(even) .tag { color: #b8391f; }
     .card h2 { margin: 0; font-size: 24px; }
     .card p { margin: 0; color: var(--mut); }
     .go { align-self: flex-start; background: var(--blue-d); color: #fff; text-decoration: none; font-weight: 800; border-radius: 24px; padding: 10px 20px; margin-top: 4px; }
@@ -48,7 +49,7 @@
   <main class="w">
     <div class="cards">
       <section class="card">
-        <span class="tag">Option A</span>
+        <span class="tag">Option A · Türkçe</span>
         <h2>Full overlay</h2>
         <p>Searching in AI mode opens a large Poltio overlay. After the first query it becomes a chat with the input at the bottom. Poltio controls the whole thing, and it works with our current embed.</p>
         <a class="go" href="overlay/">Open the overlay demo →</a>
@@ -60,7 +61,7 @@
         </div>
       </section>
       <section class="card">
-        <span class="tag">Option B</span>
+        <span class="tag">Option B · Türkçe</span>
         <h2>Smart dropdown</h2>
         <p>The same chat opens in a panel under the search box, so it still feels like search. "⤢" expands it into the overlay. On mobile both options go full screen.</p>
         <a class="go" href="dropdown/">Open the dropdown demo →</a>
@@ -68,6 +69,29 @@
           <a href="dropdown/?q=Parke%20ve%20hal%C4%B1%20var%2C%20k%C3%B6pe%C4%9Fim%20%C3%A7ok%20t%C3%BCy%20d%C3%B6k%C3%BCyor">Parke ve halı, köpek tüyü</a>
           <a href="dropdown/?q=Ucuz%20%C5%9Farjl%C4%B1%20s%C3%BCp%C3%BCrge">Ucuz şarjlı süpürge</a>
           <a href="dropdown/?q=U%C3%A7akta%20kullanmak%20i%C3%A7in%20g%C3%BCr%C3%BClt%C3%BC%20engelleyen%20kulakl%C4%B1k">Uçak için ANC kulaklık</a>
+        </div>
+      </section>
+      <section class="card">
+        <span class="tag">Option A · English</span>
+        <h2>Full overlay</h2>
+        <p>The same overlay demo in English, with prices in US dollars. Type in your own words; the chat asks only what it couldn't infer.</p>
+        <a class="go" href="overlay-en/">Open the English overlay →</a>
+        <div class="tries">
+          <a href="overlay-en/?q=I%20have%20a%20cat%2C%20need%20a%20vacuum%20under%20%24500">I have a cat, vacuum under $500</a>
+          <a href="overlay-en/?q=Quiet%20robot%20vacuum%20for%20a%203-bedroom%20home">Quiet robot, 3-bedroom home</a>
+          <a href="overlay-en/?q=Wireless%20earbuds%20for%20running">Earbuds for running</a>
+          <a href="overlay-en/?q=Aurix%20R20">Aurix R20</a>
+        </div>
+      </section>
+      <section class="card">
+        <span class="tag">Option B · English</span>
+        <h2>Smart dropdown</h2>
+        <p>The same dropdown demo in English. The chat opens under the search box, and "⤢" expands it into the overlay.</p>
+        <a class="go" href="dropdown-en/">Open the English dropdown →</a>
+        <div class="tries">
+          <a href="dropdown-en/?q=Hardwood%20and%20rugs%2C%20my%20dog%20sheds%20a%20lot">Hardwood and rugs, dog hair</a>
+          <a href="dropdown-en/?q=Cheap%20cordless%20vacuum">Cheap cordless vacuum</a>
+          <a href="dropdown-en/?q=Noise%20cancelling%20headphones%20for%20flights">ANC headphones for flights</a>
         </div>
       </section>
     </div>
@@ -80,7 +104,7 @@
       <div class="step" style="--c: var(--blue)"><b>No flow? Hybrid search</b><p>Categories without a flow (headphones here) go to hybrid Typesense search over the whole catalog. Exact product queries ("Aurix R20") are answered directly, and "Klasik aramaya dön" falls back to the client's own search.</p></div>
     </div>
 
-    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat.</p>
+    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a>.</p>
   </main>
 </body>
 </html>

@@ -40,7 +40,7 @@
     const other = MODE === 'overlay' ? 'dropdown' : 'overlay';
     document.body.insertAdjacentHTML('afterbegin', `
       <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>${MODE === 'overlay' ? 'Overlay' : 'Dropdown'}</b> modu
-        · <a href="../${other}/">${other === 'overlay' ? 'Overlay' : 'Dropdown'} moduna geç</a> · <a href="../">Tüm demolar</a></div>
+        · <a href="../${other}/">${other === 'overlay' ? 'Overlay' : 'Dropdown'} moduna geç</a> · <a href="../${MODE}-en/">English</a> · <a href="../">Tüm demolar</a></div>
       <header class="st-head">
         <a class="st-logo" href="./">VOLTAJ<small>elektronik</small></a>
         <div class="st-search-wrap"><form class="st-search" id="st-search" autocomplete="off" role="search">
