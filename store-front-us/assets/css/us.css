@@ -1,0 +1,142 @@
+/* KIKO US skin: overrides base.css tokens and adds KIKO US header/footer chrome. */
+:root {
+  --ink: #302c3a;            /* KIKO US body text */
+  --accent: #7f4fc9;         /* KIKO US purple */
+  --accent-soft: #efe8fa;
+  --lavender: #cdbbe6;       /* KIKO US footer / ticker */
+  --tile: #f8f8f8;           /* KIKO US product tile */
+  --muted: #6e6878;
+}
+
+/* Demo marker: always visible, above everything KIKO-styled */
+.demo-bar { background: #111; color: #fff; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 6px var(--gutter); }
+
+/* Promo ticker */
+.ticker { background: #e3d8f3; color: var(--ink); overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.ticker__track { display: inline-flex; gap: 56px; padding: 8px 0; animation: ticker 40s linear infinite; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
+
+/* Header */
+.us-header { border-bottom: 1px solid var(--line); }
+.find-store { font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+.logo--img img { display: block; height: 34px; width: auto; }
+.search-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; min-width: 180px; padding: 0 14px; border: 0; border-radius: 8px; background: #f2f1f4; color: var(--muted); font-size: 13px; }
+.search-pill svg { width: 16px; height: 16px; }
+.site-header__right { gap: 10px; }
+.us-nav a, .us-nav .nav-off { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; padding: 10px 0; }
+.nav-off { color: var(--ink); opacity: .45; cursor: default; }
+.us-nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+.menu-list .nav-off { display: flex; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; text-transform: uppercase; }
+
+/* Footer */
+.us-footer { background: var(--lavender); color: var(--ink); margin-top: 96px; }
+.us-footer h3 { color: var(--ink); font-size: 13px; letter-spacing: 0; }
+.us-footer ul li { font-size: 13px; }
+.us-footer__grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+.us-footer__title { font-size: 22px !important; font-weight: 400; line-height: 1.2; text-transform: uppercase; max-width: 22ch; }
+.us-footer__title b { font-weight: 800; }
+.us-footer__email { display: flex; justify-content: space-between; align-items: center; max-width: 380px; height: 44px; margin-top: 14px; padding: 0 6px 0 14px; border-radius: 8px; background: #fff; color: var(--muted); font-size: 13px; }
+.us-footer__go { width: 32px; height: 32px; border-radius: 6px; background: var(--lavender); display: grid; place-items: center; }
+.us-footer__go svg { width: 14px; height: 14px; }
+.us-footer__note { margin: 8px 0 0; font-size: 11px; color: var(--muted); }
+.us-footer__base { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; border-top: 1px solid rgba(48,44,58,.15); padding-top: 20px; font-size: 11px; color: var(--muted); }
+.us-footer__base img { height: 40px; width: auto; }
+@media (min-width: 900px) {
+  .us-footer__grid { grid-template-columns: 1.6fr 1fr 1fr !important; }
+  .us-footer__base { grid-column: 1 / -1; }
+}
+
+/* Real product photos replace the drawn packshots */
+.ps { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.card__media .ps { width: 86%; height: 86%; }
+.card__media { background: var(--tile); }
+.step__pack .ps, .pick__art .ps, .alt__art .ps, .slide__art .ps, .cat-tile__art .ps, .echo__alt-img .ps, .line__img .ps, .rt__img .ps { width: 88%; height: 88%; margin: auto; }
+.pdp__hero .ps { width: 82%; height: 82%; }
+.step__pack, .pick__art, .alt__art { background: #fff; }
+
+/* ---------- Ask KIKO: AI search ---------- */
+.ak-mark { display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 200deg, #7f4fc9, #d9607e, #f3b37a, #7f4fc9); box-shadow: inset 0 0 0 7px rgba(255,255,255,.55); }
+
+/* Header search bar: the store's search box is the AI search */
+.ak-bar { display: flex; align-items: center; gap: 10px; height: 46px; margin-bottom: 10px; padding: 0 6px 0 8px; border: 1.5px solid var(--accent); border-radius: 999px; background: #fff; max-width: 760px; }
+.ak-bar__badge { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.ak-bar__badge svg { width: 12px; height: 12px; }
+.ak-bar input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
+.ak-bar input::placeholder { color: var(--muted); }
+.ak-bar__go { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+.ak-bar__go svg { width: 16px; height: 16px; }
+.ak-bar:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
+@media (min-width: 900px) { .ak-bar { margin-inline: auto; } }
+
+/* Home: "Just ask KIKO" */
+.ask { display: grid; gap: 28px; margin-top: 56px; padding-block: 40px; border-radius: 20px; background: linear-gradient(135deg, #f4effb, #fbf3ef); padding-inline: clamp(20px, 4vw, 56px); }
+.ask__eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.ask__eyebrow .ak-mark { width: 22px; height: 22px; box-shadow: inset 0 0 0 5px rgba(255,255,255,.55); }
+.ask__copy p:last-child { max-width: 52ch; color: var(--muted); }
+.ask__form { display: flex; gap: 8px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 8px 30px rgba(48,44,58,.08); }
+.ask__form input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; padding: 0 10px; outline: none; }
+.ask__label { margin: 18px 0 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.ask__examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask__examples button, .ak__qr button { border: 1px solid #d9cdee; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; padding: 8px 14px; cursor: pointer; text-align: left; }
+.ask__examples button:hover, .ak__qr button:hover { border-color: var(--accent); color: var(--accent); }
+@media (min-width: 900px) { .ask { grid-template-columns: 1fr 1.1fr; align-items: center; } }
+
+/* Conversation panel */
+html.ak-open { overflow: hidden; }
+.ak { position: fixed; inset: 0; z-index: 100; }
+.ak__backdrop { position: absolute; inset: 0; background: rgba(30,26,38,.4); }
+.ak__panel { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+@media (min-width: 760px) { .ak__panel { inset: 0 0 0 auto; width: min(520px, 100%); box-shadow: -20px 0 60px rgba(30,26,38,.18); } }
+.ak__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.ak__head b { display: block; font-size: 16px; }
+.ak__head small { color: var(--muted); font-size: 12px; }
+.ak__head > div { flex: 1; }
+.ak__classic { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.ak__understood { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--accent-soft); overflow-x: auto; }
+.ak__understood > span { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ak__chips { display: flex; gap: 6px; }
+.ak__chip { flex: none; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.ak__chip span { color: var(--muted); margin-left: 2px; }
+.ak__chip--cat { background: var(--accent); color: #fff; font-weight: 700; cursor: default; }
+.ak__thread { flex: 1; overflow-y: auto; padding: 18px 16px; }
+.ak__col { display: flex; flex-direction: column; gap: 14px; }
+.ak__me { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--ink); color: #fff; font-size: 14px; }
+.ak__bot { display: flex; gap: 10px; align-items: flex-start; }
+.ak__bot .ak-mark { width: 26px; height: 26px; }
+.ak__bb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ak__say { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
+.ak__typing { display: flex; gap: 4px; padding: 10px 0; }
+.ak__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); animation: akdot 1s infinite; }
+.ak__typing i:nth-child(2) { animation-delay: .15s; } .ak__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes akdot { 50% { transform: translateY(-4px); background: var(--accent); } }
+.ak__card { padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.ak__card > b { display: block; margin-bottom: 10px; font-size: 14px; }
+.ak__card small { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
+.ak__ans { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak__ans button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d9cdee; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; }
+.ak__ans button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.ak__ans button:disabled { opacity: .5; cursor: default; }
+.ak__ans i { width: 14px; height: 14px; border-radius: 50%; }
+.ak__prods { display: grid; gap: 8px; }
+.ak__pr { display: grid; grid-template-columns: 76px 1fr; grid-template-rows: auto auto auto auto; column-gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; }
+.ak__pr:hover { border-color: var(--accent); }
+.ak__img { grid-row: 1 / 5; position: relative; width: 76px; height: 76px; border-radius: 10px; background: var(--tile); display: grid; place-items: center; overflow: hidden; }
+.ak__img .ps { width: 88%; height: 88%; }
+.ak__rank { position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+.ak__name { font-size: 14px; font-weight: 700; }
+.ak__why { font-size: 12px; color: var(--accent); line-height: 1.4; margin-top: 2px; }
+.ak__shade { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.ak__shade i { width: 12px; height: 12px; border-radius: 50%; }
+.ak__price { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.ak__all { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--accent); }
+.ak__foot { padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+.ak__qr { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+.ak__qr:empty { display: none; }
+.ak__qr button { flex: none; white-space: nowrap; }
+.ak__form { display: flex; gap: 8px; align-items: center; height: 46px; padding: 0 6px 0 14px; border: 1.5px solid var(--accent); border-radius: 999px; }
+.ak__form input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 14px; outline: none; }
+.ak__form button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.ak__form button svg { width: 16px; height: 16px; }
+.ak__legal { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .ak__typing i { animation: none; } }
