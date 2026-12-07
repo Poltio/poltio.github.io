@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>KIKO MILANO · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/us.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Your KIKO">
+      <img class="h-hero__img" data-hero-img alt="" fetchpriority="high" src="https://us.kikocosmetics.com/cdn/shop/collections/PLPHeroImageDesktop_Foundation.webp?v=1787260152&width=2400">
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span>New · AI search</p>
+        <h2 id="ask-title" class="display"><span>Just</span> <b>ask KIKO</b></h2>
+        <p>Describe your skin, the look you want, a budget, in your own words. Ask KIKO reads it, asks only what it still needs, and picks from the whole range with a reason for each pick. Every answer also teaches your profile, so the store keeps adapting.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">Describe what you need</label>
+          <input id="ask-home" placeholder="I have oily skin and want a matte foundation under $25"><button class="btn">Ask</button></form>
+        <p class="ask__label">Try one</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Matte foundation for oily skin under $25">Matte foundation for oily skin under $25</button>
+          <button type="button" data-ak-ask="A red lipstick that lasts all night">A red lipstick that lasts all night</button>
+          <button type="button" data-ak-ask="Something for dull, tired skin">Something for dull, tired skin</button>
+          <button type="button" data-ak-ask="Light coverage, dewy, for dry skin">Light coverage, dewy, for dry skin</button>
+          <button type="button" data-ak-ask="3D Hydra Lip Stylo">“3D Hydra Lip Stylo”</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="routine wrap" aria-labelledby="routine-title">
+      <header class="h-head">
+        <h2 id="routine-title" class="display"><span>Your</span> <b>routine</b></h2>
+        <p class="h-head__sub" data-routine-sub></p>
+      </header>
+      <ol class="routine__steps" data-routine></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span>How can we</span> <b>help?</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="match" data-match aria-labelledby="match-title" hidden>
+      <img class="match__img" src="https://images.unsplash.com/photo-1633329712165-4e578376eb87?w=1800&q=70&auto=format&fit=crop" alt="" loading="lazy">
+      <div class="match__panel" data-match-panel></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/shade-match.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

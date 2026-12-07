@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tuiss Blinds Online · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/tuiss.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Your windows">
+      <div class="h-hero__img" data-hero-img aria-hidden="true"></div>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span>New · AI search</p>
+        <h2 id="ask-title" class="display"><span>Just</span> <b>ask Tuiss</b></h2>
+        <p>Describe your window in your own words: the room, the light, renting or not, a budget. Ask Tuiss reads it, asks only what it still needs, and picks from the whole range with a reason for each pick. Every answer also teaches your profile, so the store keeps adapting.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">Describe your window</label>
+          <input id="ask-home" placeholder="Blockout for a kids room, no drilling"><button class="btn">Ask</button></form>
+        <p class="ask__label">Try one</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Blockout for a kids bedroom, no drilling">Blockout for a kids bedroom, no drilling</button>
+          <button type="button" data-ak-ask="Plantation shutters for the bathroom">Plantation shutters for the bathroom</button>
+          <button type="button" data-ak-ask="Stop glare on my screen in the home office">Stop glare on my screen in the home office</button>
+          <button type="button" data-ak-ask="Keep the living room warm in winter under $150">Keep the living room warm in winter under $150</button>
+          <button type="button" data-ak-ask="I'm renting and need privacy in the bathroom">I'm renting and need privacy in the bathroom</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display"><span>Your</span> <b>window plan</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span>Shop by</span> <b>category</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="rooms wrap" aria-labelledby="rooms-title">
+      <header class="h-head">
+        <h2 id="rooms-title" class="display"><span>Inspiration</span> <b>room by room</b></h2>
+        <p class="h-head__sub">Ideas from Tuiss room guides, picked to your answers.</p>
+      </header>
+      <div class="rooms__grid" data-rooms></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
