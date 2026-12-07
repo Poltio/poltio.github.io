@@ -192,13 +192,12 @@
 /* Drawn window scenes stand in for photography */
 .scene { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(var(--wall) 0 84%, #d9cbbb 84% 85%, #e8dccd 85%); }
 .scene .art { height: 82%; width: auto; max-width: 80%; filter: drop-shadow(0 10px 18px rgba(60, 30, 20, .12)); }
-.h-hero__img.h-hero__img { display: grid; }
-.h-hero__img .scene .art { height: 76%; }
+.h-hero__img.h-hero__img { background: #e9e2d8 url(../img/hero-living.jpg) 50% 18% / cover no-repeat; }
 .step__photo > a { display: block; width: 100%; height: 100%; }
 .room .scene .art { height: 70%; transform: translateY(-14%); }
 .room::after { background: linear-gradient(transparent 45%, rgba(30, 10, 8, .72)); }
 @media (max-width: 759px) {
-  /* Drawn scene: keep it short so the onboarding question sits in the first screen */
+  /* Short photo so the onboarding question sits in the first screen */
   .h-hero__img.h-hero__img { height: 34svh; min-height: 240px; }
   .h-hero.is-personal .h-hero__img { height: 30svh; min-height: 210px; }
   .h-hero__panel { margin-top: -48px; }

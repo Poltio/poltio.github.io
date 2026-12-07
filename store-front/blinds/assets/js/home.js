@@ -33,13 +33,9 @@
   const whyOf = (p, a) => Match.reasons(p, a).filter(r => r.ok).map(r => r.label);
 
   /* ---------- hero ---------- */
-  function setHeroPhoto(a) {
-    const el = $('[data-hero-img]');
-    const p = (Object.keys(a).length && Profile.plan(a)[0] || {}).pick || P.find(x => x.type === 'curtain' && x.tags.colour[0] === 'blue');
+  // Hero is a real Tuiss living-room photo (CSS background); it only shrinks once the shopper is onboarded.
+  function setHeroPhoto() {
     $('.h-hero').classList.toggle('is-personal', State.isOnboarded());
-    if (el.dataset.id === p.id + a.room) return;
-    el.dataset.id = p.id + a.room;
-    el.innerHTML = scene(p, WALL[a.room]);
   }
 
   function swap(html, after) {
