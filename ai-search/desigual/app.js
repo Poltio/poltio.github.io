@@ -1,6 +1,6 @@
 // Poltio AI Search on a Desigual dresses listing page. Everything runs in the browser: read() stands in for the
 // LLM intent layer, rank() for the recommendation algorithm, and the summary/"why" lines for LLM explanations.
-// Missing details are asked one at a time with the questions of the live "Find Your Dress" content (flow.js).
+// Search opens a Poltio chat in a dropdown; it asks what is still missing with the live "Find Your Dress" questions (flow.js).
 (() => {
   const P = window.PRODUCTS;
   const FLOW = window.FLOW;
@@ -144,10 +144,8 @@
     occ: (s) => s.occ.length || s.season, length: (s) => s.length, colour: (s) => s.colors.length || s.exclColors.length,
     sleeve: (s) => s.sleeve, fit: (s) => s.fit,
   };
-  function nextQuestion(s) {
-    const i = FLOW.questions.findIndex((q) => !answered[q.key](s) && !s.skip.includes(q.key));
-    return i < 0 ? null : { ...FLOW.questions[i], n: i + 1 };
-  }
+  const pending = (s) => FLOW.questions.filter((q) => !answered[q.key](s) && !s.skip.includes(q.key));
+  const nextQuestion = (s) => pending(s)[0] || null;
 
   function chips(s) {
     const c = [];
@@ -187,7 +185,6 @@
     else s[k] = on ? v : null;
     s.exact = null;
   }
-  const copy = (s) => ({ ...s, colors: [...s.colors], exclColors: [...s.exclColors], fabric: [...s.fabric], occ: [...s.occ], skip: [...s.skip] });
 
   // ---------- Page ----------
   const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.4 2.4.9-2.4.9L19 21.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
@@ -212,10 +209,16 @@
       <div class="sp-in">
         <form class="sp-form" id="sp-form" autocomplete="off" role="search">
           <button type="button" class="ai-pill on" id="ai-pill" aria-pressed="true">${SPARK}AI</button>
-          <input id="sp-q" type="search" enterkeyhint="search" aria-label="Search" placeholder="Describe the dress you’re looking for…">
+          <input id="sp-q" type="search" enterkeyhint="search" aria-label="Search">
           <button type="button" class="sp-close" id="sp-close" aria-label="Close">×</button>
         </form>
         <div class="sp-body" id="sp-body"></div>
+        <section class="chat" id="chat" aria-label="Poltio assistant" hidden>
+          <div class="c-state" id="c-state" hidden><span class="ai-l">Understood</span><div class="chips" id="c-chips"></div></div>
+          <div class="c-thread" id="c-thread" aria-live="polite"></div>
+          <div class="c-qr" id="c-qr"></div>
+          <p class="c-legal">AI-assisted, please check product details · Powered by <b>Poltio</b></p>
+        </section>
       </div>
     </div>
     <div class="sp-dim" id="dim" hidden></div>
@@ -224,13 +227,18 @@
       <div class="ds-title"><h1>DRESSES</h1><span id="count"></span></div>
       <button type="button" class="ask" id="ask">${SPARK}<span>Ask AI: “a dress for a summer wedding, not black, under 120 €”</span><b>Try it</b></button>
       <div class="ds-bar"><span>FILTER</span><span>SORT BY</span></div>
-      <section class="ai" id="ai" hidden></section>
+      <div class="ai-bar" id="ai" hidden></div>
       <div class="grid" id="grid"></div>
     </main>
     <footer class="ds-foot">This page is a Poltio demo. Products, prices, ratings and photos come from desigual.com (Spain, 8 Dec 2026); the search runs on simple rules in your browser.</footer>`;
 
-  const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), body = $('#sp-body');
-  let AI = true, S = null, runId = 0;
+  const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), body = $('#sp-body'), chat = $('#chat'), thread = $('#c-thread');
+  let AI = true, S = null, done = false, queue = Promise.resolve();
+  const enqueue = (fn) => { queue = queue.then(fn).catch((e) => console.error(e)); };
+  const div = (cls, html) => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
+  const scroll = () => { thread.scrollTop = thread.scrollHeight; };
+  const active = () => thread.children.length > 0;
+  const dress = (n) => `${n} dress${n === 1 ? '' : 'es'}`;
 
   const tile = (x, i, best) => `
     <a class="tile" href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener" style="--d:${Math.min(i, 12) * 35}ms">
@@ -241,52 +249,132 @@
     </a>`;
 
   function renderAll() {
-    S = null; ai.hidden = true; $('#ask').hidden = false;
+    ai.hidden = true; $('#ask').hidden = false;
     $('#count').textContent = `${P.length} items`;
     grid.innerHTML = P.map((p, i) => tile({ p }, i)).join('');
   }
 
-  async function stream(el, text) {
-    if (reduce) { el.textContent = text; return; }
-    el.textContent = '';
-    const w = text.split(' ');
-    for (let i = 0; i < w.length; i++) { el.textContent += (i ? ' ' : '') + w[i]; await sleep(20); }
+  function results(s) {
+    const res = rank(s);
+    if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
+    return { res, relaxed: false };
   }
 
-  async function renderAI(s, query) {
-    S = s;
-    const id = ++runId;
-    let res = rank(s), relaxed = false;
-    if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) { res = r2; relaxed = true; } }
-    const q = nextQuestion(s);
-    ai.hidden = false;
-    $('#ask').hidden = true;
-    ai.innerHTML = `
-      <div class="ai-top">${SPARK}<b>AI search</b><span class="ai-q">“${esc(query)}”</span><button type="button" class="ai-x" id="ai-x">Clear ×</button></div>
-      <p class="ai-text" id="ai-text"><span class="dots"><i></i><i></i><i></i></span></p>
-      <div class="ai-row"><span class="ai-l">Understood</span><div class="chips">${chips(s).map(([k, l]) => `<button type="button" class="chip" data-off="${k}" title="Remove">${esc(l)}<span aria-hidden="true">×</span></button>`).join('') || '<span class="ai-none">Nothing specific yet</span>'}</div></div>
-      <div class="ai-row"><span class="ai-l">Refine</span><div class="chips">${refinements(s).map(([k, l]) => `<button type="button" class="chip add" data-on="${k}">+ ${esc(l)}</button>`).join('')}</div></div>`;
+  // The listing behind the dropdown follows the chat.
+  function renderGrid(s) {
+    const { res, relaxed } = results(s);
+    ai.hidden = false; $('#ask').hidden = true;
+    ai.innerHTML = `${SPARK}<b>AI search</b><span class="ai-q">${esc(chips(s).map(([, l]) => l).join(' · ') || 'All dresses')}</span>
+      <button type="button" id="ai-open">Open chat</button><button type="button" class="ai-x" id="ai-x">Clear ×</button>`;
     $('#count').textContent = `${res.length} of ${P.length} items`;
-    const tiles = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed));
-    if (q && res.length > 4) tiles.splice(Math.min(4, tiles.length), 0, `
-      <div class="qcard"><div class="q-brand"><img src="${MARK}" alt="">${FLOW.title} · ${q.n} / ${FLOW.questions.length}</div><h3>${esc(q.title)}</h3>
-        <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : k.startsWith('color:') ? `<i class="sw sw-${k.slice(6)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
-        <small>${res.length} dresses match so far · <a href="${FLOW.url}" target="_blank" rel="noopener">Open the ${FLOW.title} widget ↗</a></small></div>`);
-    grid.innerHTML = tiles.join('') || '<p class="empty">No dresses match. Remove a filter above.</p>';
-    $('#ai-x').onclick = renderAll;
-    await sleep(reduce ? 0 : 400);
-    if (id === runId) await stream($('#ai-text'), summary(s, res, relaxed));
+    grid.innerHTML = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed)).join('') || '<p class="empty">No dresses match. Remove a detail in the chat.</p>';
+    $('#ai-x').onclick = reset;
+    $('#ai-open').onclick = () => open();
+    return { res, relaxed };
   }
 
   function renderClassic(q) {
-    S = null; ai.hidden = true;
+    ai.hidden = true;
     const w = q.toLowerCase().split(/\s+/).filter(Boolean);
     const res = P.filter((p) => w.every((x) => (p.name + ' ' + p.color).toLowerCase().includes(x)));
     $('#count').textContent = `${res.length} results for “${q}”`;
     grid.innerHTML = res.map((p, i) => tile({ p }, i)).join('') || '<p class="empty">No results. Switch on AI and describe what you want in your own words.</p>';
   }
 
-  // ---------- Search sheet ----------
+  async function stream(el, text) {
+    if (reduce) { el.textContent = text; return; }
+    const w = text.split(' ');
+    for (let i = 0; i < w.length; i++) { el.textContent += (i ? ' ' : '') + w[i]; if (i % 8 === 0) scroll(); await sleep(20); }
+  }
+
+  // ---------- Chat ----------
+  function me(text) { thread.append(div('me', esc(text))); scroll(); }
+  async function bot(build) {
+    const bb = div('bb', '<span class="dots"><i></i><i></i><i></i></span>');
+    const row = div('bot', `<img src="${MARK}" alt="">`);
+    row.append(bb); thread.append(row); scroll();
+    await sleep(reduce ? 0 : 450);
+    bb.innerHTML = '';
+    await build(bb);
+    scroll();
+  }
+  async function say(bb, text) { const p = div('say', ''); bb.append(p); await stream(p, text); }
+  const replies = (list) => { $('#c-qr').innerHTML = list.map(([k, l]) => `<button type="button" data-k="${k}">${esc(l)}</button>`).join(''); };
+  function renderChips() {
+    const c = chips(S);
+    $('#c-state').hidden = !c.length;
+    $('#c-chips').innerHTML = c.map(([k, l]) => `<button type="button" class="chip" data-off="${k}" title="Remove">${esc(l)}<span aria-hidden="true">×</span></button>`).join('');
+  }
+  const prods = (res) => `<div class="c-prods">${res.slice(0, 4).map((x) => `
+    <a href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener"><img src="${img(x.p.img, 240)}" alt=""><b>${esc(x.p.name)}</b><span>${eur(x.p.price)}</span>
+      ${x.why && x.why.length ? `<em>${SPARK}${esc(x.why.slice(0, 2).join(' · '))}</em>` : ''}</a>`).join('')}</div>`;
+
+  function card(q) {
+    const left = pending(S).length;
+    const c = div('qcard', `<div class="q-brand"><img src="${MARK}" alt="">${FLOW.title} · ${left} question${left > 1 ? 's' : ''} left</div><h3>${esc(q.title)}</h3>
+      <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : k.startsWith('color:') ? `<i class="sw sw-${k.slice(6)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
+      <small>or type your own answer above · <a href="${FLOW.url}" target="_blank" rel="noopener">Open the ${FLOW.title} widget ↗</a></small>`);
+    c.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-on]');
+      if (!b || c.classList.contains('done')) return;
+      c.classList.add('done'); b.classList.add('on');
+      me(b.textContent.trim());
+      enqueue(() => { apply(S, b.dataset.on, true); return step(); });
+    });
+    return c;
+  }
+
+  // One turn: the grid updates, then the next unanswered question, or the results once nothing is left to ask.
+  async function step(intro) {
+    thread.querySelectorAll('.qcard').forEach((c) => c.classList.add('done'));
+    renderChips();
+    const { res, relaxed } = renderGrid(S);
+    const q = done || relaxed || res.length < 2 ? null : nextQuestion(S);
+    await bot(async (bb) => {
+      if (intro) await say(bb, intro);
+      if (q) { await say(bb, `${dress(res.length)} match so far.`); bb.append(card(q)); return; }
+      await say(bb, summary(S, res, relaxed));
+      if (!res.length) return;
+      bb.insertAdjacentHTML('beforeend', prods(res) + `<button type="button" class="c-all" data-k="all">${relaxed ? 'See the closest dresses' : `See all ${dress(res.length)}`} ↓</button>`);
+    });
+    replies(q ? [['show', 'Show results now'], ['reset', 'Start over']] : [...refinements(S).map(([k, l]) => [k, '+ ' + l]), ['reset', 'Start over']]);
+  }
+
+  function merge(s, m) {
+    ['colors', 'exclColors', 'fabric', 'occ'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
+    s.colors = s.colors.filter((c) => !m.exclColors.includes(c));
+    s.exclColors = s.exclColors.filter((c) => !m.colors.includes(c));
+    ['length', 'sleeve', 'pattern', 'season', 'budget', 'collab', 'fit'].forEach((k) => { if (m[k]) s[k] = m[k]; });
+    if (m.sale) s.sale = true;
+    if (m.shine) s.shine = true;
+    s.exact = m.exact;
+  }
+
+  async function handle(text) {
+    const t = text.toLowerCase();
+    if (/start over|\breset\b|new search/.test(t)) return reset();
+    if (S && /show (me )?(the )?(results|dresses)|show all|\bskip\b/.test(t)) { done = true; return step(); }
+    const m = read(text);
+    if (!S) {
+      S = m; done = false;
+      const got = chips(S).map(([, l]) => l), left = pending(S).length;
+      const more = left ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
+      return step(got.length ? `Got it: ${list(got)}. ${more}` : `Let's find your dress together. ${more}`);
+    }
+    const before = chips(S).map(([, l]) => l);
+    merge(S, m);
+    const added = chips(S).map(([, l]) => l).filter((l) => !before.includes(l));
+    if (!added.length) return bot((bb) => say(bb, 'I couldn’t match that to a dress detail. Try a colour, a length, an occasion or a budget, like “under 100 €”.'));
+    return step(`Updated: ${list(added)}.`);
+  }
+
+  function reset() {
+    S = null; done = false;
+    thread.innerHTML = ''; $('#c-qr').innerHTML = '';
+    renderAll(); view();
+  }
+
+  // ---------- Search box and dropdown ----------
   function suggestions() {
     const q = input.value.trim();
     if (!q) {
@@ -300,45 +388,57 @@
     body.innerHTML = `
       ${c.length ? `<div class="sp-und">${SPARK}<span>Understood:</span>${c.map(([, l]) => `<em>${esc(l)}</em>`).join('')}</div>` : ''}
       <div class="sp-prods">${res.slice(0, 5).map((x) => `<a href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener"><img src="${img(x.p.img, 240)}" alt=""><b>${esc(x.p.name)}</b><span>${eur(x.p.price)}</span></a>`).join('')}</div>
-      <button type="submit" form="sp-form" class="sp-all">See all ${res.length} dresses with AI summary ↵</button>`;
+      <button type="submit" form="sp-form" class="sp-all">${SPARK}Ask Poltio to narrow down ${dress(res.length)} ↵</button>`;
+  }
+  function view() {
+    const c = AI && active();
+    chat.hidden = !c; body.hidden = c;
+    input.placeholder = !AI ? 'Search' : c ? 'Add a detail… “make it red”, “under 100 €”' : 'Describe the dress you’re looking for…';
+    if (!c) suggestions();
   }
   let st;
-  input.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggestions, 160); });
-  const open = (q) => { sheet.hidden = dim.hidden = false; if (q != null) input.value = q; suggestions(); input.focus(); };
+  input.addEventListener('input', () => { if (AI && active()) return; clearTimeout(st); st = setTimeout(suggestions, 160); });
+  const open = (q) => { sheet.hidden = dim.hidden = false; if (q != null) input.value = q; view(); scroll(); input.focus({ preventScroll: true }); };
   const close = () => { sheet.hidden = dim.hidden = true; };
-  function search(q) {
-    q = q.trim(); close();
-    if (!q) return renderAll();
-    if (!AI) return renderClassic(q);
-    renderAI(read(q), q);
-    $('.ds-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  function send(q) {
+    q = q.trim();
+    if (!AI) { close(); return q ? renderClassic(q) : renderAll(); }
+    if (!q) return;
+    input.value = '';
+    open(); me(q); view();
+    enqueue(() => handle(q));
   }
   $('#open-search').onclick = () => open();
   $('#ask').onclick = () => open('A dress for a summer wedding, not black, under 120 €');
   $('#sp-close').onclick = close;
   dim.onclick = close;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  $('#sp-form').addEventListener('submit', (e) => { e.preventDefault(); search(input.value); });
-  body.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { input.value = b.dataset.q; search(b.dataset.q); } });
+  $('#sp-form').addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+  body.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) send(b.dataset.q); });
   $('#ai-pill').onclick = (e) => {
     AI = !AI;
     e.currentTarget.classList.toggle('on', AI);
     e.currentTarget.setAttribute('aria-pressed', AI);
-    input.placeholder = AI ? 'Describe the dress you’re looking for…' : 'Search';
-    suggestions(); input.focus();
+    view(); input.focus();
   };
-  document.querySelector('.ds-main').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-off],[data-on]');
+  chat.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-off],[data-k]');
     if (!b || !S) return;
-    e.preventDefault();
-    const s = copy(S);
-    apply(s, b.dataset.off || b.dataset.on, !b.dataset.off);
-    if (!hasIntent(s) && !chips(s).length) return renderAll();
-    renderAI(s, chips(s).map(([, l]) => l).join(', ') || 'All dresses');
+    if (b.dataset.off) {
+      const l = b.textContent.replace('×', '').trim();
+      apply(S, b.dataset.off, false);
+      return enqueue(() => step(`OK, I removed “${l}”.`));
+    }
+    const k = b.dataset.k;
+    if (k === 'reset') return enqueue(reset);
+    if (k === 'all') { close(); return $('.ds-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+    me(b.textContent.replace(/^\+ /, ''));
+    if (k === 'show') done = true; else apply(S, k, true);
+    enqueue(() => step());
   });
 
-  window.__ds = { read, rank, nextQuestion };
+  window.__ds = { read, rank, nextQuestion, merge };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) { input.value = q0; search(q0); }
+  if (q0) send(q0);
 })();

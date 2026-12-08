@@ -21,6 +21,7 @@ addEventListener('DOMContentLoaded', () => {
     ['navy dress', (s) => s.colors.join() === 'navy' && rank(s).some((x) => x.p.id === '27SWVKXB5001')],
     ['an a-line dress', (s) => s.fit === 'flared' && rank(s)[0].p.sils.includes('flared')],
     ['something for a night out', (s) => s.occ.join() === 'party' && window.__ds.nextQuestion(s).key === 'length'],
+    ['not black, midi', (s) => { window.__ds.merge(s, read('actually black, short')); return s.colors.join() === 'black' && !s.exclColors.length && s.length === 'short'; }],
     ['red dress on sale', (s) => s.colors.join() === 'red' && s.sale && rank(s).every((x) => x.p.was)],
   ];
   let fails = 0;
