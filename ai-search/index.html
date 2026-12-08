@@ -96,6 +96,34 @@
       </section>
     </div>
 
+    <h3>On client sites</h3>
+    <div class="cards">
+      <section class="card">
+        <span class="tag">Content search · Türkçe</span>
+        <h2>Arçelik Blog · Mucize Lezzetler</h2>
+        <p>AI search over real recipes, without turning into a chat. While typing, a dropdown shows what it understood and the first recipes. On enter, an AI summary, editable chips, recipe cards with a "✦" reason each, and the Arçelik products those recipes use.</p>
+        <a class="go" href="arcelik-blog/">Open the Arçelik Blog demo →</a>
+        <div class="tries">
+          <a href="arcelik-blog/?q=Ak%C5%9Fam%20yeme%C4%9Fi%20i%C3%A7in%2030%20dakikada%20haz%C4%B1r%20olan%20bir%20%C5%9Fey">30 dakikada akşam yemeği</a>
+          <a href="arcelik-blog/?q=Elimde%20kabak%20ve%20peynir%20var">Elimde kabak ve peynir var</a>
+          <a href="arcelik-blog/?q=Misafire%20f%C4%B1r%C4%B1ns%C4%B1z%20tatl%C4%B1">Misafire fırınsız tatlı</a>
+          <a href="arcelik-blog/?q=Airfryer%20ile%20%C3%A7ocuklar%C4%B1n%20sevece%C4%9Fi%20tarifler">Airfryer, çocuklar için</a>
+        </div>
+      </section>
+      <section class="card">
+        <span class="tag">Product search · English</span>
+        <h2>Desigual · Dresses</h2>
+        <p>AI search on Desigual's dresses listing with its 132 real products. "Ask Desigual" works like Ask Tuiss and Ask KIKO in the store-front demos: a chat in a dropdown asks up to four of the live "Find Your Dress" questions, then shows its top three picks with a reason each, while the listing behind it re-ranks.</p>
+        <a class="go" href="desigual/">Open the Desigual demo →</a>
+        <div class="tries">
+          <a href="desigual/?q=A%20dress%20for%20a%20summer%20wedding%2C%20not%20black%2C%20under%20120%20%E2%82%AC">Summer wedding, not black, under 120 €</a>
+          <a href="desigual/?q=Something%20cosy%20with%20long%20sleeves%20for%20the%20office">Cosy, long sleeves, office</a>
+          <a href="desigual/?q=Short%20party%20dress%20with%20some%20shine">Short party dress with shine</a>
+          <a href="desigual/?q=M.%20C.%20Lacroix%20dresses">M. C. Lacroix</a>
+        </div>
+      </section>
+    </div>
+
     <h3>How it works</h3>
     <div class="steps">
       <div class="step" style="--c: var(--purple)"><b>1 · Understand</b><p>Free text is mapped onto the answers of an existing Poltio flow. "Kedim var" fills the pet question and "15 bin altı" fills the budget. The "Anladığım" chips are the only state, and removing one re-asks that question.</p></div>
@@ -104,7 +132,7 @@
       <div class="step" style="--c: var(--blue)"><b>No flow? Hybrid search</b><p>Categories without a flow (headphones here) go to hybrid Typesense search over the whole catalog. Exact product queries ("Aurix R20") are answered directly, and "Klasik aramaya dön" falls back to the client's own search.</p></div>
     </div>
 
-    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a>.</p>
+    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 and loaded from their servers.</p>
   </main>
 </body>
 </html>
