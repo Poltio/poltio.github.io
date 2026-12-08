@@ -254,6 +254,8 @@
     grid.innerHTML = P.map((p, i) => tile({ p }, i)).join('');
   }
 
+  // Questions only help while there is something to narrow down.
+  const asking = ({ res, relaxed }) => !done && !relaxed && res.length > 4;
   function results(s) {
     const res = rank(s);
     if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
@@ -329,7 +331,7 @@
     thread.querySelectorAll('.qcard').forEach((c) => c.classList.add('done'));
     renderChips();
     const { res, relaxed } = renderGrid(S);
-    const q = done || relaxed || res.length < 2 ? null : nextQuestion(S);
+    const q = asking({ res, relaxed }) ? nextQuestion(S) : null;
     await bot(async (bb) => {
       if (intro) await say(bb, intro);
       if (q) { await say(bb, `${dress(res.length)} match so far.`); bb.append(card(q)); return; }
@@ -358,7 +360,7 @@
     if (!S) {
       S = m; done = false;
       const got = chips(S).map(([, l]) => l), left = pending(S).length;
-      const more = left && !results(S).relaxed ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
+      const more = left && asking(results(S)) ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
       return step(got.length ? `Got it: ${list(got)}. ${more}` : `Let's find your dress together. ${more}`);
     }
     const before = chips(S).map(([, l]) => l);
