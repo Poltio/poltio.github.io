@@ -1,5 +1,6 @@
 :root { --ink: #111; --mut: #6f6f6f; --line: #e6e6e6; --sale: #e0432f; --ai1: #7b3fe4; --ai2: #ff5a3c; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font-family: "Inter Tight", system-ui, sans-serif; color: var(--ink); background: #fff; font-size: 15px; line-height: 1.45; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; color: inherit; }

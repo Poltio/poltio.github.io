@@ -1,5 +1,6 @@
 :root { --red: #e30613; --red-d: #b8000c; --ink: #1f1f1f; --mut: #6b6b6b; --line: #e7e7e7; --bg: #f6f6f6; --ai1: #7b3fe4; --ai2: #e30613; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font-family: "Sofia Sans", system-ui, sans-serif; color: var(--ink); background: #fff; font-size: 16px; line-height: 1.45; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; }
