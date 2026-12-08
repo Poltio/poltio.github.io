@@ -1,6 +1,7 @@
 // Poltio AI Search on a Desigual dresses listing page. Everything runs in the browser: read() stands in for the
 // LLM intent layer, rank() for the recommendation algorithm, and the summary/"why" lines for LLM explanations.
-// Search opens a Poltio chat in a dropdown; it asks what is still missing with the live "Find Your Dress" questions (flow.js).
+// Search opens "Ask Desigual", a Poltio chat in a dropdown that works like Ask Tuiss / Ask KIKO in store-front/: it asks
+// what is still missing (up to four questions) with the live "Find Your Dress" questions (flow.js), then shows its top picks.
 (() => {
   const P = window.PRODUCTS;
   const FLOW = window.FLOW;
@@ -195,6 +196,7 @@
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   };
   const EXAMPLES = ['A dress for a summer wedding, not black, under 120 €', 'Something cosy with long sleeves for the office', 'Short party dress with some shine', 'Floral midi dress', 'M. C. Lacroix dresses'];
+  const MAX_Q = 4; // guided, but never an interrogation
 
   document.body.innerHTML = `
     <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demo · <b>Desigual</b> dresses listing · <a href="../">All demos</a></div>
@@ -212,12 +214,15 @@
           <input id="sp-q" type="search" enterkeyhint="search" aria-label="Search">
           <button type="button" class="sp-close" id="sp-close" aria-label="Close">×</button>
         </form>
-        <div class="sp-body" id="sp-body"></div>
-        <section class="chat" id="chat" aria-label="Poltio assistant" hidden>
-          <div class="c-state" id="c-state" hidden><span class="ai-l">Understood</span><div class="chips" id="c-chips"></div></div>
-          <div class="c-thread" id="c-thread" aria-live="polite"></div>
-          <div class="c-qr" id="c-qr"></div>
-          <p class="c-legal">AI-assisted, please check product details · Powered by <b>Poltio</b></p>
+        <p class="sp-h" id="classic" hidden>Press enter to search the listing</p>
+        <section class="ak" id="ak" aria-labelledby="ak-title">
+          <header class="ak-head"><img src="${MARK}" alt=""><div><b id="ak-title">Ask Desigual</b><small>AI search · powered by Poltio</small></div>
+            <button type="button" class="ak-classic" data-classic>Classic search</button></header>
+          <div class="ak-und" id="ak-und" hidden><span class="ai-l">Understood</span><div class="chips" id="ak-chips"></div></div>
+          <div class="ak-thread" id="ak-thread" aria-live="polite"></div>
+          <footer class="ak-foot"><div class="ak-qr" id="ak-qr"></div>
+            <form class="ak-form" id="ak-form" autocomplete="off"><input id="ak-input" aria-label="Tell Desigual what you are looking for" placeholder="Add a detail… “under 100 €”, “not black”, “long sleeves”"><button aria-label="Send">${ICON.search}</button></form>
+            <p class="ak-legal">AI-assisted suggestions from Desigual dresses. Check details before buying. Concept demo by Poltio.</p></footer>
         </section>
       </div>
     </div>
@@ -232,13 +237,14 @@
     </main>
     <footer class="ds-foot">This page is a Poltio demo. Products, prices, ratings and photos come from desigual.com (Spain, 8 Dec 2026); the search runs on simple rules in your browser.</footer>`;
 
-  const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), body = $('#sp-body'), chat = $('#chat'), thread = $('#c-thread');
-  let AI = true, S = null, done = false, queue = Promise.resolve();
-  const enqueue = (fn) => { queue = queue.then(fn).catch((e) => console.error(e)); };
+  const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), thread = $('#ak-thread');
+  const fresh = () => ({ s: read(''), asked: 0, current: null, n: null, last: '' });
+  let AI = true, S = fresh(), chain = Promise.resolve();
+  const queue = (fn) => { chain = chain.then(fn).catch((e) => console.error(e)); return chain; };
   const div = (cls, html) => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
   const scroll = () => { thread.scrollTop = thread.scrollHeight; };
-  const active = () => thread.children.length > 0;
   const dress = (n) => `${n} dress${n === 1 ? '' : 'es'}`;
+  const lower = (w) => (/^[A-Z][a-z]/.test(w) ? w[0].toLowerCase() + w.slice(1) : w);
 
   const tile = (x, i, best) => `
     <a class="tile" href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener" style="--d:${Math.min(i, 12) * 35}ms">
@@ -254,23 +260,22 @@
     grid.innerHTML = P.map((p, i) => tile({ p }, i)).join('');
   }
 
-  // Questions only help while there is something to narrow down.
-  const asking = ({ res, relaxed }) => !done && !relaxed && res.length > 4;
-  function results(s) {
+  // Strict matches first; with fewer than three, the closest dresses instead.
+  function matches(s) {
     const res = rank(s);
     if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
     return { res, relaxed: false };
   }
 
   // The listing behind the dropdown follows the chat.
-  function renderGrid(s) {
-    const { res, relaxed } = results(s);
+  function renderGrid() {
+    const { res, relaxed } = matches(S.s);
     ai.hidden = false; $('#ask').hidden = true;
-    ai.innerHTML = `${SPARK}<b>AI search</b><span class="ai-q">${esc(chips(s).map(([, l]) => l).join(' · ') || 'All dresses')}</span>
+    ai.innerHTML = `${SPARK}<b>AI search</b><span class="ai-q">${esc(chips(S.s).map(([, l]) => l).join(' · ') || 'All dresses')}</span>
       <button type="button" id="ai-open">Open chat</button><button type="button" class="ai-x" id="ai-x">Clear ×</button>`;
     $('#count').textContent = `${res.length} of ${P.length} items`;
     grid.innerHTML = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed)).join('') || '<p class="empty">No dresses match. Remove a detail in the chat.</p>';
-    $('#ai-x').onclick = reset;
+    $('#ai-x').onclick = () => { S = fresh(); renderChips(); thread.innerHTML = ''; setQR([]); renderAll(); };
     $('#ai-open').onclick = () => open();
     return { res, relaxed };
   }
@@ -283,65 +288,7 @@
     grid.innerHTML = res.map((p, i) => tile({ p }, i)).join('') || '<p class="empty">No results. Switch on AI and describe what you want in your own words.</p>';
   }
 
-  async function stream(el, text) {
-    if (reduce) { el.textContent = text; return; }
-    const w = text.split(' ');
-    for (let i = 0; i < w.length; i++) { el.textContent += (i ? ' ' : '') + w[i]; if (i % 8 === 0) scroll(); await sleep(20); }
-  }
-
-  // ---------- Chat ----------
-  function me(text) { thread.append(div('me', esc(text))); scroll(); }
-  async function bot(build) {
-    const bb = div('bb', '<span class="dots"><i></i><i></i><i></i></span>');
-    const row = div('bot', `<img src="${MARK}" alt="">`);
-    row.append(bb); thread.append(row); scroll();
-    await sleep(reduce ? 0 : 450);
-    bb.innerHTML = '';
-    await build(bb);
-    scroll();
-  }
-  async function say(bb, text) { const p = div('say', ''); bb.append(p); await stream(p, text); }
-  const replies = (list) => { $('#c-qr').innerHTML = list.map(([k, l]) => `<button type="button" data-k="${k}">${esc(l)}</button>`).join(''); };
-  function renderChips() {
-    const c = chips(S);
-    $('#c-state').hidden = !c.length;
-    $('#c-chips').innerHTML = c.map(([k, l]) => `<button type="button" class="chip" data-off="${k}" title="Remove">${esc(l)}<span aria-hidden="true">×</span></button>`).join('');
-  }
-  const prods = (res) => `<div class="c-prods">${res.slice(0, 4).map((x) => `
-    <a href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener"><img src="${img(x.p.img, 240)}" alt=""><b>${esc(x.p.name)}</b><span>${eur(x.p.price)}</span>
-      ${x.why && x.why.length ? `<em>${SPARK}${esc(x.why.slice(0, 2).join(' · '))}</em>` : ''}</a>`).join('')}</div>`;
-
-  function card(q) {
-    const left = pending(S).length;
-    const c = div('qcard', `<div class="q-brand"><img src="${MARK}" alt="">${FLOW.title} · ${left} question${left > 1 ? 's' : ''} left</div><h3>${esc(q.title)}</h3>
-      <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : k.startsWith('color:') ? `<i class="sw sw-${k.slice(6)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
-      <small>or type your own answer above · <a href="${FLOW.url}" target="_blank" rel="noopener">Open the ${FLOW.title} widget ↗</a></small>`);
-    c.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-on]');
-      if (!b || c.classList.contains('done')) return;
-      c.classList.add('done'); b.classList.add('on');
-      me(b.textContent.trim());
-      enqueue(() => { apply(S, b.dataset.on, true); return step(); });
-    });
-    return c;
-  }
-
-  // One turn: the grid updates, then the next unanswered question, or the results once nothing is left to ask.
-  async function step(intro) {
-    thread.querySelectorAll('.qcard').forEach((c) => c.classList.add('done'));
-    renderChips();
-    const { res, relaxed } = renderGrid(S);
-    const q = asking({ res, relaxed }) ? nextQuestion(S) : null;
-    await bot(async (bb) => {
-      if (intro) await say(bb, intro);
-      if (q) { await say(bb, `${dress(res.length)} match so far.`); bb.append(card(q)); return; }
-      await say(bb, summary(S, res, relaxed));
-      if (!res.length) return;
-      bb.insertAdjacentHTML('beforeend', prods(res) + `<button type="button" class="c-all" data-k="all">${relaxed ? 'See the closest dresses' : `See all ${dress(res.length)}`} ↓</button>`);
-    });
-    replies(q ? [['show', 'Show results now'], ['reset', 'Start over']] : [...refinements(S).map(([k, l]) => [k, '+ ' + l]), ['reset', 'Start over']]);
-  }
-
+  // A follow-up adds to what is already known; a colour named again overrides its exclusion and the other way round.
   function merge(s, m) {
     ['colors', 'exclColors', 'fabric', 'occ'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
     s.colors = s.colors.filter((c) => !m.exclColors.includes(c));
@@ -352,95 +299,189 @@
     s.exact = m.exact;
   }
 
-  async function handle(text) {
-    const t = text.toLowerCase();
-    if (/start over|\breset\b|new search/.test(t)) return reset();
-    if (S && /show (me )?(the )?(results|dresses)|show all|\bskip\b/.test(t)) { done = true; return step(); }
-    const m = read(text);
-    if (!S) {
-      S = m; done = false;
-      const got = chips(S).map(([, l]) => l), left = pending(S).length;
-      const more = left && asking(results(S)) ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
-      return step(got.length ? `Got it: ${list(got)}. ${more}` : `Let's find your dress together. ${more}`);
-    }
-    const before = chips(S).map(([, l]) => l);
-    merge(S, m);
-    const added = chips(S).map(([, l]) => l).filter((l) => !before.includes(l));
-    if (!added.length) return bot((bb) => say(bb, 'I couldn’t match that to a dress detail. Try a colour, a length, an occasion or a budget, like “under 100 €”.'));
-    return step(`Updated: ${list(added)}.`);
+  // ---------- Ask Desigual: the search box turned into a short conversation ----------
+  function me(text) { thread.append(div('me', esc(text))); scroll(); }
+  async function bot(fill) {
+    const bb = div('bb', '<span class="dots"><i></i><i></i><i></i></span>');
+    const row = div('bot', `<img src="${MARK}" alt="">`);
+    row.append(bb); thread.append(row); scroll();
+    await sleep(reduce ? 0 : 450);
+    bb.innerHTML = '';
+    await fill(bb);
+    scroll();
+  }
+  async function say(bb, text) {
+    const p = div('say', ''); bb.append(p);
+    if (reduce) { p.textContent = text; return; }
+    for (let i = 0; i <= text.length; i += 3) { p.textContent = text.slice(0, i); await sleep(12); }
+    p.textContent = text;
+  }
+  const setQR = (list) => { $('#ak-qr').innerHTML = list.map((q) => `<button type="button" data-qr="${esc(q)}">${esc(q)}</button>`).join(''); };
+
+  function renderChips() {
+    const c = chips(S.s);
+    $('#ak-und').hidden = !c.length;
+    $('#ak-chips').innerHTML = (c.length ? '<span class="chip cat">Dresses</span>' : '') + c.map(([k, l]) => `<button type="button" class="chip" data-off="${k}" aria-label="Remove ${esc(l)}">${esc(l)}<span aria-hidden="true">×</span></button>`).join('');
+  }
+  function removeChip(k, l) {
+    apply(S.s, k, false);
+    renderChips();
+    queue(async () => { await bot((bb) => say(bb, `Removed “${l}”. Here is what fits now.`)); await results(); });
   }
 
-  function reset() {
-    S = null; done = false;
-    thread.innerHTML = ''; $('#c-qr').innerHTML = '';
-    renderAll(); view();
+  function greet() {
+    queue(() => bot(async (bb) => {
+      await say(bb, "Tell me what you're looking for in your own words: the occasion, a length or colour, a budget. I'll pick from the Desigual dresses.");
+      setQR(EXAMPLES.slice(0, 4));
+    }));
   }
 
-  // ---------- Search box and dropdown ----------
-  function suggestions() {
-    const q = input.value.trim();
-    if (!q) {
-      body.innerHTML = `<p class="sp-h">${AI ? 'Try asking' : 'Popular searches'}</p><div class="sp-try">${(AI ? EXAMPLES : ['midi dress', 'floral', 'knit', 'denim']).map((e) => `<button type="button" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;
-      return;
-    }
-    if (!AI) { body.innerHTML = `<p class="sp-h">Press enter to search “${esc(q)}”</p>`; return; }
-    const s = read(q);
-    let res = rank(s); if (res.length < 3) res = rank(s, true);
-    const c = chips(s);
-    body.innerHTML = `
-      ${c.length ? `<div class="sp-und">${SPARK}<span>Understood:</span>${c.map(([, l]) => `<em>${esc(l)}</em>`).join('')}</div>` : ''}
-      <div class="sp-prods">${res.slice(0, 5).map((x) => `<a href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener"><img src="${img(x.p.img, 240)}" alt=""><b>${esc(x.p.name)}</b><span>${eur(x.p.price)}</span></a>`).join('')}</div>
-      <button type="submit" form="sp-form" class="sp-all">${SPARK}Ask Poltio to narrow down ${dress(res.length)} ↵</button>`;
+  function handle(text) {
+    queue(async () => {
+      me(text);
+      const t = text.toLowerCase();
+      const refine = /^Refine: (.+)$/.exec(text);
+      const rq = refine && pending(S.s).find((q) => q.short === refine[1]);
+      if (rq) return askOne(rq);
+      if (text === 'Show similar options') { const p = S.s.exact; S.s.exact = null; if (p) { S.s.length = p.length; S.s.pattern = p.pattern; } renderChips(); return results(); }
+      if (text === 'Skip this question') { if (S.current) S.s.skip.push(S.current); return next(); }
+      if (/^(start over|reset|new search)/.test(t)) { S = fresh(); renderChips(); renderAll(); await bot((bb) => say(bb, 'Fresh start. What are you looking for?')); return setQR(EXAMPLES.slice(0, 4)); }
+      if (/^show (me )?(the )?results|^skip/.test(t)) return results();
+      if (/cheaper|less expensive/.test(t) && !/\d/.test(t)) {
+        const top = matches(S.s).res[0];
+        S.s.budget = Math.max(20, Math.floor((top ? top.p.price : 60) - 1));
+        renderChips();
+        return results();
+      }
+      const m = read(text);
+      const before = chips(S.s).map(([, l]) => l);
+      merge(S.s, m);
+      const got = chips(S.s).map(([, l]) => l).filter((l) => !before.includes(l));
+      S.last = text;
+      renderChips();
+      if (m.exact) {
+        renderGrid();
+        await bot(async (bb) => { await say(bb, `${m.exact.name}, here it is.`); bb.insertAdjacentHTML('beforeend', rows([{ p: m.exact, why: [] }], true)); });
+        return setQR(['Show similar options', 'Start over']);
+      }
+      if (!got.length && thread.querySelector('.qcard')) {
+        await bot((bb) => say(bb, 'I didn’t catch a dress detail there. Try a colour, a length, an occasion or a budget, like “under 100 €”.'));
+        return;
+      }
+      if (got.length) await bot((bb) => say(bb, `Got it: dresses, ${got.map(lower).join(', ')}.`));
+      await next();
+    });
   }
+
+  /* Guided: walk the shopper through what's still unknown (up to MAX_Q), one question at a time,
+     in the order of the Find Your Dress content, showing how the shortlist narrows. */
+  async function next() {
+    const gap = pending(S.s);
+    const n = rank(S.s).length;
+    if (!gap.length || S.asked >= MAX_Q || n <= 3) { S.current = null; return results(); }
+    const q = gap[0], total = Math.min(S.asked + gap.length, MAX_Q), prev = S.n;
+    S.asked++; S.current = q.key; S.n = n;
+    renderGrid();
+    await bot(async (bb) => {
+      await say(bb, S.asked === 1 ? `${n} of ${P.length} Desigual dresses fit so far. ${total > 1 ? `${total} quick questions` : 'One quick question'} and I'll narrow it down:`
+        : n < prev ? `Down to ${n}. Next:` : 'Got it. Next:');
+      bb.append(card(q, total));
+    });
+    setQR(['Skip this question', 'Show results now', 'Start over']);
+  }
+
+  async function askOne(q) {
+    await bot(async (bb) => bb.append(card(q, 0)));
+  }
+
+  function card(q, total) {
+    const c = div('qcard', `${total ? `<div class="q-prog"><span>Question ${S.asked} of ${total}</span><span class="q-dots">${Array.from({ length: total }, (_, i) => `<i${i < S.asked ? ' class="on"' : ''}></i>`).join('')}</span></div>` : ''}
+      <h3>${esc(q.title)}</h3>
+      <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : k.startsWith('color:') ? `<i class="sw sw-${k.slice(6)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
+      <small>or type your own answer below · <a href="${FLOW.url}" target="_blank" rel="noopener">${FLOW.title} on Poltio ↗</a></small>`);
+    c.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-on]');
+      if (!b) return;
+      c.querySelectorAll('[data-on]').forEach((x) => { x.disabled = true; });
+      b.classList.add('on');
+      apply(S.s, b.dataset.on, true);
+      renderChips();
+      queue(async () => { me(b.textContent.trim()); await (total ? next() : results()); });
+    });
+    return c;
+  }
+
+  const whyText = (x) => (x.why.length ? 'Fits: ' + x.why.slice(0, 4).map(lower).join(', ') + '.' : x.p.blurb);
+  const rows = (list, exact) => `<div class="ak-prods">${list.map((x, i) => `
+    <a class="ak-pr" href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener">
+      <span class="ak-img"><img src="${img(x.p.img, 240)}" alt="">${exact ? '' : `<span class="ak-rank">${i + 1}</span>`}</span>
+      <span class="ak-name">${esc(x.p.name)}</span>
+      <span class="ak-why">${esc(exact ? x.p.blurb : whyText(x))}</span>
+      <span class="ak-price">${eur(x.p.price)}${x.p.rating ? ` · ★ ${x.p.rating.toFixed(1)}` : ''}</span></a>`).join('')}</div>`;
+
+  async function results() {
+    thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
+    const { res, relaxed } = renderGrid();
+    await bot(async (bb) => {
+      await say(bb, !res.length ? 'Nothing fits all of that. Remove a detail above and I’ll look again.'
+        : relaxed ? 'Nothing fits all of that, so here are the closest:'
+        : `My top ${Math.min(3, res.length)} from ${dress(res.length)}${S.s.budget ? ` under ${S.s.budget} €` : ''}:`);
+      if (res.length) bb.insertAdjacentHTML('beforeend', rows(res.slice(0, 3)) + '<button type="button" class="ak-all" data-all>See all dresses, sorted for you</button>');
+    });
+    const gap = pending(S.s);
+    setQR([gap[0] ? `Refine: ${gap[0].short}` : 'Something cheaper', 'Something cheaper', 'Start over'].filter((v, i, a) => a.indexOf(v) === i));
+  }
+
+  // ---------- Search sheet ----------
   function view() {
-    const c = AI && active();
-    chat.hidden = !c; body.hidden = c;
-    input.placeholder = !AI ? 'Search' : c ? 'Add a detail… “make it red”, “under 100 €”' : 'Describe the dress you’re looking for…';
-    if (!c) suggestions();
+    $('#ak').hidden = !AI;
+    $('#classic').hidden = AI;
+    input.placeholder = AI ? 'Ask Desigual: “a dress for a summer wedding, not black”' : 'Search';
   }
-  let st;
-  input.addEventListener('input', () => { if (AI && active()) return; clearTimeout(st); st = setTimeout(suggestions, 160); });
-  const open = (q) => { sheet.hidden = dim.hidden = false; if (q != null) input.value = q; view(); scroll(); input.focus({ preventScroll: true }); };
+  function open(q) {
+    sheet.hidden = dim.hidden = false;
+    view();
+    if (!AI) return input.focus();
+    if (q) handle(q);
+    else if (!thread.children.length) greet();
+    setTimeout(() => $('#ak-input').focus({ preventScroll: true }), 50);
+  }
   const close = () => { sheet.hidden = dim.hidden = true; };
-  function send(q) {
-    q = q.trim();
-    if (!AI) { close(); return q ? renderClassic(q) : renderAll(); }
-    if (!q) return;
-    input.value = '';
-    open(); me(q); view();
-    enqueue(() => handle(q));
-  }
+
   $('#open-search').onclick = () => open();
-  $('#ask').onclick = () => open('A dress for a summer wedding, not black, under 120 €');
+  $('#ask').onclick = () => open(EXAMPLES[0]);
   $('#sp-close').onclick = close;
   dim.onclick = close;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  $('#sp-form').addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
-  body.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) send(b.dataset.q); });
+  $('#sp-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    input.value = '';
+    if (!AI) { close(); return q ? renderClassic(q) : renderAll(); }
+    if (q) open(q);
+  });
+  $('#ak-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const i = $('#ak-input'), v = i.value.trim();
+    if (v) { i.value = ''; handle(v); }
+  });
   $('#ai-pill').onclick = (e) => {
     AI = !AI;
     e.currentTarget.classList.toggle('on', AI);
     e.currentTarget.setAttribute('aria-pressed', AI);
-    view(); input.focus();
+    open();
   };
-  chat.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-off],[data-k]');
-    if (!b || !S) return;
-    if (b.dataset.off) {
-      const l = b.textContent.replace('×', '').trim();
-      apply(S, b.dataset.off, false);
-      return enqueue(() => step(`OK, I removed “${l}”.`));
-    }
-    const k = b.dataset.k;
-    if (k === 'reset') return enqueue(reset);
-    if (k === 'all') { close(); return $('.ds-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
-    me(b.textContent.replace(/^\+ /, ''));
-    if (k === 'show') done = true; else apply(S, k, true);
-    enqueue(() => step());
+  $('#ak').addEventListener('click', (e) => {
+    const off = e.target.closest('[data-off]');
+    if (off) return removeChip(off.dataset.off, off.firstChild.textContent);
+    const qr = e.target.closest('[data-qr]');
+    if (qr) return handle(qr.dataset.qr);
+    if (e.target.closest('[data-all]')) { close(); return $('.ds-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+    if (e.target.closest('[data-classic]')) { close(); return S.last ? renderClassic(S.last) : renderAll(); }
   });
 
   window.__ds = { read, rank, nextQuestion, merge };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) send(q0);
+  if (q0) open(q0);
 })();

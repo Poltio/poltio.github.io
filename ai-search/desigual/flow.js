@@ -8,25 +8,25 @@ window.FLOW = {
   img: 'https://cdn.poltio.com/480x640/content/gcp/',
   // [answer id, label, state key, image]; a "skip:" key is the no-preference answer.
   questions: [
-    { id: 271109, key: 'occ', title: 'Where will you wear it?', answers: [
+    { id: 271109, key: 'occ', short: 'occasion', title: 'Where will you wear it?', answers: [
       [1286472, 'Everyday / Casual', 'occ:casual'], [1286477, 'Work', 'occ:work'], [1286481, 'Night out', 'occ:party'],
       [1286486, 'Special occasion', 'occ:wedding'], [1286488, 'Holiday', 'season:summer'], [1286490, 'Just browsing', 'skip:occ'],
     ] },
-    { id: 271112, key: 'length', title: 'How long would you like your dress to be?', answers: [
+    { id: 271112, key: 'length', short: 'length', title: 'How long would you like your dress to be?', answers: [
       [1286464, 'Short', 'length:short', '1796730291.7934.jpg'], [1286474, 'Midi', 'length:midi', '1796730290.5317.jpg'],
       [1286479, 'Long / Maxi', 'length:long', '1796730292.7212.jpg'], [1286482, 'No preference', 'skip:length', '1796731703.5811.jpg'],
     ] },
-    { id: 271111, key: 'colour', title: 'Do you have a preferred colour?', answers: [
+    { id: 271111, key: 'colour', short: 'colour', title: 'Do you have a preferred colour?', answers: [
       [1286470, 'Beige', 'color:beige'], [1286475, 'Black', 'color:black'], [1286480, 'Blue', 'color:blue'], [1286483, 'Brown', 'color:brown'],
       [1286484, 'Burgundy', 'color:burgundy'], [1286485, 'Green', 'color:green'], [1286487, 'Grey', 'color:grey'], [1286489, 'Multicolour', 'color:multicolor'],
       [1286491, 'Navy', 'color:navy'], [1286492, 'Orange', 'color:orange'], [1286493, 'Pink', 'color:pink'], [1286494, 'Purple', 'color:purple'],
       [1286495, 'Red', 'color:red'], [1286496, 'No preference', 'skip:colour'],
     ] },
-    { id: 271110, key: 'sleeve', title: 'Which sleeve style do you prefer?', answers: [
+    { id: 271110, key: 'sleeve', short: 'sleeves', title: 'Which sleeve style do you prefer?', answers: [
       [1286467, 'Sleeveless / Strappy', 'sleeve:none', '1796730287.6532.jpg'], [1286469, 'Short sleeves', 'sleeve:short', '1796730296.8789.jpg'],
       [1286473, 'Long sleeves', 'sleeve:long', '1796730291.2307.jpg'], [1286478, 'No preference', 'skip:sleeve', '1796731704.5155.jpg'],
     ] },
-    { id: 271108, key: 'fit', title: 'What kind of silhouette feels like you?', answers: [
+    { id: 271108, key: 'fit', short: 'silhouette', title: 'What kind of silhouette feels like you?', answers: [
       [1286465, 'Fitted', 'fit:fitted', '1796731256.3859.png'], [1286466, 'Straight cut', 'fit:straight', '1796731255.9044.png'],
       [1286468, 'Loose fit', 'fit:loose', '1796731257.4684.png'], [1286471, 'A-line / Flared', 'fit:flared', '1796731256.9368.png'],
       [1286476, 'No preference', 'skip:fit', '1796731259.5468.png'],
