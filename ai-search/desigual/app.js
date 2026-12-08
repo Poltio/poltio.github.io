@@ -1,0 +1,330 @@
+// Poltio AI Search on a Desigual dresses listing page. Everything runs in the browser: read() stands in for the
+// LLM intent layer, rank() for the recommendation algorithm, and the summary/"why" lines for LLM explanations.
+// Missing details are asked with one Poltio question card at a time instead of a chat.
+(() => {
+  const P = window.PRODUCTS;
+  const MARK = '../assets/poltio-mark.png';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const eur = (n) => n.toFixed(2).replace('.', ',') + ' €';
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const img = (p, w = 480) => window.IMG_BASE + p + `?sw=${w}&sfrm=jpg`;
+  const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+  // Season is derived: sleeves and fabric say more than the copy does.
+  P.forEach((p) => {
+    const warm = p.fabric.some((f) => ['velvet', 'wool', 'knit'].includes(f));
+    p.season = p.sleeve === 'long' || p.sleeve === '3/4' || p.fabric.includes('velvet') || p.fabric.includes('wool') ? 'winter'
+      : (p.sleeve === 'none' || p.sleeve === 'short') && !warm ? 'summer' : '';
+    p.shine = /velvet|shimmer|metallic|rhinestone|iridescent|sequin|satin/i.test(p.name + ' ' + p.blurb);
+    p.occ = p.occ.filter((o) => o !== 'winter' && o !== 'summer');
+  });
+
+  // ---------- Vocabulary ----------
+  const COLORS = { black: /black/, white: /white|ivory|cream/, blue: /blue|navy|denim/, green: /green|khaki|olive/, red: /\bred\b|burgundy/, pink: /pink|fuchsia/, purple: /purple|lilac|violet/, yellow: /yellow|mustard/, orange: /orange/, brown: /brown|chocolate|camel/, grey: /gr[ae]y/, multicolor: /colou?rful|multicolou?r|vibrant|bright colou?rs|rainbow/ };
+  const OCC = {
+    wedding: { rx: /wedding|guest|ceremony|christening|baptism/, label: 'Wedding guest', why: 'Elegant enough for a ceremony' },
+    party: { rx: /party|night out|evening|cocktail|new year|nye|gala|date night|dinner|celebration|going out/, label: 'Party night', why: 'Made for special nights' },
+    work: { rx: /office|work|meeting|business|interview/, label: 'Office', why: 'Polished enough for work' },
+    casual: { rx: /everyday|casual|weekend|brunch|daytime|relaxed|comfortable|comfy/, label: 'Everyday', why: 'Easy to wear every day' },
+  };
+  const SEASON = { summer: /summer|holiday|vacation|beach|hot|warm weather|sunny|festival/, winter: /winter|cold|autumn|fall|cos[yz]|chilly/ };
+  const FABRIC = { velvet: /velvet/, knit: /knit/, denim: /denim|jean/, tulle: /tulle/, chiffon: /chiffon/, cotton: /cotton/, lyocell: /lyocell/ };
+
+  function read(raw) {
+    let t = ' ' + raw.toLowerCase().replace(/[’']/g, '') + ' ';
+    const s = { colors: [], exclColors: [], length: null, sleeve: null, pattern: null, fabric: [], occ: [], season: null, budget: null, sale: false, collab: null, shine: false, fit: null, exact: null };
+    const m = t.match(/(?:under|below|less than|max(?:imum)?|up to|no more than|cheaper than|<)\s*€?\s*(\d{2,4})|€\s*(\d{2,4})|(\d{2,4})\s*(?:€|eur|euros?)\b/);
+    if (m) s.budget = +(m[1] || m[2] || m[3]);
+    else if (/cheap|affordable|budget|inexpensive/.test(t)) s.budget = 80;
+    if (/on sale|sale|discount|deal|reduced/.test(t)) s.sale = true;
+    if (/lacroix/.test(t)) s.collab = 'M. C. Lacroix';
+    if (/ottolinger/.test(t)) s.collab = 'Ottolinger';
+    if (/long[ -]?sleeve|with sleeves|covered arms|cover (my )?arms/.test(t)) s.sleeve = 'long';
+    else if (/sleeveless|strappy|straps|halter|bare shoulders|no sleeves|without sleeves|spaghetti/.test(t)) s.sleeve = 'none';
+    else if (/short[ -]?sleeve/.test(t)) s.sleeve = 'short';
+    t = t.replace(/(long|short)[ -]?sleeves?/g, ' ');
+    if (/\bmidi\b|knee/.test(t)) s.length = 'midi';
+    else if (/\blong\b|maxi|floor|ankle/.test(t)) s.length = 'long';
+    else if (/\bshort\b|\bmini\b|above the knee/.test(t)) s.length = 'short';
+    if (/floral|flower/.test(t)) s.pattern = 'floral';
+    else if (/stripe/.test(t)) s.pattern = 'stripe';
+    else if (/\bplain\b|solid|simple|minimal|basic|understated|no print/.test(t)) s.pattern = 'plain';
+    else if (/print|pattern|bold|statement|graphic|desigual style|eye-catching/.test(t)) s.pattern = 'print';
+    if (/sparkl|shimmer|shine|shiny|glitter|sequin|metallic|glam/.test(t)) s.shine = true;
+    if (/fitted|bodycon|tight|figure/.test(t)) s.fit = 'fitted';
+    else if (/loose|flowy|flowing|oversize|relaxed fit/.test(t)) s.fit = 'loose';
+    Object.entries(FABRIC).forEach(([k, rx]) => { if (rx.test(t)) s.fabric.push(k); });
+    Object.entries(OCC).forEach(([k, o]) => { if (o.rx.test(t)) s.occ.push(k); });
+    Object.entries(SEASON).forEach(([k, rx]) => { if (!s.season && rx.test(t)) s.season = k; });
+    Object.entries(COLORS).forEach(([k, rx]) => {
+      const at = t.search(rx);
+      if (at < 0) return;
+      const before = t.slice(Math.max(0, at - 18), at);
+      (/(not|no|except|without|but|avoid|hate|anything but|nothing)\s+(in\s+)?$/.test(before) ? s.exclColors : s.colors).push(k);
+    });
+    if (s.colors.includes('blue') && /denim/.test(t) && !/blue/.test(t)) s.colors = s.colors.filter((c) => c !== 'blue');
+    const q = t.trim();
+    s.exact = q.length > 6 ? P.find((p) => p.name.toLowerCase() === q) || null : null;
+    return s;
+  }
+
+  // ---------- Ranking (stands in for the recommendation algorithm) ----------
+  const isParty = (p) => p.occ.includes('party') || p.shine;
+  function rank(s, relax = false) {
+    const strict = s.colors.length || s.exclColors.length || s.length || s.sleeve || s.occ.length || s.fabric.length || s.collab || s.budget || s.sale;
+    const min = !relax && hasIntent(s) && !strict ? 4 : 0;
+    return P.map((p, i) => {
+      let sc = 1; const why = [];
+      const hard = (ok) => { if (!ok && !relax) return true; if (!ok) sc -= 4; return false; };
+      if (s.exclColors.includes(p.color)) return null;
+      if (s.budget && s.budget !== 'any' && p.price > s.budget) return null;
+      if (s.sale && !p.was) return null;
+      if (s.colors.length) { if (hard(s.colors.includes(p.color))) return null; if (s.colors.includes(p.color)) { sc += 5; why.push(cap(p.color === 'multicolor' ? 'colourful print' : p.color)); } }
+      if (s.length && s.length !== 'any' && p.length) { if (hard(p.length === s.length)) return null; if (p.length === s.length) { sc += 4; why.push(cap(s.length) + ' length'); } }
+      if (s.sleeve && s.sleeve !== 'any' && p.sleeve) { if (hard(p.sleeve === s.sleeve)) return null; if (p.sleeve === s.sleeve) { sc += 3; why.push(s.sleeve === 'long' ? 'Long sleeves' : s.sleeve === 'none' ? 'Sleeveless' : 'Short sleeves'); } }
+      if (s.pattern) { if (p.pattern === s.pattern || (s.pattern === 'print' && p.pattern === 'floral')) { sc += 3; why.push(s.pattern === 'plain' ? 'Clean, solid look' : p.pattern === 'floral' ? 'Floral print' : 'Bold Desigual print'); } else sc -= 3; }
+      if (s.fabric.length && hard(s.fabric.some((f) => p.fabric.includes(f)))) return null;
+      s.fabric.forEach((f) => { if (p.fabric.includes(f)) { sc += 4; why.push(cap(f)); } });
+      if (s.shine) { if (p.shine) { sc += 4; why.push('A touch of shine'); } else sc -= 2; }
+      const occOk = (o) => (o === 'party' ? isParty(p) : p.occ.includes(o) || (o === 'wedding' && isParty(p) && p.length !== 'short'));
+      if (s.occ.length && hard(s.occ.some(occOk))) return null;
+      s.occ.forEach((o) => { if (occOk(o)) { sc += 5; why.push(OCC[o].why); } });
+      if (s.occ.includes('wedding') && p.color === 'white') sc -= 6;
+      if (s.season && s.season !== 'any') { if (p.season === s.season) { sc += 3; why.push(s.season === 'summer' ? 'Light for warm days' : 'Warm for cooler days'); } else if (p.season) sc -= 3; }
+      if (s.fit && (s.fit === 'fitted' ? p.fit === 'fitted' : p.fit === 'loose' || p.fit === 'relaxed')) { sc += 2; why.push(cap(s.fit) + ' fit'); }
+      if (s.collab) { if (p.collab === s.collab) { sc += 8; why.push(s.collab + ' collaboration'); } else return null; }
+      if (s.budget && s.budget !== 'any') why.push(`Under ${s.budget} €`);
+      if (p.was) { sc += s.sale ? 2 : 0.5; why.push(`−${Math.round((1 - p.price / p.was) * 100)}% now`); }
+      if (s.exact === p) sc += 50;
+      sc += (p.rating || 4) / 5;
+      return { p, sc, why, i };
+    }).filter((x) => x && x.sc >= min).sort((a, b) => b.sc - a.sc || a.i - b.i);
+  }
+  const hasIntent = (s) => s.colors.length || s.exclColors.length || s.length || s.sleeve || s.pattern || s.fabric.length || s.occ.length || s.season || s.budget || s.sale || s.collab || s.shine || s.fit || s.exact;
+
+  // ---------- Words the "LLM" writes ----------
+  function describe(s) {
+    const bits = [];
+    if (s.occ.length) bits.push('for ' + list(s.occ.map((o) => ({ wedding: 'a wedding', party: 'a night out', work: 'the office', casual: 'every day' }[o]))));
+    if (s.season && s.season !== 'any') bits.push(s.season === 'summer' ? 'for warm days' : 'for colder days');
+    return bits.join(' ');
+  }
+  function summary(s, res, relaxed) {
+    if (!res.length) return 'Nothing in this collection matches all of that. Remove one of the filters below and I will look again.';
+    const top = res[0].p;
+    if (s.exact && top === s.exact) return `Here is the ${top.name} (${eur(top.price)}). Below it are dresses with a similar feel.`;
+    const n = res.length;
+    const adj = [s.length && s.length !== 'any' && s.length, s.sleeve === 'long' && 'long-sleeved', s.sleeve === 'none' && 'sleeveless', s.pattern === 'floral' && 'floral', s.pattern === 'plain' && 'solid-colour', s.colors.length && list(s.colors)].filter(Boolean).join(', ');
+    const limits = [s.exclColors.length && 'none in ' + list(s.exclColors), s.budget && s.budget !== 'any' && `all under ${s.budget} €`, s.sale && 'all on sale'].filter(Boolean);
+    const out = [relaxed
+      ? `No dress ticks every box, so here are the ${Math.min(n, 12)} closest${describe(s) ? ' ' + describe(s) : ''}.`
+      : `I found ${n} ${adj ? adj + ' ' : ''}dress${n === 1 ? '' : 'es'}${describe(s) ? ' ' + describe(s) : ''}${limits.length ? ', ' + list(limits) : ''}.`];
+    out.push(`Top pick: the ${top.name} at ${eur(top.price)}${top.rating ? `, rated ${top.rating.toFixed(1)}★` : ''}. ${top.blurb.split('. ')[0].replace(/\.$/, '')}.`);
+    return out.join(' ');
+  }
+
+  // One Poltio question at a time for what is still unknown.
+  function nextQuestion(s) {
+    if (!s.occ.length && !s.season) return { key: 'occ', q: 'Where will you wear it?', a: [['occ:wedding', 'Wedding guest', '💍'], ['occ:party', 'Party night', '✨'], ['occ:work', 'Office', '💼'], ['occ:casual', 'Everyday', '☕'], ['season:summer', 'Holiday', '🌴']] };
+    if (!s.length) return { key: 'length', q: 'Which length do you prefer?', a: [['length:short', 'Short', '▔'], ['length:midi', 'Midi', '▬'], ['length:long', 'Long', '▮'], ['length:any', 'No preference', '·']] };
+    if (!s.sleeve) return { key: 'sleeve', q: 'Sleeves?', a: [['sleeve:long', 'Long sleeves', ''], ['sleeve:none', 'Sleeveless', ''], ['sleeve:any', 'Either is fine', '']] };
+    if (!s.budget) return { key: 'budget', q: "What's your budget?", a: [['budget:80', 'Under 80 €', ''], ['budget:100', 'Under 100 €', ''], ['budget:130', 'Under 130 €', ''], ['budget:any', 'Any', '']] };
+    return null;
+  }
+
+  function chips(s) {
+    const c = [];
+    s.occ.forEach((o) => c.push(['occ:' + o, OCC[o].label]));
+    if (s.season && s.season !== 'any') c.push(['season', s.season === 'summer' ? 'Warm weather' : 'Cold weather']);
+    if (s.length && s.length !== 'any') c.push(['length', cap(s.length)]);
+    if (s.sleeve && s.sleeve !== 'any') c.push(['sleeve', { long: 'Long sleeves', none: 'Sleeveless', short: 'Short sleeves' }[s.sleeve]]);
+    s.colors.forEach((k) => c.push(['color:' + k, cap(k)]));
+    s.exclColors.forEach((k) => c.push(['excl:' + k, 'No ' + k]));
+    if (s.pattern) c.push(['pattern', { floral: 'Floral', plain: 'Solid colour', print: 'Printed', stripe: 'Stripes' }[s.pattern]]);
+    s.fabric.forEach((f) => c.push(['fabric:' + f, cap(f)]));
+    if (s.shine) c.push(['shine', 'Shine']);
+    if (s.fit) c.push(['fit', cap(s.fit)]);
+    if (s.collab) c.push(['collab', s.collab]);
+    if (s.budget && s.budget !== 'any') c.push(['budget', `≤ ${s.budget} €`]);
+    if (s.sale) c.push(['sale', 'On sale']);
+    return c;
+  }
+  function refinements(s) {
+    const r = [];
+    if (s.sleeve !== 'long') r.push(['sleeve:long', 'With sleeves']);
+    if (s.pattern !== 'floral') r.push(['pattern:floral', 'Floral']);
+    if (!s.exclColors.includes('black') && !s.colors.includes('black')) r.push(['excl:black', 'Not black']);
+    if (!s.shine) r.push(['shine', 'Add some shine']);
+    if (!s.budget || s.budget === 'any' || s.budget > 90) r.push(['budget:90', 'Under 90 €']);
+    if (!s.sale) r.push(['sale', 'On sale']);
+    return r.slice(0, 5);
+  }
+  function apply(s, key, on) {
+    const [k, v] = key.split(':');
+    if (k === 'occ' || k === 'color' || k === 'excl' || k === 'fabric') {
+      const arr = { occ: 'occ', color: 'colors', excl: 'exclColors', fabric: 'fabric' }[k];
+      s[arr] = on ? [...new Set([...s[arr], v])] : s[arr].filter((x) => x !== v);
+      if (k === 'excl' && on) s.colors = s.colors.filter((x) => x !== v);
+    } else if (k === 'budget') s.budget = on ? (v === 'any' ? 'any' : +v) : null;
+    else if (k === 'shine' || k === 'sale') s[k] = on;
+    else s[k] = on ? v : null;
+    s.exact = null;
+  }
+  const copy = (s) => ({ ...s, colors: [...s.colors], exclColors: [...s.exclColors], fabric: [...s.fabric], occ: [...s.occ] });
+
+  // ---------- Page ----------
+  const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.4 2.4.9-2.4.9L19 21.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
+  const ICON = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="7"/><path d="M20 20l-4.5-4.5"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  };
+  const EXAMPLES = ['A dress for a summer wedding, not black, under 120 €', 'Something cosy with long sleeves for the office', 'Short party dress with some shine', 'Floral midi dress', 'M. C. Lacroix dresses'];
+
+  document.body.innerHTML = `
+    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demo · <b>Desigual</b> dresses listing · <a href="../">All demos</a></div>
+    <div class="ds-promo">DISCOVER THE NEW COLLECTION. | <u>BUY</u></div>
+    <header class="ds-head">
+      <a class="ds-logo" href="./">Desigual.</a>
+      <div class="ds-navs"><nav class="ds-gender"><a class="on">WOMEN</a> | <a>MEN</a> | <a>KIDS</a></nav>
+        <nav class="ds-cats"><a>NEW</a><a>WOMEN'S CLOTHING</a><a class="on">DRESSES</a><a>BAGS</a><a>ACCESSORIES</a><a>GIFTS</a><a>COLLABORATIONS</a><a class="sp">SPECIAL PRICES</a></nav></div>
+      <div class="ds-icons"><button type="button" id="open-search" aria-label="Search">${ICON.search}</button>${ICON.user}${ICON.heart}${ICON.bag}</div>
+    </header>
+    <div class="sp-sheet" id="sheet" hidden>
+      <div class="sp-in">
+        <form class="sp-form" id="sp-form" autocomplete="off" role="search">
+          <button type="button" class="ai-pill on" id="ai-pill" aria-pressed="true">${SPARK}AI</button>
+          <input id="sp-q" type="search" enterkeyhint="search" aria-label="Search" placeholder="Describe the dress you’re looking for…">
+          <button type="button" class="sp-close" id="sp-close" aria-label="Close">×</button>
+        </form>
+        <div class="sp-body" id="sp-body"></div>
+      </div>
+    </div>
+    <div class="sp-dim" id="dim" hidden></div>
+    <main class="ds-main">
+      <p class="ds-crumb">Women / Clothing / <b>Dresses</b></p>
+      <div class="ds-title"><h1>DRESSES</h1><span id="count"></span></div>
+      <button type="button" class="ask" id="ask">${SPARK}<span>Ask AI: “a dress for a summer wedding, not black, under 120 €”</span><b>Try it</b></button>
+      <div class="ds-bar"><span>FILTER</span><span>SORT BY</span></div>
+      <section class="ai" id="ai" hidden></section>
+      <div class="grid" id="grid"></div>
+    </main>
+    <footer class="ds-foot">This page is a Poltio demo. Products, prices, ratings and photos come from desigual.com (Spain, 8 Dec 2026); the search runs on simple rules in your browser.</footer>`;
+
+  const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), body = $('#sp-body');
+  let AI = true, S = null, runId = 0;
+
+  const tile = (x, i, best) => `
+    <a class="tile" href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener" style="--d:${Math.min(i, 12) * 35}ms">
+      <div class="t-img"><img src="${img(x.p.img)}" alt="" loading="lazy">${x.p.img2 ? `<img class="alt" src="${img(x.p.img2)}" alt="" loading="lazy">` : ''}${best ? `<span class="best">${SPARK}Best match</span>` : ''}</div>
+      <div class="t-row"><span class="t-name">${esc(x.p.name.toUpperCase())}</span>${ICON.heart}</div>
+      <div class="t-price">${x.p.was ? `<s>${eur(x.p.was)}</s> <em>${eur(x.p.price)} −${Math.round((1 - x.p.price / x.p.was) * 100)}%</em>` : eur(x.p.price)}</div>
+      ${x.why && x.why.length ? `<p class="t-why">${SPARK}${esc(x.why.slice(0, 3).join(' · '))}</p>` : ''}
+    </a>`;
+
+  function renderAll() {
+    S = null; ai.hidden = true; $('#ask').hidden = false;
+    $('#count').textContent = `${P.length} items`;
+    grid.innerHTML = P.map((p, i) => tile({ p }, i)).join('');
+  }
+
+  async function stream(el, text) {
+    if (reduce) { el.textContent = text; return; }
+    el.textContent = '';
+    const w = text.split(' ');
+    for (let i = 0; i < w.length; i++) { el.textContent += (i ? ' ' : '') + w[i]; await sleep(20); }
+  }
+
+  async function renderAI(s, query) {
+    S = s;
+    const id = ++runId;
+    let res = rank(s), relaxed = false;
+    if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) { res = r2; relaxed = true; } }
+    const q = nextQuestion(s);
+    ai.hidden = false;
+    $('#ask').hidden = true;
+    ai.innerHTML = `
+      <div class="ai-top">${SPARK}<b>AI search</b><span class="ai-q">“${esc(query)}”</span><button type="button" class="ai-x" id="ai-x">Clear ×</button></div>
+      <p class="ai-text" id="ai-text"><span class="dots"><i></i><i></i><i></i></span></p>
+      <div class="ai-row"><span class="ai-l">Understood</span><div class="chips">${chips(s).map(([k, l]) => `<button type="button" class="chip" data-off="${k}" title="Remove">${esc(l)}<span aria-hidden="true">×</span></button>`).join('') || '<span class="ai-none">Nothing specific yet</span>'}</div></div>
+      <div class="ai-row"><span class="ai-l">Refine</span><div class="chips">${refinements(s).map(([k, l]) => `<button type="button" class="chip add" data-on="${k}">+ ${esc(l)}</button>`).join('')}</div></div>`;
+    $('#count').textContent = `${res.length} of ${P.length} items`;
+    const tiles = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed));
+    if (q && res.length > 4) tiles.splice(Math.min(4, tiles.length), 0, `
+      <div class="qcard"><div class="q-brand"><img src="${MARK}" alt="">Help me narrow it down</div><h3>${q.q}</h3>
+        <div class="q-ans">${q.a.map(([k, l, e]) => `<button type="button" data-on="${k}">${e ? `<i>${e}</i>` : ''}${esc(l)}</button>`).join('')}</div>
+        <small>${res.length} dresses match so far</small></div>`);
+    grid.innerHTML = tiles.join('') || '<p class="empty">No dresses match. Remove a filter above.</p>';
+    $('#ai-x').onclick = renderAll;
+    await sleep(reduce ? 0 : 400);
+    if (id === runId) await stream($('#ai-text'), summary(s, res, relaxed));
+  }
+
+  function renderClassic(q) {
+    S = null; ai.hidden = true;
+    const w = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const res = P.filter((p) => w.every((x) => (p.name + ' ' + p.color).toLowerCase().includes(x)));
+    $('#count').textContent = `${res.length} results for “${q}”`;
+    grid.innerHTML = res.map((p, i) => tile({ p }, i)).join('') || '<p class="empty">No results. Switch on AI and describe what you want in your own words.</p>';
+  }
+
+  // ---------- Search sheet ----------
+  function suggestions() {
+    const q = input.value.trim();
+    if (!q) {
+      body.innerHTML = `<p class="sp-h">${AI ? 'Try asking' : 'Popular searches'}</p><div class="sp-try">${(AI ? EXAMPLES : ['midi dress', 'floral', 'knit', 'denim']).map((e) => `<button type="button" data-q="${esc(e)}">${esc(e)}</button>`).join('')}</div>`;
+      return;
+    }
+    if (!AI) { body.innerHTML = `<p class="sp-h">Press enter to search “${esc(q)}”</p>`; return; }
+    const s = read(q);
+    let res = rank(s); if (res.length < 3) res = rank(s, true);
+    const c = chips(s);
+    body.innerHTML = `
+      ${c.length ? `<div class="sp-und">${SPARK}<span>Understood:</span>${c.map(([, l]) => `<em>${esc(l)}</em>`).join('')}</div>` : ''}
+      <div class="sp-prods">${res.slice(0, 5).map((x) => `<a href="https://www.desigual.com/en_ES/${x.p.id}.html" target="_blank" rel="noopener"><img src="${img(x.p.img, 240)}" alt=""><b>${esc(x.p.name)}</b><span>${eur(x.p.price)}</span></a>`).join('')}</div>
+      <button type="submit" form="sp-form" class="sp-all">See all ${res.length} dresses with AI summary ↵</button>`;
+  }
+  let st;
+  input.addEventListener('input', () => { clearTimeout(st); st = setTimeout(suggestions, 160); });
+  const open = (q) => { sheet.hidden = dim.hidden = false; if (q != null) input.value = q; suggestions(); input.focus(); };
+  const close = () => { sheet.hidden = dim.hidden = true; };
+  function search(q) {
+    q = q.trim(); close();
+    if (!q) return renderAll();
+    if (!AI) return renderClassic(q);
+    renderAI(read(q), q);
+    $('.ds-title').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  $('#open-search').onclick = () => open();
+  $('#ask').onclick = () => open('A dress for a summer wedding, not black, under 120 €');
+  $('#sp-close').onclick = close;
+  dim.onclick = close;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $('#sp-form').addEventListener('submit', (e) => { e.preventDefault(); search(input.value); });
+  body.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) { input.value = b.dataset.q; search(b.dataset.q); } });
+  $('#ai-pill').onclick = (e) => {
+    AI = !AI;
+    e.currentTarget.classList.toggle('on', AI);
+    e.currentTarget.setAttribute('aria-pressed', AI);
+    input.placeholder = AI ? 'Describe the dress you’re looking for…' : 'Search';
+    suggestions(); input.focus();
+  };
+  document.querySelector('.ds-main').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-off],[data-on]');
+    if (!b || !S) return;
+    e.preventDefault();
+    const s = copy(S);
+    apply(s, b.dataset.off || b.dataset.on, !b.dataset.off);
+    if (!hasIntent(s) && !chips(s).length) return renderAll();
+    renderAI(s, chips(s).map(([, l]) => l).join(', ') || 'All dresses');
+  });
+
+  window.__ds = { read, rank };
+  renderAll();
+  const q0 = new URLSearchParams(location.search).get('q');
+  if (q0) { input.value = q0; search(q0); }
+})();

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Desigual AI Search mapper check</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}</style>
+<script>
+// Runs after the app has rendered its page, which replaces <body>.
+addEventListener('DOMContentLoaded', () => {
+  // The app renders its page into <body>; put the report back on top of it.
+  document.body.innerHTML = '<h1>Desigual mapper self-check</h1><pre id="out"></pre>';
+  const { read, rank } = window.__ds;
+  const cases = [
+    ['A dress for a summer wedding, not black, under 120 €', (s) => s.occ.join() === 'wedding' && s.season === 'summer' && s.exclColors.join() === 'black' && s.budget === 120 && rank(s).every((x) => x.p.color !== 'black' && x.p.price <= 120)],
+    ['Something cosy with long sleeves for the office', (s) => s.sleeve === 'long' && s.length === null && s.occ.join() === 'work' && s.season === 'winter'],
+    ['Short party dress with some shine', (s) => s.length === 'short' && s.shine && s.occ.join() === 'party' && rank(s).every((x) => x.p.length === 'short' || !x.p.length)],
+    ['Floral midi dress', (s) => s.pattern === 'floral' && s.length === 'midi'],
+    ['M. C. Lacroix dresses', (s) => s.collab === 'M. C. Lacroix' && rank(s).every((x) => x.p.collab === s.collab)],
+    ['anything but black, max 90 euros', (s) => s.exclColors.join() === 'black' && s.colors.length === 0 && s.budget === 90],
+    ['long dress without sleeves', (s) => s.length === 'long' && s.sleeve === 'none'],
+    ['short dress with long sleeves', (s) => s.length === 'short' && s.sleeve === 'long'],
+    ['denim', (s) => s.fabric.join() === 'denim' && rank(s).every((x) => x.p.fabric.includes('denim'))],
+    ['red dress on sale', (s) => s.colors.join() === 'red' && s.sale && rank(s).every((x) => x.p.was)],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    const r = read(t), ok = f(r);
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify({ ...r, exact: null })}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+});
+</script>
+</head>
+<body>
+<script src="desigual/catalog.js"></script>
+<script src="desigual/app.js"></script>
+</body>
+</html>
