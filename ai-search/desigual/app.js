@@ -1,8 +1,9 @@
 // Poltio AI Search on a Desigual dresses listing page. Everything runs in the browser: read() stands in for the
 // LLM intent layer, rank() for the recommendation algorithm, and the summary/"why" lines for LLM explanations.
-// Missing details are asked with one Poltio question card at a time instead of a chat.
+// Missing details are asked one at a time with the questions of the live "Find Your Dress" content (flow.js).
 (() => {
   const P = window.PRODUCTS;
+  const FLOW = window.FLOW;
   const MARK = '../assets/poltio-mark.png';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -20,22 +21,32 @@
       : (p.sleeve === 'none' || p.sleeve === 'short') && !warm ? 'summer' : '';
     p.shine = /velvet|shimmer|metallic|rhinestone|iridescent|sequin|satin/i.test(p.name + ' ' + p.blurb);
     p.occ = p.occ.filter((o) => o !== 'winter' && o !== 'summer');
+    p.colors = [p.color];
+    p.sils = p.fit === 'fitted' || p.fit === 'slim' ? ['fitted'] : p.fit === 'straight' || p.fit === 'regular' ? ['straight'] : [];
+    if (/flared|a-line|skater/i.test(p.blurb)) p.sils.push('flared');
   });
+  // Where the Find Your Dress content tagged a product, its answer wins.
+  const tagged = (group, fn) => Object.entries(FLOW.tags[group]).forEach(([v, ids]) => ids.split(',').forEach((id) => { const p = P.find((x) => x.id === id); if (p) fn(p, v); }));
+  const clear = new Set();
+  tagged('color', (p, v) => { if (!p.colors.includes(v)) p.colors.push(v); });
+  tagged('sleeve', (p, v) => { p.sleeve = v; });
+  tagged('fit', (p, v) => { if (!clear.has(p)) { clear.add(p); p.sils = []; } p.sils.push(v); });
 
   // ---------- Vocabulary ----------
-  const COLORS = { black: /black/, white: /white|ivory|cream/, blue: /blue|navy|denim/, green: /green|khaki|olive/, red: /\bred\b|burgundy/, pink: /pink|fuchsia/, purple: /purple|lilac|violet/, yellow: /yellow|mustard/, orange: /orange/, brown: /brown|chocolate|camel/, grey: /gr[ae]y/, multicolor: /colou?rful|multicolou?r|vibrant|bright colou?rs|rainbow/ };
+  const COLORS = { black: /black/, white: /white|ivory|cream/, navy: /navy/, blue: /blue|denim/, green: /green|khaki|olive/, red: /\bred\b/, burgundy: /burgundy|wine|bordeaux|maroon/, beige: /beige|nude|sand|camel/, pink: /pink|fuchsia/, purple: /purple|lilac|violet/, yellow: /yellow|mustard/, orange: /orange/, brown: /brown|chocolate/, grey: /gr[ae]y/, multicolor: /colou?rful|multicolou?r|vibrant|bright colou?rs|rainbow/ };
   const OCC = {
-    wedding: { rx: /wedding|guest|ceremony|christening|baptism/, label: 'Wedding guest', why: 'Elegant enough for a ceremony' },
-    party: { rx: /party|night out|evening|cocktail|new year|nye|gala|date night|dinner|celebration|going out/, label: 'Party night', why: 'Made for special nights' },
-    work: { rx: /office|work|meeting|business|interview/, label: 'Office', why: 'Polished enough for work' },
+    wedding: { rx: /wedding|guest|ceremony|christening|baptism|special occasion/, label: 'Special occasion', why: 'Elegant enough for a ceremony' },
+    party: { rx: /party|night out|evening|cocktail|new year|nye|gala|date night|dinner|celebration|going out/, label: 'Night out', why: 'Made for special nights' },
+    work: { rx: /office|work|meeting|business|interview/, label: 'Work', why: 'Polished enough for work' },
     casual: { rx: /everyday|casual|weekend|brunch|daytime|relaxed|comfortable|comfy/, label: 'Everyday', why: 'Easy to wear every day' },
   };
   const SEASON = { summer: /summer|holiday|vacation|beach|\bhot\b|warm weather|sunny|festival/, winter: /winter|cold|autumn|\bfall\b|cos[yz]|chilly/ };
+  const SIL = { fitted: 'Fitted silhouette', straight: 'Straight cut', loose: 'Loose fit', flared: 'A-line, flared skirt' };
   const FABRIC = { velvet: /velvet/, knit: /knit/, denim: /denim|jean/, tulle: /tulle/, chiffon: /chiffon/, cotton: /cotton/, lyocell: /lyocell/ };
 
   function read(raw) {
     let t = ' ' + raw.toLowerCase().replace(/[’']/g, '') + ' ';
-    const s = { colors: [], exclColors: [], length: null, sleeve: null, pattern: null, fabric: [], occ: [], season: null, budget: null, sale: false, collab: null, shine: false, fit: null, exact: null };
+    const s = { colors: [], exclColors: [], length: null, sleeve: null, pattern: null, fabric: [], occ: [], season: null, budget: null, sale: false, collab: null, shine: false, fit: null, skip: [], exact: null };
     const m = t.match(/(?:under|below|less than|max(?:imum)?|up to|no more than|cheaper than|<)\s*€?\s*(\d{2,4})|€\s*(\d{2,4})|(\d{2,4})\s*(?:€|eur|euros?)\b/);
     if (m) s.budget = +(m[1] || m[2] || m[3]);
     else if (/cheap|affordable|budget|inexpensive/.test(t)) s.budget = 80;
@@ -54,8 +65,10 @@
     else if (/\bplain\b|solid|simple|minimal|basic|understated|no print/.test(t)) s.pattern = 'plain';
     else if (/print|pattern|bold|statement|graphic|desigual style|eye-catching/.test(t)) s.pattern = 'print';
     if (/sparkl|shimmer|shine|shiny|glitter|sequin|metallic|glam/.test(t)) s.shine = true;
-    if (/fitted|bodycon|tight|figure/.test(t)) s.fit = 'fitted';
+    if (/fitted|bodycon|tight|figure|slim/.test(t)) s.fit = 'fitted';
+    else if (/a-line|flared|skater|twirl/.test(t)) s.fit = 'flared';
     else if (/loose|flowy|flowing|oversize|relaxed fit/.test(t)) s.fit = 'loose';
+    else if (/straight|shift|column/.test(t)) s.fit = 'straight';
     Object.entries(FABRIC).forEach(([k, rx]) => { if (rx.test(t)) s.fabric.push(k); });
     Object.entries(OCC).forEach(([k, o]) => { if (o.rx.test(t)) s.occ.push(k); });
     Object.entries(SEASON).forEach(([k, rx]) => { if (!s.season && rx.test(t)) s.season = k; });
@@ -79,12 +92,12 @@
     return P.map((p, i) => {
       let sc = 1; const why = [];
       const hard = (ok) => { if (!ok && !relax) return true; if (!ok) sc -= 4; return false; };
-      if (s.exclColors.includes(p.color)) return null;
-      if (s.budget && s.budget !== 'any' && p.price > s.budget) return null;
+      if (s.exclColors.some((c) => p.colors.includes(c))) return null;
+      if (s.budget && p.price > s.budget) return null;
       if (s.sale && !p.was) return null;
-      if (s.colors.length) { if (hard(s.colors.includes(p.color))) return null; if (s.colors.includes(p.color)) { sc += 5; why.push(cap(p.color === 'multicolor' ? 'colourful print' : p.color)); } }
-      if (s.length && s.length !== 'any' && p.length) { if (hard(p.length === s.length)) return null; if (p.length === s.length) { sc += 4; why.push(cap(s.length) + ' length'); } }
-      if (s.sleeve && s.sleeve !== 'any' && p.sleeve) { if (hard(p.sleeve === s.sleeve)) return null; if (p.sleeve === s.sleeve) { sc += 3; why.push(s.sleeve === 'long' ? 'Long sleeves' : s.sleeve === 'none' ? 'Sleeveless' : 'Short sleeves'); } }
+      if (s.colors.length) { const c = s.colors.find((x) => p.colors.includes(x)); if (hard(c)) return null; if (c) { sc += 5; why.push(c === 'multicolor' ? 'Colourful print' : cap(c)); } }
+      if (s.length && p.length) { if (hard(p.length === s.length)) return null; if (p.length === s.length) { sc += 4; why.push(cap(s.length) + ' length'); } }
+      if (s.sleeve && p.sleeve) { if (hard(p.sleeve === s.sleeve)) return null; if (p.sleeve === s.sleeve) { sc += 3; why.push(s.sleeve === 'long' ? 'Long sleeves' : s.sleeve === 'none' ? 'Sleeveless' : 'Short sleeves'); } }
       if (s.pattern) { if (p.pattern === s.pattern || (s.pattern === 'print' && p.pattern === 'floral')) { sc += 3; why.push(s.pattern === 'plain' ? 'Clean, solid look' : p.pattern === 'floral' ? 'Floral print' : 'Bold Desigual print'); } else sc -= 3; }
       if (s.fabric.length && hard(s.fabric.some((f) => p.fabric.includes(f)))) return null;
       s.fabric.forEach((f) => { if (p.fabric.includes(f)) { sc += 4; why.push(cap(f)); } });
@@ -93,10 +106,10 @@
       if (s.occ.length && hard(s.occ.some(occOk))) return null;
       s.occ.forEach((o) => { if (occOk(o)) { sc += 5; why.push(OCC[o].why); } });
       if (s.occ.includes('wedding') && p.color === 'white') sc -= 6;
-      if (s.season && s.season !== 'any') { if (p.season === s.season) { sc += 3; why.push(s.season === 'summer' ? 'Light for warm days' : 'Warm for cooler days'); } else if (p.season) sc -= 3; }
-      if (s.fit && (s.fit === 'fitted' ? p.fit === 'fitted' : p.fit === 'loose' || p.fit === 'relaxed')) { sc += 2; why.push(cap(s.fit) + ' fit'); }
+      if (s.season) { if (p.season === s.season) { sc += 3; why.push(s.season === 'summer' ? 'Light for warm days' : 'Warm for cooler days'); } else if (p.season) sc -= 3; }
+      if (s.fit) { if (p.sils.includes(s.fit)) { sc += 3; why.push(SIL[s.fit]); } else if (p.sils.length) sc -= 1; }
       if (s.collab) { if (p.collab === s.collab) { sc += 8; why.push(s.collab + ' collaboration'); } else return null; }
-      if (s.budget && s.budget !== 'any') why.push(`Under ${s.budget} €`);
+      if (s.budget) why.push(`Under ${s.budget} €`);
       if (p.was) { sc += s.sale ? 2 : 0.5; why.push(`−${Math.round((1 - p.price / p.was) * 100)}% now`); }
       if (s.exact === p) sc += 50;
       sc += (p.rating || 4) / 5;
@@ -108,8 +121,8 @@
   // ---------- Words the "LLM" writes ----------
   function describe(s) {
     const bits = [];
-    if (s.occ.length) bits.push('for ' + list(s.occ.map((o) => ({ wedding: 'a wedding', party: 'a night out', work: 'the office', casual: 'every day' }[o]))));
-    if (s.season && s.season !== 'any') bits.push(s.season === 'summer' ? 'for warm days' : 'for colder days');
+    if (s.occ.length) bits.push('for ' + list(s.occ.map((o) => ({ wedding: 'a special occasion', party: 'a night out', work: 'the office', casual: 'every day' }[o]))));
+    if (s.season) bits.push(s.season === 'summer' ? 'for warm days' : 'for colder days');
     return bits.join(' ');
   }
   function summary(s, res, relaxed) {
@@ -117,8 +130,8 @@
     const top = res[0].p;
     if (s.exact && top === s.exact) return `Here is the ${top.name} (${eur(top.price)}). Below it are dresses with a similar feel.`;
     const n = res.length;
-    const adj = [s.length && s.length !== 'any' && s.length, s.sleeve === 'long' && 'long-sleeved', s.sleeve === 'none' && 'sleeveless', s.pattern === 'floral' && 'floral', s.pattern === 'plain' && 'solid-colour', s.colors.length && list(s.colors)].filter(Boolean).join(', ');
-    const limits = [s.exclColors.length && 'none in ' + list(s.exclColors), s.budget && s.budget !== 'any' && `all under ${s.budget} €`, s.sale && 'all on sale'].filter(Boolean);
+    const adj = [s.length && s.length, s.sleeve === 'long' && 'long-sleeved', s.sleeve === 'none' && 'sleeveless', s.pattern === 'floral' && 'floral', s.pattern === 'plain' && 'solid-colour', s.colors.length && list(s.colors)].filter(Boolean).join(', ');
+    const limits = [s.exclColors.length && 'none in ' + list(s.exclColors), s.budget && `all under ${s.budget} €`, s.sale && 'all on sale'].filter(Boolean);
     const out = [relaxed
       ? `No dress ticks every box, so here are the ${Math.min(n, 12)} closest${describe(s) ? ' ' + describe(s) : ''}.`
       : `I found ${n} ${adj ? adj + ' ' : ''}dress${n === 1 ? '' : 'es'}${describe(s) ? ' ' + describe(s) : ''}${limits.length ? ', ' + list(limits) : ''}.`];
@@ -126,29 +139,30 @@
     return out.join(' ');
   }
 
-  // One Poltio question at a time for what is still unknown.
+  // The next unanswered question of the Find Your Dress content, in its own order.
+  const answered = {
+    occ: (s) => s.occ.length || s.season, length: (s) => s.length, colour: (s) => s.colors.length || s.exclColors.length,
+    sleeve: (s) => s.sleeve, fit: (s) => s.fit,
+  };
   function nextQuestion(s) {
-    if (!s.occ.length && !s.season) return { key: 'occ', q: 'Where will you wear it?', a: [['occ:wedding', 'Wedding guest', '💍'], ['occ:party', 'Party night', '✨'], ['occ:work', 'Office', '💼'], ['occ:casual', 'Everyday', '☕'], ['season:summer', 'Holiday', '🌴']] };
-    if (!s.length) return { key: 'length', q: 'Which length do you prefer?', a: [['length:short', 'Short', '▔'], ['length:midi', 'Midi', '▬'], ['length:long', 'Long', '▮'], ['length:any', 'No preference', '·']] };
-    if (!s.sleeve) return { key: 'sleeve', q: 'Sleeves?', a: [['sleeve:long', 'Long sleeves', ''], ['sleeve:none', 'Sleeveless', ''], ['sleeve:any', 'Either is fine', '']] };
-    if (!s.budget) return { key: 'budget', q: "What's your budget?", a: [['budget:80', 'Under 80 €', ''], ['budget:100', 'Under 100 €', ''], ['budget:130', 'Under 130 €', ''], ['budget:any', 'Any', '']] };
-    return null;
+    const i = FLOW.questions.findIndex((q) => !answered[q.key](s) && !s.skip.includes(q.key));
+    return i < 0 ? null : { ...FLOW.questions[i], n: i + 1 };
   }
 
   function chips(s) {
     const c = [];
     s.occ.forEach((o) => c.push(['occ:' + o, OCC[o].label]));
-    if (s.season && s.season !== 'any') c.push(['season', s.season === 'summer' ? 'Warm weather' : 'Cold weather']);
-    if (s.length && s.length !== 'any') c.push(['length', cap(s.length)]);
-    if (s.sleeve && s.sleeve !== 'any') c.push(['sleeve', { long: 'Long sleeves', none: 'Sleeveless', short: 'Short sleeves' }[s.sleeve]]);
+    if (s.season) c.push(['season', s.season === 'summer' ? 'Warm weather' : 'Cold weather']);
+    if (s.length) c.push(['length', cap(s.length)]);
+    if (s.sleeve) c.push(['sleeve', { long: 'Long sleeves', none: 'Sleeveless', short: 'Short sleeves' }[s.sleeve]]);
     s.colors.forEach((k) => c.push(['color:' + k, cap(k)]));
     s.exclColors.forEach((k) => c.push(['excl:' + k, 'No ' + k]));
     if (s.pattern) c.push(['pattern', { floral: 'Floral', plain: 'Solid colour', print: 'Printed', stripe: 'Stripes' }[s.pattern]]);
     s.fabric.forEach((f) => c.push(['fabric:' + f, cap(f)]));
     if (s.shine) c.push(['shine', 'Shine']);
-    if (s.fit) c.push(['fit', cap(s.fit)]);
+    if (s.fit) c.push(['fit', SIL[s.fit]]);
     if (s.collab) c.push(['collab', s.collab]);
-    if (s.budget && s.budget !== 'any') c.push(['budget', `≤ ${s.budget} €`]);
+    if (s.budget) c.push(['budget', `≤ ${s.budget} €`]);
     if (s.sale) c.push(['sale', 'On sale']);
     return c;
   }
@@ -158,22 +172,22 @@
     if (s.pattern !== 'floral') r.push(['pattern:floral', 'Floral']);
     if (!s.exclColors.includes('black') && !s.colors.includes('black')) r.push(['excl:black', 'Not black']);
     if (!s.shine) r.push(['shine', 'Add some shine']);
-    if (!s.budget || s.budget === 'any' || s.budget > 90) r.push(['budget:90', 'Under 90 €']);
+    if (!s.budget || s.budget > 90) r.push(['budget:90', 'Under 90 €']);
     if (!s.sale) r.push(['sale', 'On sale']);
     return r.slice(0, 5);
   }
   function apply(s, key, on) {
     const [k, v] = key.split(':');
-    if (k === 'occ' || k === 'color' || k === 'excl' || k === 'fabric') {
-      const arr = { occ: 'occ', color: 'colors', excl: 'exclColors', fabric: 'fabric' }[k];
+    if (k === 'occ' || k === 'color' || k === 'excl' || k === 'fabric' || k === 'skip') {
+      const arr = { occ: 'occ', color: 'colors', excl: 'exclColors', fabric: 'fabric', skip: 'skip' }[k];
       s[arr] = on ? [...new Set([...s[arr], v])] : s[arr].filter((x) => x !== v);
       if (k === 'excl' && on) s.colors = s.colors.filter((x) => x !== v);
-    } else if (k === 'budget') s.budget = on ? (v === 'any' ? 'any' : +v) : null;
+    } else if (k === 'budget') s.budget = on ? +v : null;
     else if (k === 'shine' || k === 'sale') s[k] = on;
     else s[k] = on ? v : null;
     s.exact = null;
   }
-  const copy = (s) => ({ ...s, colors: [...s.colors], exclColors: [...s.exclColors], fabric: [...s.fabric], occ: [...s.occ] });
+  const copy = (s) => ({ ...s, colors: [...s.colors], exclColors: [...s.exclColors], fabric: [...s.fabric], occ: [...s.occ], skip: [...s.skip] });
 
   // ---------- Page ----------
   const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.4 2.4.9-2.4.9L19 21.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
@@ -255,9 +269,9 @@
     $('#count').textContent = `${res.length} of ${P.length} items`;
     const tiles = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed));
     if (q && res.length > 4) tiles.splice(Math.min(4, tiles.length), 0, `
-      <div class="qcard"><div class="q-brand"><img src="${MARK}" alt="">Help me narrow it down</div><h3>${q.q}</h3>
-        <div class="q-ans">${q.a.map(([k, l, e]) => `<button type="button" data-on="${k}">${e ? `<i>${e}</i>` : ''}${esc(l)}</button>`).join('')}</div>
-        <small>${res.length} dresses match so far</small></div>`);
+      <div class="qcard"><div class="q-brand"><img src="${MARK}" alt="">${FLOW.title} · ${q.n} / ${FLOW.questions.length}</div><h3>${esc(q.title)}</h3>
+        <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : k.startsWith('color:') ? `<i class="sw sw-${k.slice(6)}"></i>` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
+        <small>${res.length} dresses match so far · <a href="${FLOW.url}" target="_blank" rel="noopener">Open the ${FLOW.title} widget ↗</a></small></div>`);
     grid.innerHTML = tiles.join('') || '<p class="empty">No dresses match. Remove a filter above.</p>';
     $('#ai-x').onclick = renderAll;
     await sleep(reduce ? 0 : 400);
@@ -323,7 +337,7 @@
     renderAI(s, chips(s).map(([, l]) => l).join(', ') || 'All dresses');
   });
 
-  window.__ds = { read, rank };
+  window.__ds = { read, rank, nextQuestion };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) { input.value = q0; search(q0); }
