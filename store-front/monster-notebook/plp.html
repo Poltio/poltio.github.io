@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Laptoplar | Monster Notebook | Poltio konsept demosu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.monsternotebook.com.tr">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/plp.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/monster.css">
+</head>
+<body>
+  <div id="shell-top"></div>
+  <main class="wrap plp">
+    <nav class="crumbs" aria-label="Sayfa yolu"><a href="index.html">Anasayfa</a> / <span data-crumb></span></nav>
+    <div class="plp__head">
+      <div>
+        <h1 data-headline>Laptoplar</h1>
+        <p class="plp__room" data-room></p>
+        <p class="plp__count" data-count></p>
+      </div>
+      <label class="sort"><span class="visually-hidden">Sırala</span>
+        <select data-sort>
+          <option value="best">Sırala: Sana en uygun</option>
+          <option value="price-asc">Fiyat: artan</option>
+          <option value="price-desc">Fiyat: azalan</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips-row hide-desktop" data-chips aria-label="Cevapların, filtre olarak"></div>
+    <div class="showall" data-showall hidden></div>
+    <div class="plp__layout">
+      <aside class="rail-q hide-mobile" data-rail aria-label="Cevaplarına göre filtrele"></aside>
+      <div class="grid" data-grid></div>
+    </div>
+  </main>
+  <dialog class="sheet" id="dlg-q" aria-label="Soru">
+    <div class="sheet__head"><h2>Listeyi daralt</h2><button class="icon-btn" data-close aria-label="Kapat">×</button></div>
+    <div class="sheet__body" data-q-slot></div>
+  </dialog>
+  <button class="assist" data-assist aria-label="Monster alışveriş asistanını aç"><span class="ak-mark" aria-hidden="true"></span><span><b>Monster alışveriş asistanı</b><small>Sana uygun canavarı bulalım. Başlamak için tıkla…</small></span></button>
+  <div id="shell-bottom"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/plp.js"></script>
+</body>
+</html>
