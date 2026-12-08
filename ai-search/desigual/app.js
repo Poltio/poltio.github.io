@@ -30,7 +30,7 @@
     work: { rx: /office|work|meeting|business|interview/, label: 'Office', why: 'Polished enough for work' },
     casual: { rx: /everyday|casual|weekend|brunch|daytime|relaxed|comfortable|comfy/, label: 'Everyday', why: 'Easy to wear every day' },
   };
-  const SEASON = { summer: /summer|holiday|vacation|beach|hot|warm weather|sunny|festival/, winter: /winter|cold|autumn|fall|cos[yz]|chilly/ };
+  const SEASON = { summer: /summer|holiday|vacation|beach|\bhot\b|warm weather|sunny|festival/, winter: /winter|cold|autumn|\bfall\b|cos[yz]|chilly/ };
   const FABRIC = { velvet: /velvet/, knit: /knit/, denim: /denim|jean/, tulle: /tulle/, chiffon: /chiffon/, cotton: /cotton/, lyocell: /lyocell/ };
 
   function read(raw) {
