@@ -376,6 +376,7 @@
   /* Guided: walk the shopper through what's still unknown (up to MAX_Q), one question at a time,
      in the order of the Find Your Dress content, showing how the shortlist narrows. */
   async function next() {
+    closeCards();
     const gap = pending(S.s);
     const n = rank(S.s).length;
     if (!gap.length || S.asked >= MAX_Q || n <= 3) { S.current = null; return results(); }
@@ -419,8 +420,9 @@
       <span class="ak-why">${esc(exact ? x.p.blurb : whyText(x))}</span>
       <span class="ak-price">${eur(x.p.price)}${x.p.rating ? ` · ★ ${x.p.rating.toFixed(1)}` : ''}</span></a>`).join('')}</div>`;
 
+  const closeCards = () => thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
   async function results() {
-    thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
+    closeCards();
     const { res, relaxed } = renderGrid();
     await bot(async (bb) => {
       await say(bb, !res.length ? 'Nothing fits all of that. Remove a detail above and I’ll look again.'
