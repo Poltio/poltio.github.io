@@ -21,7 +21,7 @@
       : (p.sleeve === 'none' || p.sleeve === 'short') && !warm ? 'summer' : '';
     p.shine = /velvet|shimmer|metallic|rhinestone|iridescent|sequin|satin/i.test(p.name + ' ' + p.blurb);
     p.occ = p.occ.filter((o) => o !== 'winter' && o !== 'summer');
-    p.colors = [p.color];
+    p.colors = [p.color, ...['navy', 'burgundy', 'beige'].filter((c) => new RegExp(`\\b${c}\\b`, 'i').test(p.name + ' ' + p.blurb))];
     p.sils = p.fit === 'fitted' || p.fit === 'slim' ? ['fitted'] : p.fit === 'straight' || p.fit === 'regular' ? ['straight'] : [];
     if (/flared|a-line|skater/i.test(p.blurb)) p.sils.push('flared');
   });
@@ -358,7 +358,7 @@
     if (!S) {
       S = m; done = false;
       const got = chips(S).map(([, l]) => l), left = pending(S).length;
-      const more = left ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
+      const more = left && !results(S).relaxed ? `${left} quick question${left > 1 ? 's' : ''} from ${FLOW.title} will narrow it down.` : '';
       return step(got.length ? `Got it: ${list(got)}. ${more}` : `Let's find your dress together. ${more}`);
     }
     const before = chips(S).map(([, l]) => l);

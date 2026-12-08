@@ -18,7 +18,7 @@ addEventListener('DOMContentLoaded', () => {
     ['long dress without sleeves', (s) => s.length === 'long' && s.sleeve === 'none'],
     ['short dress with long sleeves', (s) => s.length === 'short' && s.sleeve === 'long'],
     ['denim', (s) => s.fabric.join() === 'denim' && rank(s).every((x) => x.p.fabric.includes('denim'))],
-    ['navy dress', (s) => s.colors.join() === 'navy' && rank(s).some((x) => x.p.id === '27SWVKXB5001')],
+    ['navy dress', (s) => s.colors.join() === 'navy' && rank(s).some((x) => x.p.id === '27SWVKXB5001') && rank(s).some((x) => x.p.id === '26WWVFX75032')],
     ['an a-line dress', (s) => s.fit === 'flared' && rank(s)[0].p.sils.includes('flared')],
     ['something for a night out', (s) => s.occ.join() === 'party' && window.__ds.nextQuestion(s).key === 'length'],
     ['not black, midi', (s) => { window.__ds.merge(s, read('actually black, short')); return s.colors.join() === 'black' && !s.exclColors.length && s.length === 'short'; }],
