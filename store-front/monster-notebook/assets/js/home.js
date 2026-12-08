@@ -202,6 +202,7 @@
     const b = e.target.closest('[data-add]');
     if (b) {
       const p = byId(b.dataset.add);
+      if (!p) return;
       State.addItem(p.id, p.price);
       State.logEvent({ type: 'add', id: p.id, tier: Match.tier(p, State.getAnswers()), from: 'home' });
       Ui.toast(`Sepete eklendi: ${esc(p.name)} <a href="cart.html">Sepete git</a>`);

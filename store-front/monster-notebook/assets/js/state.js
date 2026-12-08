@@ -101,7 +101,7 @@
       else cart.unshift({ key: 'i:' + id, id, kind: 'item', price, qty: 1 });
       save();
     },
-    setQty(key, qty) { const l = cart.find(x => x.key === key); if (!l) return; if (qty < 1) return State.removeLine(key); l.qty = Math.min(5, qty); save(); },
+    setQty(key, qty) { const l = cart.find(x => x.key === key); const q = Number(qty); if (!l || !Number.isFinite(q)) return; if (q < 1) return State.removeLine(key); l.qty = Math.min(5, Math.floor(q)); save(); },
     removeLine(key) { cart = cart.filter(x => x.key !== key); save(); },
     logEvent(e) { log.push(e); save(); },
     getLog: () => log.slice(),
