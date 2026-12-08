@@ -122,6 +122,18 @@
           <a href="desigual/?q=M.%20C.%20Lacroix%20dresses">M. C. Lacroix</a>
         </div>
       </section>
+      <section class="card">
+        <span class="tag">Product search · Türkçe</span>
+        <h2>Atasun Optik · Güneş gözlüğü</h2>
+        <p>AI search on Atasun's sunglasses listing with 473 real in-stock frames. "Atasun'a Sor" works like Ask Desigual: a chat in a dropdown asks up to four of the live "Güneş Gözlüğü Dijital Asistanı" questions (who it is for, face shape, frame shape, colour, polarised), marks the frames Atasun's face-shape guide suggests, then shows its top three picks while the listing re-ranks.</p>
+        <a class="go" href="atasun/">Open the Atasun demo →</a>
+        <div class="tries">
+          <a href="atasun/?q=Kad%C4%B1n%2C%20yuvarlak%20y%C3%BCz%C3%BCm%20var%2C%20siyah%20olmas%C4%B1n%2C%206.000%20TL%20alt%C4%B1">Kadın, yuvarlak yüz, siyah olmasın</a>
+          <a href="atasun/?q=Araba%20kullan%C4%B1rken%20takaca%C4%9F%C4%B1m%20erkek%20g%C3%B6zl%C3%BC%C4%9F%C3%BC">Araba için erkek gözlüğü</a>
+          <a href="atasun/?q=Ray-Ban%20damla%20model">Ray-Ban damla</a>
+          <a href="atasun/?q=%C3%87ocu%C4%9Fum%20i%C3%A7in%20renkli%20bir%20g%C3%B6zl%C3%BCk">Çocuk, renkli</a>
+        </div>
+      </section>
     </div>
 
     <h3>How it works</h3>
@@ -132,7 +144,7 @@
       <div class="step" style="--c: var(--blue)"><b>No flow? Hybrid search</b><p>Categories without a flow (headphones here) go to hybrid Typesense search over the whole catalog. Exact product queries ("Aurix R20") are answered directly, and "Klasik aramaya dön" falls back to the client's own search.</p></div>
     </div>
 
-    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 and loaded from their servers.</p>
+    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a> · <a href="test-atasun.html">Atasun</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 and loaded from their servers.</p>
   </main>
 </body>
 </html>
