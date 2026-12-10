@@ -199,7 +199,6 @@
   const MAX_Q = 4; // guided, but never an interrogation
 
   document.body.innerHTML = `
-    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demo · <b>Desigual</b> dresses listing · <a href="../">All demos</a></div>
     <div class="ds-promo">DISCOVER THE NEW COLLECTION. | <u>BUY</u></div>
     <header class="ds-head">
       <a class="ds-logo" href="./">Desigual.</a>

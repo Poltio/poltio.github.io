@@ -6,9 +6,6 @@ a { color: inherit; }
 button { font: inherit; cursor: pointer; color: inherit; }
 .spark { width: 16px; height: 16px; fill: var(--ai1); flex: none; }
 
-.demo-bar { background: #17293a; color: #dfe8ef; font-size: 13px; padding: 7px 16px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.demo-bar img { width: 18px; height: 18px; background: #fff; border-radius: 50%; padding: 2px; }
-.demo-bar a { color: #8fd4fb; }
 
 /* ---------- Store chrome ---------- */
 .ds-promo { background: #000; color: #fff; text-align: center; font-size: 12px; letter-spacing: .04em; padding: 15px 0; }
