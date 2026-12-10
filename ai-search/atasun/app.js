@@ -76,7 +76,8 @@
 
   // ---------- Ranking (stands in for the recommendation algorithm) ----------
   const inColor = (p, k) => p.fc.some((c) => FLOW.colors[k].some((v) => c.startsWith(v)));
-  const inShape = (p, k) => FLOW.shapes[k].some((x) => p.shapes.includes(x));
+  // The live content's "Yuvarlak" takes oval frames too, except for a woman with a round face.
+  const inShape = (p, k, s) => (k === 'round' && s.g === 'w' && s.face === 'round' ? ['round'] : FLOW.shapes[k]).some((x) => p.shapes.includes(x));
   const forFace = (p, f) => p.shapes.some((x) => FLOW.face[f].includes(x));
   function rank(s, relax = false) {
     return P.map((p, i) => {
@@ -88,7 +89,7 @@
       if (s.g && !(s.g === 'k' ? p.g === 'k' : p.g === s.g || p.g === 'u')) return null;
       if (s.brand) { if (hard(bkey(p.brand).includes(s.brand))) return null; if (bkey(p.brand).includes(s.brand)) sc += 4; }
       if (s.model) { if (!flat(p.model + p.name).includes(flat(s.model))) return null; sc += 6; }
-      if (s.shape) { if (hard(inShape(p, s.shape))) return null; if (inShape(p, s.shape)) { sc += 4; why.push(SHAPE[s.shape] + ' çerçeve'); } }
+      if (s.shape) { if (hard(inShape(p, s.shape, s))) return null; if (inShape(p, s.shape, s)) { sc += 4; why.push(SHAPE[s.shape] + ' çerçeve'); } }
       else if (s.face && forFace(p, s.face)) { sc += 3; why.push(FACE[s.face] + ' yüze uygun çerçeve'); }
       if (s.colors.length) { const c = s.colors.find((x) => inColor(p, x)); if (hard(c)) return null; if (c) { sc += 4; why.push(COLOR[c] + ' çerçeve'); } }
       if (s.pol) { if (hard(p.pol)) return null; if (p.pol) { sc += 3; why.push('Polarize cam'); } }
@@ -188,7 +189,7 @@
       <div class="ai-bar" id="ai" hidden></div>
       <div class="grid" id="grid"></div>
     </main>
-    <footer class="at-foot">Bu sayfa bir Poltio demosudur. Ürünler, fiyatlar, çerçeve şekilleri, renkler ve görseller atasunoptik.com.tr'den alındı (8 Aralık 2026, stokta olan ve çerçeve şekli girilmiş ${P.length} model). Arama tarayıcında çalışan basit kurallarla yapılıyor.</footer>`;
+    <footer class="at-foot">Bu sayfa bir Poltio demosudur. Ürünler, fiyatlar, çerçeve şekilleri, renkler ve görseller atasunoptik.com.tr'den alındı (8 Aralık 2026, ürün sayfalarından 10 Aralık'ta güncellendi; stokta olan ve çerçeve şekli girilmiş ${P.length} model). Arama tarayıcında çalışan basit kurallarla yapılıyor.</footer>`;
 
   const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), thread = $('#ak-thread');
   const fresh = () => ({ s: read(''), asked: 0, current: null, n: null, last: '' });

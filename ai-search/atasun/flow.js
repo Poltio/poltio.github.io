@@ -32,7 +32,7 @@ window.FLOW = {
       [1210945, 'Evet', 'pol:yes'], [1210946, 'Hayır', 'skip:pol'], [1210947, 'Fark Etmez', 'skip:pol'],
     ] },
   ],
-  // The content's product filters: its "Yuvarlak" answer also takes oval frames, and each colour answer a set of frame colours.
+  // The content's product filters: its "Yuvarlak" answer also takes oval frames (not for a woman with a round face, app.js), and each colour answer a set of frame colours.
   shapes: { round: ['round', 'oval'], geometric: ['geometric'], square: ['square'], cateye: ['cateye'], drop: ['drop'] },
   colors: {
     black: ['Siyah', 'Havana'], brown: ['Kahverengi', 'Bej', 'Havana'], gold: ['Altın', 'Sarı'], silver: ['Gümüş', 'Gri'],
