@@ -15,7 +15,7 @@ addEventListener('DOMContentLoaded', () => {
     ['Deniz kokulu erkek deodorantı', (s) => s.type === 'deo' && s.g === 'm' && s.fams.join() === 'aquatic' && rank(s).every((x) => x.p.type === 'deo' && x.p.fam.includes('aquatic'))],
     ['Çanta boy lavanta kolonya', (s) => s.size === 50 && s.fams.join() === 'green' && rank(s)[0].p.ml === 50 && rank(s)[0].p.fam.includes('green')],
     ['Salona rahatlatıcı bir oda kokusu', (s) => s.type === 'oda' && nextQuestion(s).key === 'fam' && rank(s).length === 4],
-    ['Magnolia', (s) => s.line === 'magnolia' && rank(s).every((x) => x.p.line === 'Magnolia') && nextQuestion(s).key === 'g'],
+    ['Magnolia', (s) => s.line === 'magnolia' && rank(s).every((x) => x.p.line === 'Magnolia') && nextQuestion(s).key === 'type'],
     ['duş jeli, çiçeksi olmasın', (s) => s.type === 'bath' && s.exclFams.join() === 'floral' && rank(s).every((x) => ['dus', 'sabun'].includes(x.p.type) && !x.p.fam.includes('floral'))],
     ['annem için hediye seti', (s) => s.type === 'set' && s.g === 'w' && rank(s).every((x) => x.p.type === 'set' && x.p.g !== 'm')],
     ['250 ml dark spice', (s) => s.line === 'dark spice' && s.size === 250 && rank(s)[0].p.ml === 250],

@@ -1,7 +1,6 @@
 // Rebul has no live Poltio content yet, so these are the questions a "Koku Asistanı" content would ask, written for the demo
 // from Rebul's own categories and scent descriptions. Answer images are Rebul product photos (catalog.js IMG_BASE).
 window.FLOW = {
-  url: 'https://www.poltio.com',
   title: 'Rebul Koku Asistanı',
   img: window.IMG_BASE,
   // [answer id, label, state key, image]; a "skip:" key is the no-preference answer.

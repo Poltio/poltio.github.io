@@ -78,9 +78,9 @@
   }
 
   // The next unanswered question, in the flow's order. A room scent is for no one in particular, and a named scent line
-  // answers the scent question.
+  // answers the scent question (but not the product type: Magnolia is a cologne, a deodorant and a soap).
   const answered = {
-    type: (s) => s.type || s.line, g: (s) => s.g || s.type === 'oda', fam: (s) => s.fams.length || s.exclFams.length || s.line, budget: (s) => s.budget,
+    type: (s) => s.type, g: (s) => s.g || s.type === 'oda', fam: (s) => s.fams.length || s.exclFams.length || s.line, budget: (s) => s.budget,
   };
   const pending = (s) => FLOW.questions.filter((q) => !answered[q.key](s) && !s.skip.includes(q.key));
   const nextQuestion = (s) => pending(s)[0] || null;
