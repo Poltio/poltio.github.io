@@ -3,7 +3,6 @@
 // rank() for the recommendation algorithm, and the summary/"neden" lines for the LLM explanations.
 (() => {
   const { recipes: RECIPES, products: PRODUCTS } = window.BLOG;
-  const MARK = '../assets/poltio-mark.png';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = (s) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g')
@@ -208,7 +207,6 @@
   const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/><path d="M19 15l.9 2.4 2.4.9-2.4.9L19 21.6l-.9-2.4-2.4-.9 2.4-.9z"/></svg>';
 
   document.body.innerHTML = `
-    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>Arçelik Blog</b> · sohbet yok, sonuçlar ve içerik önerileri · <a href="../">Tüm demolar</a></div>
     <header class="bl-head"><div class="bl-w">
       <a class="bl-logo" href="./"><img src="../../arcelik/Arcelik_files/logo.png" alt="Arçelik"><span>blog</span></a>
       <nav class="bl-nav">${NAV.map((n) => `<a href="./" class="${n === 'Mucize Lezzetler' ? 'on' : ''}">${n}</a>`).join('')}</nav>

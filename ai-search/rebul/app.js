@@ -120,7 +120,6 @@
   const FILTERS = ['Kategori', 'Koleksiyon', 'Koku Ailesi', 'Cinsiyet', 'Fiyat Aralığı'];
 
   document.body.innerHTML = `
-    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>Atelier Rebul</b> parfüm ve ev kokuları · <a href="../">Tüm demolar</a></div>
     <div class="rb-promo">İSTANBUL · 1895</div>
     <header class="rb-head">
       <a class="rb-logo" href="./">ATELIER REBUL</a>

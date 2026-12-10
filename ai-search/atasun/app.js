@@ -153,7 +153,6 @@
   const FILTERS = ['Marka', 'Cinsiyet', 'Çerçeve Şekli', 'Çerçeve Rengi', 'Cam Rengi', 'Cam Özelliği', 'Cam Ölçüsü', 'Fiyat Aralığı'];
 
   document.body.innerHTML = `
-    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>Atasun Optik</b> güneş gözlüğü listesi · <a href="../">Tüm demolar</a></div>
     <div class="at-promo">PEŞİN FİYATINA 5'E VARAN TAKSİT SEÇENEĞİ</div>
     <header class="at-head">
       <a class="at-logo" href="./">Atasun Optik</a>
