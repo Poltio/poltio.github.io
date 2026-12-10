@@ -26,6 +26,9 @@ addEventListener('DOMContentLoaded', () => {
     ['kadın, siyah', (s) => { merge(s, read('aslında erkek için, siyah olmasın')); return s.g === 'm' && s.exclColors.join() === 'black' && !s.colors.length; }],
     ['Prada', (s) => s.brand === 'prada' && rank(s).every((x) => /prada/i.test(x.p.brand))],
     ['Inesta polarize, ya da Police', (s) => s.brand === 'inesta' && rank(s).length > 20 && read('POLICE').brand === 'police' && read('miu miu').brand === 'miu miu'],
+    ['modern tasarımlı gözlük arıyorum', (s) => s.style === 'modern' && rank(s).length === P.length && rank(s)[0].p.shapes.some((k) => ['geometric', 'cateye'].includes(k)) && nextQuestion(s).key === 'g'],
+    ['retro bir erkek gözlüğü', (s) => s.style === 'retro' && s.g === 'm' && rank(s)[0].p.shapes.some((k) => ['round', 'oval'].includes(k))],
+    ['bisiklet için sportif', (s) => s.style === 'sport' && rank(s)[0].why.includes('Sportif tarz')],
     ['her ürünün şekli ve rengi var', () => P.every((p) => p.shapes.length) && P.filter((p) => !p.fc.length).length < 20],
   ];
   let fails = 0;
