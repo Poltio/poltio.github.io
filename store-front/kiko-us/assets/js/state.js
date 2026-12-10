@@ -4,11 +4,11 @@
   const MODE = 'kikoUS.incognito';
   const keys = inc => {
     const p = inc ? 'kikoUS.incog.' : 'kikoUS.';
-    return { answers: p + 'answers', cart: p + 'cart', log: p + 'log', onboarded: p + 'onboarded' };
+    return { answers: p + 'answers', cart: p + 'cart', log: p + 'log', onboarded: p + 'onboarded', account: p + 'account' };
   };
   let K = keys(false);
   const SHOW_ALL = 'kikoUS.showAll';
-  let store, session, onboarded = false, valid = {}, known = null, incognito = false, answers = {}, cart = [], log = [], subs = [];
+  let store, session, account = null, onboarded = false, valid = {}, known = null, incognito = false, answers = {}, cart = [], log = [], subs = [];
 
   function safeStorage(s) {
     const mem = {};
@@ -32,6 +32,8 @@
     const l = read(K.log, []);
     log = Array.isArray(l) ? l : [];
     onboarded = store.get(K.onboarded) === '1';
+    const acc = read(K.account, null);
+    account = acc && typeof acc.name === 'string' ? { name: acc.name.slice(0, 40) } : null;
   }
   const isValid = (k, v) => !!(valid[k] && valid[k].includes(v));
   function save() {
@@ -39,6 +41,7 @@
     store.set(K.cart, JSON.stringify(cart));
     store.set(K.log, JSON.stringify(log));
     store.set(K.onboarded, onboarded ? '1' : '0');
+    store.set(K.account, JSON.stringify(account));
     subs.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
   }
 
@@ -61,7 +64,7 @@
       on = !!on;
       if (on === incognito) return;
       const inc = keys(true);
-      [inc.answers, inc.cart, inc.log, inc.onboarded].forEach(k => store.set(k, 'null')); // every incognito session starts fresh
+      [inc.answers, inc.cart, inc.log, inc.onboarded, inc.account].forEach(k => store.set(k, 'null')); // every incognito session starts fresh
       session.set(SHOW_ALL, '0');
       incognito = on;
       store.set(MODE, on ? '1' : '0');
@@ -77,7 +80,17 @@
       save();
     },
     clearAnswer(k) { if (k in answers) { delete answers[k]; save(); } },
-    resetAll() { answers = {}; cart = []; log = []; onboarded = false; session.set(SHOW_ALL, '0'); save(); },
+    resetAll() { answers = {}; cart = []; log = []; onboarded = false; account = null; session.set(SHOW_ALL, '0'); save(); },
+    /* Demo account: only a first name is kept, so the store can greet the shopper. Nothing is sent anywhere. */
+    getAccount: () => (account ? { ...account } : null),
+    createAccount(name) {
+      const n = String(name || '').trim().slice(0, 40);
+      if (!n) return false;
+      account = { name: n };
+      log.push({ type: 'account' });
+      save();
+      return true;
+    },
     isOnboarded: () => onboarded,
     setOnboarded(v) { onboarded = !!v; save(); },
     getShowAll: () => session.get(SHOW_ALL) === '1',

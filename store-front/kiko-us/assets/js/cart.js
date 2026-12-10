@@ -64,11 +64,11 @@
     const cart = State.getCart();
     const a = State.getAnswers();
     if (!cart.length) {
-      root.innerHTML = `<div class="empty"><h1>Your bag is empty</h1><p>Let's find what's made for you.</p><a class="btn btn--accent" href="index.html">Back to your store</a></div>`;
+      root.innerHTML = `<div class="empty"><h1>Your cart is empty</h1><p>Let's find what's made for you.</p><a class="btn btn--accent" href="index.html">Back to your store</a></div>`;
       return;
     }
     const n = cart.reduce((s, l) => s + l.qty, 0);
-    root.innerHTML = `<h1 class="cart__title">Your bag <span>(${n})</span></h1>
+    root.innerHTML = `<h1 class="cart__title">Your cart <span>(${n})</span></h1>
       <div class="cart__layout"><div><div class="lines">${lines(cart)}</div>${routine(cart, a)}</div>${summary(cart)}</div>`;
   }
 
@@ -93,11 +93,11 @@
     const items = [
       [`Onboarding: ${Math.min(onboarding, onboardingTotal)} of ${onboardingTotal} questions in the hero`, 'The home page itself got to know you on your first visit. No popup, no quiz page.'],
       [`${learned} thing${learned === 1 ? '' : 's'} your profile learned`, places.length ? `Learned on the ${places.join(', ')}. Every question, filter and search added to it.` : 'Every question was optional, and the store still worked without answers.'],
-      [`${personalised} of ${shown.length} categor${shown.length === 1 ? 'y' : 'ies'} personalised`, 'Nav, home, lists and product pages all reshaped around the same profile.'],
+      [`${personalised} of ${shown.length} categor${shown.length === 1 ? 'y' : 'ies'} personalized`, 'Nav, home, lists and product pages all reshaped around the same profile.'],
       [`${plpFilters} filter${plpFilters === 1 ? '' : 's'} set by answering questions`, 'On the product list, the questions were the filters. Every answer also built up the profile.'],
-      [`${great} great match${great === 1 ? '' : 'es'} in the bag`, 'Echo explained each product against your answers before you added it.'],
+      [`${great} great match${great === 1 ? '' : 'es'} in the cart`, 'Echo explained each product against your answers before you added it.'],
       [`${suggested} shade${suggested === 1 ? '' : 's'} picked from the suggestion`, 'Shade match from buyers with the same skin tone did the work a swatch card can\'t.'],
-      [`${routineAdds} routine item${routineAdds === 1 ? '' : 's'} added`, 'Picked for your skin type in the bag.'],
+      [`${routineAdds} routine item${routineAdds === 1 ? '' : 's'} added`, 'Picked for your skin type in the cart.'],
     ];
     root.innerHTML = `<div class="end">
       <p class="eyebrow">Demo ends here</p>

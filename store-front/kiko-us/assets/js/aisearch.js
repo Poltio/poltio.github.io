@@ -17,7 +17,7 @@
     'Light coverage, dewy, for dry skin',
     '3D Hydra Lip Stylo',
   ];
-  const CAT_WORD = { foundation: 'foundation', lips: 'lip colour', skincare: 'skincare' };
+  const CAT_WORD = { foundation: 'foundation', lips: 'lip color', skincare: 'skincare' };
 
   /* ---------- Reading the shopper's words (stands in for the LLM) ---------- */
   function read(raw) {
@@ -88,7 +88,7 @@
 
   /* ---------- Panel ---------- */
   let el, thread, S;
-  const fresh = () => ({ cat: null, budget: null, asked: 0, skipped: [], current: null, told: false, said: [], n: null });
+  const fresh = () => ({ cat: null, budget: null, asked: 0, skipped: [], current: null, told: false, said: [], n: null, acct: false });
   const MAX_Q = 4; // guided, but never an interrogation
 
   function build() {
@@ -97,7 +97,7 @@
     el.hidden = true;
     el.innerHTML = `<div class="ak__backdrop" data-ak-close></div>
       <section class="ak__panel" role="dialog" aria-modal="true" aria-labelledby="ak-title">
-        <header class="ak__head">${MARK}<div><b id="ak-title">Ask KIKO</b><small>AI search · powered by Poltio</small></div>
+        <header class="ak__head">${MARK}<div><b id="ak-title">Ask KIKO</b><small>AI Mode · powered by Poltio</small></div>
           <button type="button" class="ak__classic" data-ak-classic>Classic search</button>
           <button type="button" class="icon-btn" data-ak-close aria-label="Close">${root.Ui.ICON.close}</button></header>
         <div class="ak__understood" hidden><span>Understood</span><div class="ak__chips"></div></div>
@@ -122,7 +122,8 @@
       const i = $('#ak-input', el); const v = i.value.trim();
       if (v) { i.value = ''; handle(v); }
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden && !document.querySelector('dialog[open]')) close(); });
+    State.onChange(() => el.querySelectorAll('.ak__acct').forEach(x => x.replaceWith(acctCard()))); // flips to "saved" after sign-up
   }
 
   /* mode 'drop': centred dropdown under the header search bar; 'side': drawer from the right. */
@@ -289,21 +290,25 @@
     const ok = root.Match.reasons(p, a).filter(r => r.ok).map(r => r.label.toLowerCase());
     if (a.style && (p.tags.style || []).includes(a.style)) ok.push(`suits a ${Q('style').answers.find(x => x.key === a.style).title.toLowerCase()} look`);
     if (S.budget && p.price <= S.budget) ok.push(`within your ${usd(S.budget)} budget`);
-    return ok.length ? 'Fits: ' + ok.slice(0, 4).join(', ') + '.' : p.blurb;
+    return ok.length ? 'For you: ' + ok.slice(0, 4).join(', ') : '';
   }
 
+  /* Picks render as the store's own product cards, so AI Mode looks like KIKO, not a chat widget. */
   function rows(list, exact) {
     const d = document.createElement('div'); d.className = 'ak__prods';
     const a = State.getAnswers();
-    d.innerHTML = list.map((p, i) => {
-      const shade = root.Match.suggestShade(p, a);
-      return `<a class="ak__pr" href="pdp.html?id=${encodeURIComponent(p.id)}">
-        <span class="ak__img">${root.Ui.packshot(p, shade)}${exact ? '' : `<span class="ak__rank">${i + 1}</span>`}</span>
-        <span class="ak__name">${esc(p.name)}</span>
-        <span class="ak__why">${esc(exact ? p.blurb : whyText(p))}</span>
-        ${shade ? `<span class="ak__shade"><i style="background:${shade.hex}"></i>Shade ${esc(shade.code)}</span>` : ''}
-        <span class="ak__price">${price(p.price)}${p.reviews ? ` · ${p.reviews.toLocaleString('en-US')} reviews` : ''}</span></a>`;
-    }).join('');
+    d.innerHTML = list.map((p, i) => root.Ui.card(p, a, exact ? {} : { why: whyText(p), badge: i ? `Pick ${i + 1}` : 'Top pick' })).join('');
+    return d;
+  }
+
+  /* After the first picks: ask the shopper to keep them. Signed in → a quiet confirmation instead. */
+  function acctCard() {
+    const acc = State.getAccount();
+    const d = document.createElement('div'); d.className = 'ak__acct' + (acc ? ' is-saved' : '');
+    d.innerHTML = acc
+      ? `<p>${root.Ui.ICON.check}<span>Saved to your KIKO account, ${esc(acc.name)}. These picks will be here next time.</span></p>`
+      : `<div><b>Save these picks and your beauty profile</b><p>Create a KIKO account and your answers, shade and picks follow you to any device, and to our stores.</p></div>
+        <button type="button" class="btn" data-open="account">Create account</button>`;
     return d;
   }
 
@@ -319,6 +324,7 @@
       const more = document.createElement('a'); more.className = 'ak__all'; more.href = 'plp.html?' + preset;
       more.textContent = `See all ${CAT_WORD[S.cat]} options, sorted for you`;
       bb.append(more);
+      if (!S.acct) { S.acct = true; bb.append(acctCard()); }
     });
     const gap = missing().map(Q);
     setQR([gap[0] ? `Refine: ${gap[0].short.toLowerCase()}` : 'Something cheaper', 'Something cheaper', 'Start over'].filter((v, i, arr) => arr.indexOf(v) === i));

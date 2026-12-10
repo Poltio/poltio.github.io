@@ -58,7 +58,7 @@
       answers: [
         { key: 'natural', title: 'Natural', hint: 'Barely-there, fresh', visual: 'linear-gradient(160deg, #f6dccd, #e7b9a2)' },
         { key: 'polished', title: 'Polished', hint: 'Put-together, every day', visual: 'linear-gradient(160deg, #e9a7b8, #b85c7a)' },
-        { key: 'bold', title: 'Bold', hint: 'Statement colour', visual: 'linear-gradient(160deg, #e6007e, #5a189a)' },
+        { key: 'bold', title: 'Bold', hint: 'Statement color', visual: 'linear-gradient(160deg, #e6007e, #5a189a)' },
       ],
     },
     {
@@ -99,7 +99,7 @@
       ],
     },
     {
-      key: 'shadeFamily', scope: 'lips', short: 'Lip colour', title: 'Which lip colours do you reach for?', type: 'swatch',
+      key: 'shadeFamily', scope: 'lips', short: 'Lip color', title: 'Which lip colors do you reach for?', type: 'swatch',
       answers: [
         { key: 'nude', title: 'Nude', visual: '#C68E7A' },
         { key: 'pink', title: 'Pink', visual: '#E07A93' },
@@ -112,7 +112,7 @@
       answers: [
         { key: 'cleanser', title: 'Cleanser', hint: 'Start fresh' },
         { key: 'serum', title: 'Serum', hint: 'Targeted treatment' },
-        { key: 'moisturiser', title: 'Moisturiser', hint: 'Hydrate and protect' },
+        { key: 'moisturiser', title: 'Moisturizer', hint: 'Hydrate and protect' },
         { key: 'mask', title: 'Mask', hint: 'Weekly boost' },
       ],
     },
