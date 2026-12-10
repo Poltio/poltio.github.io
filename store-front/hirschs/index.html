@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Hirsch’s · Fridges, freezers and appliances · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/hirschs.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Find your appliance">
+      <div class="h-hero__img" data-hero-img aria-hidden="true"></div>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span>New · AI search</p>
+        <h2 id="ask-title" class="display"><span>Just</span> <b>ask Hirsch’s</b></h2>
+        <p>Say what you need in your own words: who’s at home, the space you have, load-shedding, a budget. Ask Hirsch’s understands, asks only what’s missing, and picks from the whole range with a reason for each pick. Every answer also builds your profile, so the store keeps adapting to you.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">What are you looking for?</label>
+          <input id="ask-home" placeholder="A fridge for a family of 5 that copes with load-shedding"><button class="btn">Ask</button></form>
+        <p class="ask__label">Try one</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="A fridge for a family of 5 that copes with load-shedding">A fridge for a family of 5 that copes with load-shedding</button>
+          <button type="button" data-ak-ask="Black side by side with a water dispenser under R20k">Black side by side with a water dispenser under R20k</button>
+          <button type="button" data-ak-ask="Deep freeze for bulk buying">Deep freeze for bulk buying</button>
+          <button type="button" data-ak-ask="Small fridge for a student flat">Small fridge for a student flat</button>
+          <button type="button" data-ak-ask="10kg front loader that’s cheap to run">10kg front loader that’s cheap to run</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display"><span>Your</span> <b>shortlist</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span>Shop by</span> <b>category</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="rooms wrap" aria-labelledby="rooms-title">
+      <header class="h-head">
+        <h2 id="rooms-title" class="display"><span>Find your</span> <b>fridge style</b></h2>
+        <p class="h-head__sub">The best model of each style for your answers.</p>
+      </header>
+      <div class="rooms__grid" data-rooms></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="assets/js/art.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
