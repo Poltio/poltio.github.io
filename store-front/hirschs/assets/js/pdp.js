@@ -24,13 +24,13 @@
   $('[data-artnote]').hidden = !!p.img;
   $('[data-keyspecs]').innerHTML = Ui.keySpecs(p).map(x => `<li>${esc(x)}</li>`).join('');
   $('[data-specs]').innerHTML = p.specs.map(x => `<li>${esc(x)}</li>`).join('') +
-    `<li class="specs__src"><a href="${esc(p.url)}" target="_blank" rel="noopener">See it on hirschs.co.za ↗</a></li>`;
+    `<li class="specs__src"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">See it on hirschs.co.za ↗</a></li>`;
 
   function renderPairs(a) {
     const pool = Profile.visibleIn(p.category, a, State.getShowAll()).products.filter(x => x.id !== p.id);
     const picks = Match.rank(pool, a, p.category).slice(0, 4);
     $('[data-pairs-wrap]').hidden = !picks.length;
-    $('[data-pairs-sub]').textContent = a.household ? `More ${cat.plural.toLowerCase()} sized for ${(CATALOG.questions[1].answers.find(x => x.key === a.household) || {}).title.toLowerCase()}` : `More ${cat.plural.toLowerCase()} to compare`;
+    $('[data-pairs-sub]').textContent = a.household ? `More ${cat.plural.toLowerCase()} sized for ${(CATALOG.questions.find(q => q.key === 'household').answers.find(x => x.key === a.household) || {}).title.toLowerCase()}` : `More ${cat.plural.toLowerCase()} to compare`;
     $('[data-pairs]').innerHTML = picks.map(x => Ui.card(x, a)).join('');
   }
 
