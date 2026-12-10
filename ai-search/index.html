@@ -134,6 +134,18 @@
           <a href="atasun/?q=%C3%87ocu%C4%9Fum%20i%C3%A7in%20renkli%20bir%20g%C3%B6zl%C3%BCk">Çocuk, renkli</a>
         </div>
       </section>
+      <section class="card">
+        <span class="tag">Product search · Türkçe</span>
+        <h2>Rebul · Kolonya, parfüm, bakım</h2>
+        <p>AI search on Rebul's full store with 96 real in-stock products: colognes, perfumes, deodorants, shower gels, soaps, room scents and gift sets. "Rebul'e Sor" works like Ask Desigual and Atasun'a Sor: a chat in a dropdown asks up to four questions (product, who it is for, scent family, budget), then shows its top three picks with their scent notes while the listing re-ranks. Rebul has no live Poltio content yet, so the questions are written for the demo.</p>
+        <a class="go" href="rebul/">Open the Rebul demo →</a>
+        <div class="tries">
+          <a href="rebul/?q=Babama%20hediye%2C%20ferah%20bir%20kolonya%2C%20300%20TL%20alt%C4%B1">Babama ferah kolonya</a>
+          <a href="rebul/?q=%C3%87i%C3%A7eksi%20bir%20kad%C4%B1n%20parf%C3%BCm%C3%BC">Çiçeksi kadın parfümü</a>
+          <a href="rebul/?q=Deniz%20kokulu%20erkek%20deodorant%C4%B1">Deniz kokulu deodorant</a>
+          <a href="rebul/?q=Salona%20rahatlat%C4%B1c%C4%B1%20bir%20oda%20kokusu">Oda kokusu</a>
+        </div>
+      </section>
     </div>
 
     <h3>How it works</h3>
@@ -144,7 +156,7 @@
       <div class="step" style="--c: var(--blue)"><b>No flow? Hybrid search</b><p>Categories without a flow (headphones here) go to hybrid Typesense search over the whole catalog. Exact product queries ("Aurix R20") are answered directly, and "Klasik aramaya dön" falls back to the client's own search.</p></div>
     </div>
 
-    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a> · <a href="test-atasun.html">Atasun</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 and loaded from their servers.</p>
+    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a> · <a href="test-atasun.html">Atasun</a> · <a href="test-rebul.html">Rebul</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 (Rebul on 10 Dec) and loaded from their servers.</p>
   </main>
 </body>
 </html>

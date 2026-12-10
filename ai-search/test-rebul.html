@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Rebul AI Search mapper check</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}</style>
+<script>
+// Runs after the app has rendered its page, which replaces <body>.
+addEventListener('DOMContentLoaded', () => {
+  document.body.innerHTML = '<h1>Rebul mapper self-check</h1><pre id="out"></pre>';
+  const { read, rank, nextQuestion, merge } = window.__as;
+  const P = window.PRODUCTS;
+  const cases = [
+    ['Babama hediye, ferah bir kolonya, 300 TL altı', (s) => s.type === 'kolonya' && s.g === 'm' && s.fams.join() === 'citrus,aquatic' && s.budget === 300
+      && rank(s).length > 3 && rank(s).every((x) => x.p.type === 'kolonya' && x.p.g !== 'w' && x.p.price <= 300) && !nextQuestion(s)],
+    ['Çiçeksi bir kadın parfümü', (s) => s.type === 'parfum' && s.g === 'w' && s.fams.join() === 'floral' && rank(s)[0].p.line === 'Isabella'],
+    ['Deniz kokulu erkek deodorantı', (s) => s.type === 'deo' && s.g === 'm' && s.fams.join() === 'aquatic' && rank(s).every((x) => x.p.type === 'deo' && x.p.fam.includes('aquatic'))],
+    ['Çanta boy lavanta kolonya', (s) => s.size === 50 && s.fams.join() === 'green' && rank(s)[0].p.ml === 50 && rank(s)[0].p.fam.includes('green')],
+    ['Salona rahatlatıcı bir oda kokusu', (s) => s.type === 'oda' && nextQuestion(s).key === 'fam' && rank(s).length === 4],
+    ['Magnolia', (s) => s.line === 'magnolia' && rank(s).every((x) => x.p.line === 'Magnolia') && nextQuestion(s).key === 'g'],
+    ['duş jeli, çiçeksi olmasın', (s) => s.type === 'bath' && s.exclFams.join() === 'floral' && rank(s).every((x) => ['dus', 'sabun'].includes(x.p.type) && !x.p.fam.includes('floral'))],
+    ['annem için hediye seti', (s) => s.type === 'set' && s.g === 'w' && rank(s).every((x) => x.p.type === 'set' && x.p.g !== 'm')],
+    ['250 ml dark spice', (s) => s.line === 'dark spice' && s.size === 250 && rank(s)[0].p.ml === 250],
+    ['ucuz bir şey', (s) => s.budget === 150 && rank(s).every((x) => x.p.price <= 150) && nextQuestion(s).key === 'type'],
+    ['kadın, çiçeksi', (s) => { merge(s, read('aslında erkek için, çiçeksi olmasın')); return s.g === 'm' && s.exclFams.join() === 'floral' && !s.fams.length; }],
+    ['her ürünün türü, cinsiyeti ve koku ailesi var', () => P.every((p) => p.type && p.g && p.fam.length && p.img && p.price > 5)],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    const r = read(t), ok = f(r);
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify(r)}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+});
+</script>
+</head>
+<body>
+<script src="rebul/catalog.js"></script>
+<script src="rebul/flow.js"></script>
+<script src="rebul/app.js"></script>
+</body>
+</html>
