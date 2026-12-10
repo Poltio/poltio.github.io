@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Atasun AI Search mapper check</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}</style>
+<script>
+// Runs after the app has rendered its page, which replaces <body>.
+addEventListener('DOMContentLoaded', () => {
+  document.body.innerHTML = '<h1>Atasun mapper self-check</h1><pre id="out"></pre>';
+  const { read, rank, nextQuestion, merge } = window.__as;
+  const P = window.PRODUCTS;
+  const has = (p, vals) => p.fc.some((c) => vals.some((v) => c.startsWith(v)));
+  const cases = [
+    ['Kadın, yuvarlak yüzüm var, siyah olmasın, 6.000 TL altı', (s) => s.g === 'w' && s.face === 'round' && !s.shape && s.exclColors.join() === 'black' && s.budget === 6000
+      && rank(s).every((x) => (x.p.g === 'w' || x.p.g === 'u') && x.p.price <= 6000 && !has(x.p, ['Siyah', 'Havana']))
+      && nextQuestion(s).key === 'shape' && rank(s)[0].p.shapes.some((k) => ['square', 'cateye', 'drop'].includes(k))],
+    ['Araba kullanırken takacağım erkek gözlüğü', (s) => s.g === 'm' && s.pol && rank(s).every((x) => x.p.pol && x.p.g !== 'w' && x.p.g !== 'k')],
+    ['Ray-Ban damla model', (s) => s.brand === 'ray-ban' && s.shape === 'drop' && rank(s).length > 3 && rank(s).every((x) => /ray-ban/i.test(x.p.brand) && x.p.shapes.includes('drop'))],
+    ['Çocuğum için renkli bir gözlük', (s) => s.g === 'k' && s.colors.join() === 'colorful' && rank(s).every((x) => x.p.g === 'k') && nextQuestion(s).key === 'pol'],
+    ['Büyük camlı çekik bir model', (s) => s.size === 'big' && s.shape === 'cateye' && rank(s)[0].p.lens >= 56],
+    ['yuvarlak çerçeve', (s) => s.shape === 'round' && !s.face && rank(s).some((x) => x.p.shapes.includes('oval')) && nextQuestion(s).key === 'g'],
+    ['siyahtan başka bir renk, max 3 bin', (s) => s.exclColors.join() === 'black' && !s.colors.length && s.budget === 3000],
+    ['gümüş metal çerçeve', (s) => s.colors.join() === 'silver' && s.mat === 'metal' && rank(s).every((x) => has(x.p, ['Gümüş', 'Gri']) && ['Metal', 'Çelik', 'Titanyum'].includes(x.p.mat))],
+    ['rb3025', (s) => s.model === 'RB3025' && rank(s).length > 0 && rank(s).every((x) => /RB\s?3025/.test(x.p.model))],
+    ['polarize olmasın, kalp yüz', (s) => !s.pol && s.skip.includes('pol') && s.face === 'heart'],
+    ['kare yüzüm var ama köşeli istiyorum', (s) => s.face === 'square' && s.shape === 'square'],
+    ['kadın, siyah', (s) => { merge(s, read('aslında erkek için, siyah olmasın')); return s.g === 'm' && s.exclColors.join() === 'black' && !s.colors.length; }],
+    ['Prada', (s) => s.brand === 'prada' && rank(s).every((x) => /prada/i.test(x.p.brand))],
+    ['Inesta polarize, ya da Police', (s) => s.brand === 'inesta' && rank(s).length > 20 && read('POLICE').brand === 'police' && read('miu miu').brand === 'miu miu'],
+    ['modern tasarımlı gözlük arıyorum', (s) => s.style === 'modern' && rank(s).length === P.length && rank(s)[0].p.shapes.some((k) => ['geometric', 'cateye'].includes(k)) && nextQuestion(s).key === 'g'],
+    ['retro bir erkek gözlüğü', (s) => s.style === 'retro' && s.g === 'm' && rank(s)[0].p.shapes.some((k) => ['round', 'oval'].includes(k))],
+    ['bisiklet için sportif', (s) => s.style === 'sport' && rank(s)[0].why.includes('Sportif tarz')],
+    // Shapes and frame colours come from each product's page: Persol 0649 is filed under Damla, RB 3457 has a black frame.
+    ['Persol damla', (s) => rank(s).some((x) => x.p.name.startsWith('0649')) && P.some((p) => p.model.startsWith('RB 3457 917071') && p.fc[0] === 'Siyah')],
+    ['her ürünün şekli ve rengi var', () => P.every((p) => p.shapes.length) && P.filter((p) => !p.fc.length).length < 20],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    const r = read(t), ok = f(r);
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify(r)}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+});
+</script>
+</head>
+<body>
+<script src="atasun/catalog.js"></script>
+<script src="atasun/flow.js"></script>
+<script src="atasun/app.js"></script>
+</body>
+</html>

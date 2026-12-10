@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Arçelik AI Search mapper check</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}</style>
+<script>
+// Runs after the app has rendered its page, which replaces <body>.
+addEventListener('DOMContentLoaded', () => {
+  // The app renders its page into <body>; put the report back on top of it.
+  document.body.innerHTML = '<h1>Arçelik Blog mapper self-check</h1><pre id="out"></pre>';
+  const { read, rank } = window.__ab;
+  const top = (q) => rank(read(q))[0]?.r.slug || '';
+  const cases = [
+    ['Akşam yemeği için 30 dakikada hazır olan bir şey', (s) => s.courses.includes('ana') && s.quick && s.minutes === 30],
+    ['Airfryer ile çocukların seveceği tarifler', (s) => s.apps.join() === 'airfryer' && s.occ.join() === 'cocuk'],
+    ['Elimde kabak ve peynir var', (s) => s.ings.join() === 'kabak,peynir' && top('Elimde kabak ve peynir var') === 'firinda-mucver-tarifi'],
+    ['Misafire fırınsız tatlı', (s) => s.noOven && !s.apps.includes('firin') && s.courses.join() === 'tatli' && top('Misafire fırınsız tatlı') === 'tiramisu-tarifi'],
+    ['Hafif ve vejetaryen bir çorba', (s) => s.light && s.veg && rank(s).every((x) => x.r.course === 'corba')],
+    ['yumurtasız kek', (s) => s.excl.includes('yumurta') && !rank(s, true).some((x) => x.r.tags.includes('yumurta'))],
+    ['bal kabağı', (s) => s.ings.join() === 'bal-kabagi'],
+    ['Tiramisu', (s) => s.exact && s.exact.slug === 'tiramisu-tarifi'],
+    ['etsiz bir şey', (s) => s.veg && !rank(s).some((x) => x.r.course === 'et')],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    const r = read(t), ok = f(r);
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify({ ...r, exact: r.exact && r.exact.slug })}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+});
+</script>
+</head>
+<body>
+<script src="arcelik-blog/data.js"></script>
+<script src="arcelik-blog/app.js"></script>
+</body>
+</html>
