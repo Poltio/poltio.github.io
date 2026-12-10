@@ -75,22 +75,34 @@
     return `<span class="swatches" aria-label="${total} shades">${p.shades.slice(0, max).map(s => `<i style="background:${s.hex}"></i>`).join('')}<span>${total} shades</span></span>`;
   }
 
-  /* Product card. tier: 'great'|'good'|null. */
-  function card(p, answers) {
+  /* Product card, KIKO US layout: grey tile, square photo, name, one-line description, price,
+     shade + "+N Shades", swatch, outlined ADD TO CART. The Poltio layer is one badge and one "why" line.
+     opts.why overrides the reason line (Ask KIKO passes its own). */
+  function card(p, answers, opts = {}) {
     const M = root.Match;
-    const tier = M.tier(p, answers);
-    const shade = M.suggestShade(p, answers);
-    const ok = M.reasons(p, answers).filter(r => r.ok).map(r => r.label);
-    const tierLabel = tier === 'great' ? 'Great match' : tier === 'good' ? 'Good match' : '';
-    return `<a class="card" href="pdp.html?id=${encodeURIComponent(p.id)}">
-      <div class="card__media">${tierLabel ? `<span class="card__tier card__tier--${tier}">${tierLabel}</span>` : ''}${packshot(p, shade)}</div>
+    const a = answers || {};
+    const tier = M.tier(p, a);
+    const shade = M.suggestShade(p, a) || p.shades[0];
+    const ok = M.reasons(p, a).filter(r => r.ok).map(r => r.label.toLowerCase());
+    const why = opts.why || (ok.length ? 'For you: ' + ok.slice(0, 3).join(', ') : '');
+    const match = opts.badge || (tier === 'great' ? 'Picked for you' : tier === 'good' ? 'Good match' : '');
+    const href = `pdp.html?id=${encodeURIComponent(p.id)}`;
+    const total = p.shades.length + (p.more || 0);
+    const hasShades = shade && shade.code !== 'U';
+    return `<div class="card">
+      <a class="card__media" href="${href}" tabindex="-1" aria-hidden="true">
+        <span class="card__badges">${match ? `<span class="kbadge kbadge--match${tier === 'great' || opts.badge ? '' : ' kbadge--soft'}">${esc(match)}</span>` : ''}${p.badge ? `<span class="kbadge">${esc(p.badge)}</span>` : ''}</span>
+        ${packshot(p, shade)}</a>
       <div class="card__body">
-        <div class="card__name">${esc(p.name)}</div>
-        ${ok.length ? `<div class="card__why">${esc(ok.slice(0, 3).join(' · '))}</div>` : ''}
-        ${swatches(p)}
-        <div class="card__meta"><span class="card__price">${price(p.price)}</span>${stars(p)}</div>
+        <a class="card__name" href="${href}">${esc(p.name)}</a>
+        ${p.blurb ? `<p class="card__desc">${esc(p.blurb)}</p>` : ''}
+        <p class="card__price">${price(p.price)}</p>
+        ${why ? `<p class="card__why">${esc(why)}</p>` : ''}
+        ${hasShades ? `<div class="card__shade"><span>${esc(shade.code + ' ' + shade.name)}</span>${total > 1 ? `<b>+${total - 1} Shades</b>` : ''}</div>
+        <div class="card__sw"><i style="background:${shade.hex}" title="${esc(shade.code)}"></i></div>` : ''}
+        <button type="button" class="btn btn--ghost btn--block card__add" data-card-add="${esc(p.id)}" data-shade="${esc((shade || {}).code || 'U')}">Add to cart</button>
       </div>
-    </a>`;
+    </div>`;
   }
 
   let toastTimer;

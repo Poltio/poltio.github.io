@@ -95,7 +95,7 @@
       const sugg = Match.suggestShade(p, a);
       State.logEvent({ type: 'add', id: p.id, shade: shade.code, suggested: !!(sugg && sugg.code === shade.code), tier: Match.tier(p, a), from: 'pdp' });
       State.addToCart(p.id, shade.code);
-      Ui.toast(`Added · ${shade.code === 'U' ? esc(p.name) : 'Shade ' + esc(shade.code)} <a href="cart.html">View bag</a>`);
+      Ui.toast(`Added · ${shade.code === 'U' ? esc(p.name) : 'Shade ' + esc(shade.code)} <a href="cart.html">View cart</a>`);
     }
   });
   State.onChange(renderAll);

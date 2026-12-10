@@ -16,14 +16,26 @@
 
   document.title = `${cat.plural} · KIKO MILANO · Poltio concept demo`;
   $('[data-crumb]').textContent = cat.plural;
+  // KIKO US category banners (their CDN), text left and photo right, as on us.kikocosmetics.com.
+  const HERO = {
+    foundation: ['PLPHeroImageDesktop_Foundation.webp?v=1787260152', "Liquid, powder and 2-in-1 foundations for every skin type. Answer a question and we'll match the formula and the shade."],
+    lips: ['PLPHeroImageDesktop_Lipsticks.webp?v=1787260233', "Lipsticks, liquid lips and glosses in every finish. Tell us the look and we'll pick the color."],
+    skincare: ['PLPHeroImageDesktop_AllSkincare_1.jpg?format=webp&v=1786047568', "Serums, moisturizers and masks. Tell us your skin and your concern and we'll build the routine."],
+  }[cat.key];
+  if (HERO) {
+    $('[data-cat-img]').src = `https://us.kikocosmetics.com/cdn/shop/collections/${HERO[0]}&width=1400`;
+    $('[data-cat-desc]').textContent = HERO[1];
+  }
+  const headline = (s, a) => !answeredHere(a) ? `<span>Shop</span> <b>${esc(cat.plural.toLowerCase())}</b>`
+    : s.count ? '<span>Your</span> <b>matches</b>' : '<span>Closest</span> <b>matches</b>';
 
   const label = (k, v) => Match.reasons({ category: cat.key, tags: {}, shades: [] }, { [k]: v })[0].label;
   const answeredHere = a => KEYS.some(k => a[k]);
 
   function renderHead(a, s) {
-    $('[data-headline]').textContent = s.headline;
+    $('[data-headline]').innerHTML = headline(s, a);
     const close = s.matched.length - s.count; // "good" matches shown above the divider
-    $('[data-count]').innerHTML = !answeredHere(a) ? `${s.total} ${esc(cat.plural.toLowerCase())} · answer a question to personalise`
+    $('[data-count]').innerHTML = !answeredHere(a) ? `${s.total} ${esc(cat.plural.toLowerCase())} · answer a question to personalize`
       : s.count ? `<b>${s.count}</b> great match${s.count === 1 ? '' : 'es'}${close ? ` · ${close} close` : ''} of ${s.total}`
       : close ? `No perfect match yet · <b>${close}</b> close match${close === 1 ? '' : 'es'}`
       : 'No perfect match yet. Here are the closest.';
@@ -102,7 +114,7 @@
     const empty = !vis.products.length; // hidden category: the grid message says it all
     $('[data-chips]').hidden = empty; $('[data-rail]').hidden = empty; $('[data-count]').hidden = empty;
     $('.sort').hidden = empty;
-    if (empty) { $('[data-showall]').hidden = true; $('[data-headline]').textContent = cat.plural; }
+    if (empty) { $('[data-showall]').hidden = true; $('[data-headline]').innerHTML = `<span>Shop</span> <b>${esc(cat.plural.toLowerCase())}</b>`; }
   }
 
   document.addEventListener('click', e => {

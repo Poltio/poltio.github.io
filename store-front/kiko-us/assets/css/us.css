@@ -1,41 +1,160 @@
-/* KIKO US skin: overrides base.css tokens and adds KIKO US header/footer chrome. */
+/* KIKO US skin, measured from us.kikocosmetics.com (Dec 2026): Kiko Pro, ink #302C3A, lilac promo + badges,
+   #F8F8F8 product tiles, 8px corners on cards, buttons and fields. Overrides base.css + page sheets. */
+
+/* Kiko Pro, hotlinked from KIKO's Shopify theme assets (CORS-open). Montserrat stays as the fallback.
+   ponytail: theme path t/63 changes when KIKO publishes a new theme; re-copy the URLs from their page source then. */
+@font-face { font-family: "Kiko Pro"; font-weight: 300; font-display: swap; src: url(https://us.kikocosmetics.com/cdn/shop/t/63/assets/KIKOPro-Light.woff2) format("woff2"); }
+@font-face { font-family: "Kiko Pro"; font-weight: 400; font-display: swap; src: url(https://us.kikocosmetics.com/cdn/shop/t/63/assets/KIKOPro-Regular.woff2) format("woff2"); }
+@font-face { font-family: "Kiko Pro"; font-weight: 600; font-display: swap; src: url(https://us.kikocosmetics.com/cdn/shop/t/63/assets/KIKOPro-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Kiko Pro"; font-weight: 700; font-display: swap; src: url(https://us.kikocosmetics.com/cdn/shop/t/63/assets/KIKOPro-Bold.woff2) format("woff2"); }
+
 :root {
-  --ink: #302c3a;            /* KIKO US body text */
-  --accent: #7f4fc9;         /* KIKO US purple */
-  --accent-soft: #efe8fa;
-  --lavender: #cdbbe6;       /* KIKO US footer / ticker */
-  --tile: #f8f8f8;           /* KIKO US product tile */
+  --font: "Kiko Pro", "Montserrat", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --ink: #302c3a;            /* KIKO US text, filled buttons */
+  --accent: #370037;         /* KIKO US plum (their filter labels): Poltio's "for you" text */
+  --accent-ink: #fff;
+  --accent-soft: #f3eefa;    /* lilac tint for Poltio panels */
+  --lilac: #c1a7e2;          /* KIKO US badges */
+  --lavender: #c7b2de;       /* KIKO US promo bar + footer */
+  --tile: #f8f8f8;           /* KIKO US product tile + search field */
   --muted: #6e6878;
+  --line: #e4e2e7;
+  --radius: 8px;
+  --max: 1680px;             /* KIKO runs edge to edge with 22px gutters */
 }
+@media (min-width: 1024px) { :root { --gutter: 22px; } }
+body { font-size: 15px; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+::selection { background: var(--lilac); color: var(--ink); }
+:focus-visible { outline-color: var(--ink); }
+
+/* KIKO buttons: 8px corners, 12px bold caps. Filled ink (primary) or 1px ink outline (cards). */
+.btn, .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 8px; background: var(--ink); color: #fff; font-family: var(--font); font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; text-decoration: none; box-shadow: none; transition: background .15s, color .15s; }
+.btn:hover, .pill--dark:hover { background: #4a4556; transform: none; box-shadow: none; }
+.btn--accent { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn--ghost, .pill { background: transparent; color: var(--ink); }
+.btn--ghost:hover, .pill:hover { background: var(--ink); color: #fff; }
+.pill--dark { background: var(--ink); color: #fff; }
+.link-btn { font-family: var(--font); color: var(--ink); text-underline-offset: 4px; }
+
+/* KIKO badge: lilac pill, 12px bold caps. Poltio's match badge uses the same shape in ink. */
+.kbadge { display: inline-flex; align-items: center; height: 28px; padding: 0 9px; border-radius: 999px; background: var(--lilac); color: #000; font-size: 12px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.kbadge--match { background: var(--ink); color: #fff; }
+.kbadge--soft { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* Demo marker: always visible, above everything KIKO-styled */
 .demo-bar { background: #111; color: #fff; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 6px var(--gutter); }
 
-/* Promo ticker */
-.ticker { background: #e3d8f3; color: var(--ink); overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
-.ticker__track { display: inline-flex; gap: 56px; padding: 8px 0; animation: ticker 40s linear infinite; }
+/* Promo ticker (KIKO: lavender, 14px bold, ~47px tall) */
+.ticker { background: var(--lavender); color: var(--ink); overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 700; text-transform: uppercase; }
+.ticker__track { display: inline-flex; gap: 72px; padding: 15px 0; animation: ticker 40s linear infinite; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker__track { animation: none; } }
 
-/* Header */
-.us-header { border-bottom: 1px solid var(--line); }
-.find-store { font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
-.logo--img img { display: block; height: 34px; width: auto; }
-.search-pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; min-width: 180px; padding: 0 14px; border: 0; border-radius: 8px; background: #f2f1f4; color: var(--muted); font-size: 13px; }
-.search-pill svg { width: 16px; height: 16px; }
-.site-header__right { gap: 10px; }
-.us-nav a, .us-nav .nav-off { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; padding: 10px 0; }
-.nav-off { color: var(--ink); opacity: .45; cursor: default; }
-.us-nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
-.menu-list .nav-off { display: flex; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; text-transform: uppercase; }
+/* Header: find a store · logo · [search][profile][account][cart], then the nav row */
+.us-header { border-bottom: 0; box-shadow: 0 1px 0 var(--line); }
+.us-header .site-header__bar { height: 76px; max-width: none; padding-inline: 22px; }
+.find-store { font-size: 12px; font-weight: 700; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
+.logo--img img { display: block; height: 36px; width: auto; }
+.site-header__right { gap: 8px; }
+.hdr-icons { display: flex; align-items: center; gap: 2px; }
+.hdr-icons .icon-btn { width: 36px; height: 40px; }
+.hdr-icons .icon-btn svg { width: 20px; height: 20px; }
+.badge-count { background: var(--ink); top: 4px; right: 0; }
+.profile-pill { height: 32px; gap: 6px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--lilac); color: #000; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.profile-pill__n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #fff; font-size: 11px; }
+.profile-pill.is-incog .profile-pill__n { color: var(--ink); }
+.profile-pill.pulse { animation: kpill .6s ease; }
+@keyframes kpill { 0% { box-shadow: 0 0 0 0 rgba(193,167,226,.9); transform: scale(1.06); } 100% { box-shadow: 0 0 0 10px rgba(193,167,226,0); transform: scale(1); } }
 
-/* Footer */
+/* The store's own search field is AI Mode: same grey 8px field as KIKO, with a small AI mark. */
+.ak-bar { display: flex; align-items: center; gap: 6px; height: 36px; width: 280px; padding: 0 6px 0 10px; border-radius: 8px; background: var(--tile); }
+.ak-bar__icon svg { width: 14px; height: 14px; }
+.ak-bar input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+.ak-bar input::placeholder { color: var(--ink); opacity: .75; }
+.ak-bar__badge { display: inline-flex; align-items: center; gap: 3px; flex: none; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--lilac); color: #000; font-size: 10px; font-weight: 700; }
+.ak-bar__badge svg { width: 10px; height: 10px; }
+.ak-bar:focus-within { box-shadow: inset 0 0 0 1px var(--ink); }
+
+.us-nav { height: 48px; gap: 34px; border-top: 1px solid var(--line); }
+.us-nav a, .us-nav .nav-off { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: uppercase; padding: 14px 0; color: var(--ink); }
+.nav-off { cursor: default; }
+.us-nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
+.for-you { padding: 2px 6px; border-radius: 999px; background: var(--lilac); color: #000; font-size: 9px; font-weight: 700; vertical-align: 2px; }
+.menu-list .nav-off { display: flex; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; text-transform: uppercase; }
+@media (max-width: 1023px) {
+  /* Phones: icons stay on the bar, the search field takes its own full-width row (as on KIKO mobile). */
+  .us-header .site-header__bar { height: auto; padding: 8px var(--gutter) 10px; grid-template-areas: "l logo r" "s s s"; row-gap: 8px; }
+  .site-header__left { grid-area: l; } .logo { grid-area: logo; }
+  .site-header__right { display: contents; }
+  .hdr-icons { grid-area: r; justify-self: end; }
+  .ak-bar { grid-area: s; width: 100%; height: 40px; }
+  .profile-pill { padding: 0 8px; }
+  .logo--img img { height: 30px; }
+}
+
+/* Sheets: KIKO corners */
+dialog.sheet { border-radius: 8px 8px 0 0; }
+@media (min-width: 768px) { dialog.sheet { border-radius: 8px; } }
+.sheet__head h2 { font-size: 16px; text-transform: uppercase; }
+.profile-group { color: var(--ink); font-weight: 700; font-size: 12px; }
+.incog-toggle { border-radius: 8px; }
+
+/* Account: create from the profile sheet, the header, or after AI Mode picks */
+.acct-row { margin: 0 0 14px; padding: 14px; border-radius: 8px; background: var(--accent-soft); font-size: 14px; }
+.acct-row--cta { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.acct-row--cta span { display: grid; gap: 2px; }
+.acct-row--cta small { color: var(--muted); font-size: 12px; }
+.acct-row--cta .btn { flex: none; min-height: 40px; }
+.acct__lede { margin: 0 0 14px; font-size: 14px; }
+.acct__keep { list-style: none; margin: 0 0 18px; padding: 14px; border-radius: 8px; background: var(--tile); display: grid; gap: 8px; font-size: 14px; }
+.acct__keep li { display: flex; gap: 10px; align-items: center; }
+.acct__keep svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
+.acct__form { display: grid; gap: 12px; }
+.acct__form label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.acct__form input { height: 48px; padding: 0 14px; border: 1px solid #c9c6cf; border-radius: 8px; font: inherit; font-size: 16px; text-transform: none; color: var(--ink); }
+.acct__form input:focus { outline: none; border-color: var(--ink); }
+.acct__note { margin: 0; font-size: 11px; color: var(--muted); text-align: center; }
+
+/* ---------- Product card: KIKO US tile ---------- */
+.card { display: flex; flex-direction: column; min-width: 0; height: 100%; border-radius: 8px; background: var(--tile); overflow: hidden; color: var(--ink); }
+.card__media { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: transparent; border-radius: 0; }
+.card__media .ps { width: 100%; height: 100%; object-fit: cover; }
+.card__badges { position: absolute; z-index: 1; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.card__body { display: flex; flex-direction: column; gap: 0; flex: 1; padding: 6px 10px 10px; }
+.card__name { font-size: 14px; font-weight: 600; line-height: 16px; text-decoration: none; }
+.card__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card__desc { margin: 6px 0 0; font-size: 12px; line-height: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__price { margin: 8px 0 0; font-size: 16px; font-weight: 700; line-height: 16px; letter-spacing: -0.5px; }
+.card__why { margin: 8px 0 0; font-size: 12px; line-height: 15px; font-weight: 600; color: var(--accent); }
+.card__shade { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 14px; font-size: 12px; font-weight: 300; line-height: 12px; }
+.card__shade span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__shade b { flex: none; font-weight: 600; }
+.card__sw { margin-top: 10px; }
+.card__sw i { display: block; width: 20px; height: 20px; border: 1px solid var(--ink); }
+.card__add { margin-top: 14px; min-height: 48px; background: transparent; }
+.card__body > .card__add:first-of-type { margin-top: auto; }
+.card__shade + .card__sw + .card__add { margin-top: 14px; }
+
+/* Real product photos replace the drawn packshots */
+.ps { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.step__pack .ps, .pick__art .ps, .alt__art .ps, .slide__art .ps, .cat-tile__art .ps, .echo__alt-img .ps, .line__img .ps, .rt__img .ps { width: 88%; height: 88%; margin: auto; }
+.pdp__hero .ps { width: 100%; height: 100%; object-fit: cover; }
+.step__pack, .pick__art, .alt__art { background: var(--tile); }
+
+/* Section titles, KIKO style: uppercase, first word(s) bold, the rest regular ("SHOP FOUNDATION").
+   Markup stays <span>first</span> <b>rest</b>; KIKO bolds the lead word, so the weights swap here. */
+.display { font-weight: 400; text-transform: uppercase; letter-spacing: -0.05em; line-height: .92; font-size: clamp(32px, 6vw, 60px); }
+.display span { font-weight: 700; }
+.display b { font-weight: 400; }
+
+/* ---------- Footer ---------- */
 .us-footer { background: var(--lavender); color: var(--ink); margin-top: 96px; }
-.us-footer h3 { color: var(--ink); font-size: 13px; letter-spacing: 0; }
+.us-footer h3 { color: var(--ink); font-size: 13px; letter-spacing: 0; text-transform: uppercase; }
 .us-footer ul li { font-size: 13px; }
 .us-footer__grid { grid-template-columns: 1fr !important; gap: 32px !important; }
 .us-footer__title { font-size: 22px !important; font-weight: 400; line-height: 1.2; text-transform: uppercase; max-width: 22ch; }
-.us-footer__title b { font-weight: 800; }
+.us-footer__title b { font-weight: 700; }
 .us-footer__email { display: flex; justify-content: space-between; align-items: center; max-width: 380px; height: 44px; margin-top: 14px; padding: 0 6px 0 14px; border-radius: 8px; background: #fff; color: var(--muted); font-size: 13px; }
 .us-footer__go { width: 32px; height: 32px; border-radius: 6px; background: var(--lavender); display: grid; place-items: center; }
 .us-footer__go svg { width: 14px; height: 14px; }
@@ -47,105 +166,88 @@
   .us-footer__base { grid-column: 1 / -1; }
 }
 
-/* Real product photos replace the drawn packshots */
-.ps { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
-.card__media .ps { width: 86%; height: 86%; }
-.card__media { background: var(--tile); }
-.step__pack .ps, .pick__art .ps, .alt__art .ps, .slide__art .ps, .cat-tile__art .ps, .echo__alt-img .ps, .line__img .ps, .rt__img .ps { width: 88%; height: 88%; margin: auto; }
-.pdp__hero .ps { width: 82%; height: 82%; }
-.step__pack, .pick__art, .alt__art { background: #fff; }
+/* ---------- Ask KIKO (AI Mode) ---------- */
+/* Mark: KIKO lilac disc with an ink spark, no gradients */
+.ak-mark { position: relative; display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--lilac); }
+.ak-mark::after { content: ""; position: absolute; inset: 7px; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
-/* ---------- Ask KIKO: AI search ---------- */
-.ak-mark { display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 200deg, #7f4fc9, #d9607e, #f3b37a, #7f4fc9); box-shadow: inset 0 0 0 7px rgba(255,255,255,.55); }
-
-/* Header search bar: the store's search box is the AI search */
-.ak-bar { display: flex; align-items: center; gap: 10px; height: 46px; margin-bottom: 10px; padding: 0 6px 0 8px; border: 1.5px solid var(--accent); border-radius: 999px; background: #fff; max-width: 760px; }
-.ak-bar__badge { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
-.ak-bar__badge svg { width: 12px; height: 12px; }
-.ak-bar input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink); outline: none; }
-.ak-bar input::placeholder { color: var(--muted); }
-.ak-bar__go { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; cursor: pointer; }
-.ak-bar__go svg { width: 16px; height: 16px; }
-.ak-bar:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
-@media (min-width: 900px) { .ak-bar { margin-inline: auto; } }
-
-/* Home: "Just ask KIKO" */
-.ask { display: grid; gap: 28px; margin-top: 56px; padding-block: 40px; border-radius: 20px; background: linear-gradient(135deg, #f4effb, #fbf3ef); padding-inline: clamp(20px, 4vw, 56px); }
-.ask__eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.ask__eyebrow .ak-mark { width: 22px; height: 22px; box-shadow: inset 0 0 0 5px rgba(255,255,255,.55); }
-.ask__copy p:last-child { max-width: 52ch; color: var(--muted); }
-.ask__form { display: flex; gap: 8px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 8px 30px rgba(48,44,58,.08); }
-.ask__form input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 15px; padding: 0 10px; outline: none; }
-.ask__label { margin: 18px 0 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+/* Home: "Just ask KIKO", a flat KIKO grey panel */
+.ask { display: grid; gap: 28px; margin-top: 64px; padding: 40px clamp(20px, 4vw, 48px); border-radius: 8px; background: var(--tile); }
+.ask__eyebrow { margin: 0 0 14px; }
+.ask__copy p:last-child { max-width: 52ch; margin-top: 16px; font-size: 14px; }
+.ask__form { display: flex; gap: 8px; }
+.ask__form input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid #c9c6cf; border-radius: 8px; background: #fff; font: inherit; color: var(--ink); outline: none; }
+.ask__form input:focus { border-color: var(--ink); }
+.ask__label { margin: 18px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .ask__examples { display: flex; flex-wrap: wrap; gap: 8px; }
-.ask__examples button, .ak__qr button { border: 1px solid #d9cdee; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; padding: 8px 14px; cursor: pointer; text-align: left; }
-.ask__examples button:hover, .ak__qr button:hover { border-color: var(--accent); color: var(--accent); }
+.ask__examples button, .ak__qr button { min-height: 36px; padding: 0 12px; border: 1px solid #c9c6cf; border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ask__examples button:hover, .ak__qr button:hover { border-color: var(--ink); }
 @media (min-width: 900px) { .ask { grid-template-columns: 1fr 1.1fr; align-items: center; } }
 
 /* Conversation panel */
 html.ak-open { overflow: hidden; }
 .ak { position: fixed; inset: 0; z-index: 100; }
-.ak__backdrop { position: absolute; inset: 0; background: rgba(30,26,38,.4); }
+.ak__backdrop { position: absolute; inset: 0; background: rgba(48,44,58,.4); }
 .ak__panel { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
-@media (min-width: 760px) { .ak--side .ak__panel { inset: 0 0 0 auto; width: min(520px, 100%); box-shadow: -20px 0 60px rgba(30,26,38,.18); } }
-/* Dropdown: opens centred under the header search bar */
-.ak--drop .ak__backdrop { top: var(--ak-top, 0); background: rgba(30,26,38,.28); }
-.ak--drop .ak__panel { inset: var(--ak-top, 8px) 0 auto; margin: 0 auto; width: min(760px, calc(100vw - 16px)); height: min(640px, calc(100dvh - var(--ak-top, 8px) - 12px)); border-radius: 16px; box-shadow: 0 18px 50px rgba(30,26,38,.25); animation: akdrop .18s ease-out; }
+@media (min-width: 760px) { .ak--side .ak__panel { inset: 0 0 auto auto; width: min(560px, 100%); height: 100%; box-shadow: -12px 0 40px rgba(48,44,58,.16); } }
+/* Dropdown: opens under the header search field */
+.ak--drop .ak__backdrop { top: var(--ak-top, 0); background: rgba(48,44,58,.28); }
+.ak--drop .ak__panel { inset: var(--ak-top, 8px) 0 auto; margin: 0 auto; width: min(900px, calc(100vw - 16px)); height: min(720px, calc(100dvh - var(--ak-top, 8px) - 12px)); border-radius: 8px; box-shadow: 0 18px 50px rgba(48,44,58,.22); animation: akdrop .18s ease-out; }
 @keyframes akdrop { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .ak--drop .ak__panel { animation: none; } }
-.ak__prog { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.ak__dots { display: flex; gap: 4px; }
-.ak__dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--accent-soft); }
-.ak__dots i.on { background: var(--accent); }
 .ak__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.ak__head b { display: block; font-size: 16px; }
+.ak__head b { display: block; font-size: 16px; font-weight: 700; text-transform: uppercase; }
 .ak__head small { color: var(--muted); font-size: 12px; }
 .ak__head > div { flex: 1; }
-.ak__classic { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
-.ak__understood { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--accent-soft); overflow-x: auto; }
-.ak__understood > span { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.ak__classic { border: 0; background: none; color: var(--ink); font: inherit; font-size: 12px; font-weight: 700; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ak__understood { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--tile); overflow-x: auto; }
+.ak__understood > span { flex: none; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .ak__chips { display: flex; gap: 6px; }
-.ak__chip { flex: none; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.ak__chip { flex: none; height: 28px; border: 1px solid #c9c6cf; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; padding: 0 10px; cursor: pointer; white-space: nowrap; }
 .ak__chip span { color: var(--muted); margin-left: 2px; }
-.ak__chip--cat { background: var(--accent); color: #fff; font-weight: 700; cursor: default; }
+.ak__chip--cat { border-color: var(--lilac); background: var(--lilac); color: #000; font-weight: 700; text-transform: uppercase; cursor: default; }
 .ak__thread { flex: 1; overflow-y: auto; padding: 18px 16px; }
 .ak__col { display: flex; flex-direction: column; gap: 14px; }
-.ak__me { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: var(--ink); color: #fff; font-size: 14px; }
+.ak__me { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; }
 .ak__bot { display: flex; gap: 10px; align-items: flex-start; }
 .ak__bot .ak-mark { width: 26px; height: 26px; }
-.ak__bb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ak__bb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .ak__say { margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
 .ak__typing { display: flex; gap: 4px; padding: 10px 0; }
-.ak__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--lavender); animation: akdot 1s infinite; }
+.ak__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--lilac); animation: akdot 1s infinite; }
 .ak__typing i:nth-child(2) { animation-delay: .15s; } .ak__typing i:nth-child(3) { animation-delay: .3s; }
-@keyframes akdot { 50% { transform: translateY(-4px); background: var(--accent); } }
-.ak__card { padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
-.ak__card > b { display: block; margin-bottom: 10px; font-size: 14px; }
+@keyframes akdot { 50% { transform: translateY(-4px); background: var(--ink); } }
+.ak__card { padding: 16px; border-radius: 8px; background: var(--tile); }
+.ak__card > b { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 700; }
 .ak__card small { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
-.ak__ans { display: flex; flex-wrap: wrap; gap: 6px; }
-.ak__ans button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d9cdee; border-radius: 999px; background: #fff; font: inherit; font-size: 13px; padding: 7px 12px; cursor: pointer; }
-.ak__ans button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.ak__prog { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.ak__dots { display: flex; gap: 4px; }
+.ak__dots i { width: 18px; height: 4px; border-radius: 2px; background: #dcd8e2; }
+.ak__dots i.on { background: var(--ink); }
+.ak__ans { display: flex; flex-wrap: wrap; gap: 8px; }
+.ak__ans button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; border: 1px solid #c9c6cf; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; padding: 0 14px; cursor: pointer; }
+.ak__ans button:hover:not(:disabled) { border-color: var(--ink); }
 .ak__ans button:disabled { opacity: .5; cursor: default; }
-.ak__ans i { width: 14px; height: 14px; border-radius: 50%; }
-.ak__prods { display: grid; gap: 8px; }
-.ak__pr { display: grid; grid-template-columns: 76px 1fr; grid-template-rows: auto auto auto auto; column-gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; }
-.ak__pr:hover { border-color: var(--accent); }
-.ak__img { grid-row: 1 / 5; position: relative; width: 76px; height: 76px; border-radius: 10px; background: var(--tile); display: grid; place-items: center; overflow: hidden; }
-.ak__img .ps { width: 88%; height: 88%; }
-.ak__rank { position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
-.ak__name { font-size: 14px; font-weight: 700; }
-.ak__why { font-size: 12px; color: var(--accent); line-height: 1.4; margin-top: 2px; }
-.ak__shade { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 4px; }
-.ak__shade i { width: 12px; height: 12px; border-radius: 50%; }
-.ak__price { font-size: 13px; font-weight: 700; margin-top: 4px; }
-.ak__all { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--accent); }
+.ak__ans i { width: 16px; height: 16px; border: 1px solid rgba(0,0,0,.12); }
+/* Picks: the store's own product cards, three across */
+.ak__prods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ak__prods .card__name { font-size: 13px; }
+.ak__all { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; text-decoration: none; color: var(--ink); }
+.ak__all:hover { background: var(--ink); color: #fff; }
+.ak__acct { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border-radius: 8px; background: var(--accent-soft); }
+.ak__acct b { display: block; font-size: 15px; font-weight: 700; }
+.ak__acct p { margin: 4px 0 0; font-size: 13px; }
+.ak__acct .btn { flex: none; }
+.ak__acct.is-saved p { display: flex; gap: 10px; align-items: center; margin: 0; }
+.ak__acct.is-saved svg { flex: none; width: 18px; height: 18px; color: var(--accent); }
 .ak__foot { padding: 10px 16px 14px; border-top: 1px solid var(--line); }
 .ak__qr { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
 .ak__qr:empty { display: none; }
 .ak__qr button { flex: none; white-space: nowrap; }
-.ak__form { display: flex; gap: 8px; align-items: center; height: 46px; padding: 0 6px 0 14px; border: 1.5px solid var(--accent); border-radius: 999px; }
-.ak__form input { flex: 1; min-width: 0; border: 0; font: inherit; font-size: 14px; outline: none; }
-.ak__form button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.ak__form { display: flex; gap: 8px; align-items: center; height: 48px; padding: 0 6px 0 14px; border-radius: 8px; background: var(--tile); }
+.ak__form:focus-within { box-shadow: inset 0 0 0 1px var(--ink); }
+.ak__form input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+.ak__form button { width: 36px; height: 36px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .ak__form button svg { width: 16px; height: 16px; }
 .ak__legal { margin: 8px 0 0; font-size: 10.5px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .ak__typing i { animation: none; } }
@@ -153,29 +255,147 @@ html.ak-open { overflow: hidden; }
 /* ---------- Phones ---------- */
 /* iOS Safari zooms into any field under 16px; zoom is what pushed the panel off-screen */
 .ak-bar input, .ak__form input, .ask__form input, .sort select { font-size: 16px; }
+@media (min-width: 1024px) { .ak-bar input { font-size: 12px; } }
 @media (max-width: 759px) {
   /* On a phone Ask KIKO is a full-screen sheet sized to the visible viewport, so the keyboard never covers the input */
   .ak--drop .ak__backdrop { top: 0; }
   .ak .ak__panel, .ak--drop .ak__panel { inset: 0 0 auto; width: 100%; height: var(--ak-vh, 100dvh); border-radius: 0; box-shadow: none; animation: none; }
   .ak__head { padding: 10px 12px; gap: 10px; }
   .ak__head small { display: none; }
-  .ak__classic { font-size: 12px; white-space: nowrap; }
+  .ak__classic { white-space: nowrap; }
   .ak__thread { padding: 14px 12px; overscroll-behavior: contain; }
   .ak__understood { padding: 8px 12px; }
   .ak__foot { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
   .ak__legal { font-size: 10px; margin-top: 6px; }
   .ak__me { max-width: 88%; }
-  .ak__pr { grid-template-columns: 64px 1fr; padding: 8px; column-gap: 10px; }
-  .ak__img { width: 64px; height: 64px; }
-  .ak-bar { height: 44px; margin-inline: var(--gutter); max-width: none; width: auto; }
-  .ak-bar__badge { height: 26px; padding: 0 8px; }
-  .ask { border-radius: 0; margin-top: 32px; padding-block: 32px; }
-  .ask__form .btn { padding: 0 16px; }
-}
-/* PDP: the fixed add-to-bag bar must not cover the end of the page */
-@media (max-width: 1023px) { body:has(.buy) .us-footer { padding-bottom: 96px; } }
-/* Home: example prompts swipe in one row on phones instead of stacking */
-@media (max-width: 759px) {
-  .ask__examples { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4vw, 56px)); padding-inline: clamp(20px, 4vw, 56px); scrollbar-width: none; }
+  .ak__bot > .ak-mark { display: none; }
+  /* Picks swipe sideways, full KIKO cards */
+  .ak__prods { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: -12px; padding-right: 12px; scrollbar-width: none; }
+  .ak__prods .card { scroll-snap-align: start; }
+  .ak__acct { flex-direction: column; align-items: stretch; }
+  .ask { margin-top: 40px; padding-block: 28px; }
+  .ask__form .btn { padding: 0 14px; }
+  .ask__examples { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * clamp(20px, 4vw, 48px)); padding-inline: clamp(20px, 4vw, 48px); scrollbar-width: none; }
   .ask__examples button { flex: none; white-space: nowrap; }
 }
+/* PDP: the fixed add-to-cart bar must not cover the end of the page */
+@media (max-width: 1023px) { body:has(.buy) .us-footer { padding-bottom: 96px; } }
+
+/* =========================== Pages =========================== */
+
+/* ---------- Home ---------- */
+.h-hero__panel { background: #fff; border-radius: 8px; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 2px 18px rgba(48,44,58,.14); }
+@media (min-width: 900px) { .h-hero__panel { background: #fff; } }
+.panel__title { font-size: clamp(30px, 4.2vw, 44px); }
+.panel__lede { color: var(--ink); }
+.panel__progress button.is-done { background: var(--lilac); }
+.panel__progress button[aria-current] { background: var(--ink); }
+.q--panel .q__sub { color: var(--accent); letter-spacing: 0; font-size: 12px; }
+.q--panel .ans { min-height: 40px; padding: 0 14px 0 6px; border: 1px solid #c9c6cf; border-radius: 8px; background: #fff; box-shadow: none; }
+.q--panel .q__answers--chips .ans { padding-left: 14px; }
+.q--panel .ans:hover { border-color: var(--ink); box-shadow: none; }
+.q--panel .ans[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.q--panel .ans__visual { width: 26px; height: 26px; border-radius: 4px; }
+.q--panel .ans__title { font-size: 13px; }
+.pick__art { border-radius: 8px; }
+.pick__why { color: var(--accent); font-weight: 600; font-size: 12px; }
+
+.shelf { margin-top: 56px; }
+.shelf .display { margin-bottom: 24px; }
+.shelf__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 15px; }
+@media (max-width: 899px) {
+  .shelf__row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 62%; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: calc(var(--gutter) * -1); padding-right: var(--gutter); scrollbar-width: none; }
+  .shelf__row .card { scroll-snap-align: start; }
+}
+
+.step__photo, .tile__photo { border-radius: 8px; }
+.step__name { padding: 0 12px 0 4px; height: 32px; border-radius: 999px; background: var(--lilac); color: #000; backdrop-filter: none; -webkit-backdrop-filter: none; font-size: 12px; letter-spacing: 0; }
+.step__n { width: 24px; height: 24px; background: var(--ink); font-size: 12px; }
+.step__pack { border-radius: 8px; background: var(--tile); box-shadow: 0 6px 20px rgba(48,44,58,.16); }
+.step__title { font-size: clamp(24px, 3vw, 36px); font-weight: 700; line-height: .95; letter-spacing: -1.5px; text-transform: uppercase; }
+.step__line { font-size: 12px; letter-spacing: 0; color: var(--accent); }
+.step__why b { color: var(--accent); }
+.step__price { font-size: 16px; letter-spacing: -0.5px; }
+.step__dots i { border-radius: 0; width: 20px; height: 20px; border: 0; box-shadow: none; }
+.step__alts > span, .tile__title { letter-spacing: 0; font-size: 12px; }
+.alt__art { border-radius: 8px; }
+.tile__line { font-size: 14px; }
+.match__panel { border-radius: 8px; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.match__panel .display { font-size: clamp(28px, 4vw, 44px); }
+.match__stat b { color: var(--accent); }
+.match__sw { border-radius: 0; border: 0; box-shadow: none; }
+.showall { border-radius: 8px; }
+
+/* ---------- PLP ---------- */
+.plp-hero { display: grid; gap: 18px; padding: 8px 0 28px; }
+.plp-hero__img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; background: var(--tile); }
+.plp-hero__tx p { margin: 14px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.35; }
+@media (max-width: 899px) { .plp-hero__img { order: -1; } }
+@media (min-width: 900px) { .plp-hero { grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; } }
+.plp__head { align-items: center; padding-bottom: 4px; }
+.plp__count { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.plp__count b { color: var(--accent); }
+.sort select { height: 46px; padding: 0 14px; border: 1px solid var(--lilac); border-radius: 8px; color: var(--accent); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.fchip { border-radius: 8px; height: 36px; }
+.fchip--on { background: var(--ink); border-color: var(--ink); }
+.fchip--add b { color: var(--accent); }
+.grid { gap: 30px 15px; }
+@media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.rail-q__group h3 { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--accent); }
+.rail-q__opts button { height: 34px; padding: 0 12px; border: 1px solid #c9c6cf; border-radius: 8px; font-size: 12px; }
+.rail-q__opts button:hover { border-color: var(--ink); }
+.rail-q__opts button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.rail-q__opts i { border-radius: 2px; }
+.rail-q__note b { color: var(--ink); }
+.qcard { border-radius: 8px; background: var(--accent-soft); }
+.qcard .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0; font-size: 12px; }
+.ans { border-radius: 8px; border-color: #c9c6cf; }
+.ans:hover { border-color: var(--ink); }
+.ans[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.q__answers--swatch .ans__visual { border-radius: 4px; }
+.q__answers--swatch .ans[aria-pressed="true"] .ans__visual { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--ink); }
+.hidden-cat { border-radius: 8px; }
+
+/* ---------- PDP ---------- */
+.pdp__hero { border-radius: 0; background: var(--tile); overflow: hidden; }
+.pdp__info .eyebrow { font-size: 12px; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+.pdp__info h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 700; line-height: .95; letter-spacing: -1.5px; text-transform: uppercase; margin-top: 8px; }
+.pdp__price { font-size: 16px; font-weight: 600; }
+.pdp__blurb { color: var(--ink); font-size: 14px; }
+.shades__head { font-size: 14px; font-weight: 600; }
+.shades__head b { font-weight: 400; }
+.shades__note { color: var(--accent); }
+.shades__grid { grid-template-columns: repeat(auto-fill, 26px); gap: 3px; max-width: none; }
+.sw { width: 26px; min-width: 0; border-radius: 0; border: 0; }
+.sw[aria-checked="true"] { box-shadow: inset 0 0 0 1px var(--ink), inset 0 0 0 2px #fff; }
+.sw.is-sugg::after { content: ""; top: -3px; right: -3px; width: 9px; height: 9px; background: var(--accent); border: 1.5px solid #fff; }
+@media (max-width: 767px) { .shades__grid { grid-template-columns: repeat(auto-fill, 34px); } .sw { width: 34px; } }
+[data-depth-q] .q { border-radius: 8px; }
+.buy__btn { min-height: 48px; font-size: 12px; }
+.echo { border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
+.echo__hd { background: var(--accent-soft); }
+.echo-mark { text-transform: uppercase; font-size: 12px; }
+.echo-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--lilac); }
+.echo__msg.typing::after { color: var(--ink); }
+.echo__alt { border-radius: 8px; }
+.echo__alt-tx small, .echo__alt-go { color: var(--accent); letter-spacing: 0; }
+.echo-restore { color: var(--accent); }
+.verdict, .sm-tag { border-radius: 999px; }
+.sm__card { border-radius: 8px; }
+.sm__head h2, .pdp-sec__head h2 { font-size: clamp(24px, 3vw, 32px); text-transform: uppercase; letter-spacing: -1px; }
+.pdp-sec__head p { color: var(--accent); font-weight: 600; }
+.pairs { gap: 30px 15px; }
+.howto__card { border-radius: 8px; }
+.howto__card .eyebrow { color: var(--lilac); }
+
+/* ---------- Cart ---------- */
+.cart__title, .end h1, .empty h1 { text-transform: uppercase; letter-spacing: -1px; }
+.line__img, .rt, .rt__img, .routine, .sum, .end__list li { border-radius: 8px; }
+.qty { border-radius: 8px; }
+.routine .eyebrow, .end .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: 0; font-size: 12px; }
+.ship b { color: var(--accent); }
+.ship__bar i { background: var(--ink); }
+.end__list li::before { background: var(--ink); }
+
+/* Toasts (add to cart, welcome) must show above the AI Mode panel */
+.toast { z-index: 200; border-radius: 8px; background: var(--ink); }

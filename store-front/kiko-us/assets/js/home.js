@@ -30,7 +30,7 @@
     makeup: [
       { key: 'prep', title: 'Prep', line: 'Skin that takes make-up well', photo: 'prep', cat: 'skincare' },
       { key: 'base', title: 'Base', line: 'A foundation that disappears into your skin', photo: 'base', cat: 'foundation' },
-      { key: 'lips', title: 'Lips', line: 'The colour that finishes the look', photo: 'lips', cat: 'lips' },
+      { key: 'lips', title: 'Lips', line: 'The color that finishes the look', photo: 'lips', cat: 'lips' },
     ],
     men: [
       { key: 'wash', title: 'Wash', line: 'Start clean, every morning', photo: 'wash', cat: 'men', from: ['men-3in1-wash', 'men-charcoal-scrub'] },
@@ -40,7 +40,7 @@
   };
   const TILES = {
     foundation: { title: 'Find your foundation', line: "Skin type, finish and tone. We'll pick the shade, too.", photo: 'tileFoundation' },
-    lips: { title: 'Find your lip colour', line: 'Finish and colour family, matched to your style.', photo: 'tileLips' },
+    lips: { title: 'Find your lip color', line: 'Finish and color family, matched to your style.', photo: 'tileLips' },
     skincare: { title: 'Build your skincare', line: 'Your skin type and concern, one step at a time.', photo: 'tileSkincare' },
     men: { title: "Men's grooming, simplified", line: 'Two steps or a full routine. Your call.', photo: 'tileMen' },
   };
@@ -176,13 +176,24 @@
           ${pick.category === 'lips' ? `<p class="step__dots" aria-label="${pick.shades.length} shades">${pick.shades.map(x => `<i style="background:${x.hex}" title="${esc(x.name)}"></i>`).join('')}</p>` : ''}
           <p class="step__meta"><span class="step__price">${Ui.price(pick.price)}</span>${Ui.stars(pick)}</p>
           <div class="step__cta">
-            <button class="pill pill--dark" data-add="${esc(pick.id)}" data-shade="${esc((shade || pick.shades[0]).code)}">Add to bag</button>
+            <button class="pill pill--dark" data-add="${esc(pick.id)}" data-shade="${esc((shade || pick.shades[0]).code)}">Add to cart</button>
             <a class="pill" href="pdp.html?id=${encodeURIComponent(pick.id)}">View</a>
           </div>
           ${alts.length ? `<div class="step__alts"><span>Also matches you</span><div class="alts">${alts.map(x => `<a class="alt" href="pdp.html?id=${encodeURIComponent(x.id)}"><span class="alt__art">${Ui.packshot(x, Match.suggestShade(x, a))}</span><span class="alt__name">${esc(x.name)}</span><span class="alt__price">${Ui.price(x.price)}</span></a>`).join('')}</div></div>` : ''}
         </div>
       </li>`;
     }).join('');
+  }
+
+  /* ---------- picked for you: KIKO's product-card row ---------- */
+  function renderShelf() {
+    const { a, show } = ctx();
+    const ranked = Profile.navCategories(a, show).map(c => Match.rank(Profile.visibleIn(c.key, a, show).products, a, c.key));
+    const list = [];
+    for (let i = 0; list.length < 4 && ranked.some(r => r[i]); i++) ranked.forEach(r => { if (r[i] && list.length < 4) list.push(r[i]); }); // best of each category, then the next best
+    const personal = Object.keys(a).length > 0;
+    $('[data-shelf-title]').innerHTML = personal ? '<span>Picked</span> <b>for you</b>' : '<span>Shop</span> <b>best sellers</b>';
+    $('[data-shelf]').innerHTML = list.map(p => Ui.card(p, a)).join('');
   }
 
   /* ---------- how can we help ---------- */
@@ -247,7 +258,7 @@
     setHeroPhoto(a);
     renderShowAll();
     if (State.isOnboarded()) renderPersonal(); else renderOnboarding();
-    renderRoutine(); renderHelp(); renderMatch();
+    renderShelf(); renderRoutine(); renderHelp(); renderMatch();
   }
 
   document.addEventListener('click', e => {
@@ -259,7 +270,7 @@
       const sugg = Match.suggestShade(p, a);
       State.logEvent({ type: 'add', id: p.id, shade: add.dataset.shade, suggested: !!(sugg && sugg.code === add.dataset.shade), tier: Match.tier(p, a), from: 'home' });
       State.addToCart(p.id, add.dataset.shade);
-      Ui.toast(`Added · ${esc(p.name)} <a href="cart.html">View bag</a>`);
+      Ui.toast(`Added · ${esc(p.name)} <a href="cart.html">View cart</a>`);
     }
   });
   State.onChange(() => {
