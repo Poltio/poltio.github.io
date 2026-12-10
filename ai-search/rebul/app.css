@@ -1,7 +1,7 @@
-:root { --ink: #373737; --mut: #7a7a7a; --line: #e7e7e7; --or: #440000; --ai1: #7b3fe4; --ai2: #ff5a3c; }
+:root { --ink: #373737; --mut: #7a7a7a; --line: #e7e7e7; --or: #1f1f1f; --ai1: #7b3fe4; --ai2: #ff5a3c; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font-family: Archivo, system-ui, sans-serif; color: var(--ink); background: #fff; font-size: 14px; line-height: 1.45; }
+body { margin: 0; font-family: 'Libre Franklin', system-ui, sans-serif; color: var(--ink); background: #fff; font-size: 14px; line-height: 1.45; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; color: inherit; }
 .spark { width: 16px; height: 16px; fill: var(--ai1); flex: none; }
@@ -11,9 +11,9 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .demo-bar a { color: #8fd4fb; }
 
 /* ---------- Store chrome ---------- */
-.rb-promo { background: var(--or); color: #fff; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding: 9px 0; }
+.rb-promo { background: #efe6db; color: #1f1f1f; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding: 9px 0; }
 .rb-head { position: sticky; top: 0; z-index: 40; background: #fff; display: flex; align-items: center; gap: 24px; padding: 16px 28px; border-bottom: 1px solid var(--line); }
-.rb-logo { color: var(--or); font-size: 28px; font-weight: 700; letter-spacing: .22em; text-decoration: none; white-space: nowrap; }
+.rb-logo { color: var(--or); font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; letter-spacing: .18em; text-decoration: none; white-space: nowrap; }
 .rb-nav { display: flex; gap: 16px; font-size: 13px; font-weight: 700; overflow: hidden; white-space: nowrap; flex: 1; min-width: 0; }
 .rb-nav a.on { color: var(--or); }
 .rb-nav a.l { font-weight: 500; }

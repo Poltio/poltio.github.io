@@ -1,108 +1,110 @@
-// Poltio AI Search on Rebul's "Tüm Ürünler" listing. Everything runs in the browser: read() stands in for the LLM intent layer,
-// rank() for the recommendation algorithm, and the chat lines for LLM explanations. Search opens "Rebul'e Sor", a chat in a
-// dropdown that works like Ask Atasun / Ask Desigual: it asks what is still missing (up to four questions, flow.js), then
-// shows its top picks while the listing re-ranks.
+// Poltio AI Search on Atelier Rebul's perfumes, home scents, mists and gift sets. Everything runs in the browser: read() stands
+// in for the LLM intent layer, rank() for the recommendation algorithm, and the chat lines for LLM explanations. Search opens
+// "Atelier Rebul'e Sor", a chat in a dropdown that works like Atasun'a Sor / Ask Desigual: it asks what is still missing (up to
+// four questions) with the live "'O' Özel Kokuyu Birlikte Keşfedelim" questions (flow.js), then shows its top picks.
 (() => {
   const P = window.PRODUCTS;
   const FLOW = window.FLOW;
   const MARK = '../assets/poltio-mark.png';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const tl = (n) => n.toLocaleString('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' TL';
+  const tl = (n) => n.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' TL';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const img = (p) => window.IMG_BASE + p.img;
-  const url = (p) => 'https://www.rebul.com/' + p.slug;
+  const url = (p) => 'https://www.atelierrebul.com.tr' + p.url;
   const low = (s) => s.toLocaleLowerCase('tr-TR');
 
   // ---------- Vocabulary ----------
-  const G = { w: 'Kadın', m: 'Erkek', u: 'Unisex' };
-  const TYPE = { kolonya: 'Kolonya', parfum: 'Parfüm', deo: 'Deodorant', bath: 'Duş jeli & sabun', oda: 'Oda kokusu', set: 'Hediye seti' };
-  const TYPE1 = { kolonya: 'Kolonya', parfum: 'Parfüm', deo: 'Deodorant', dus: 'Duş jeli', sabun: 'Sıvı sabun', oda: 'Oda kokusu', set: 'Set' };
-  const FAM = { citrus: 'Narenciye', aquatic: 'Deniz & su', floral: 'Çiçeksi', fruity: 'Meyveli', green: 'Doğa & yeşil', woody: 'Baharatlı & odunsu' };
-  const TYPE_RX = { set: /hediye|\bset/, parfum: /parfüm|\bedp\b|\bedt\b/, deo: /deodorant|\bdeo\b/, bath: /duş|sabun|banyo/, oda: /oda koku|ev koku|çubuklu|odam/, kolonya: /kolonya|\bedc\b/ };
-  const FAM_RX = {
-    citrus: /narenciye|turunç|limon|mandalin|bergamot|portakal|citrus|greyfurt/, aquatic: /deniz|okyanus|\bsu notal|serin|buz gibi|aqua|marin/,
-    floral: /çiçek|\bgül\b|yasemin|manolya|şakayık|müge|zambak/, fruity: /meyve|tatlı|çilek|vanilya|ananas|şeker/,
-    green: /\bçam|orman|doğa|yeşil çay|lavanta|bitkisel/, woody: /baharat|odunsu|sandal|\bmisk|sert bir|karizmatik|maskülen|ağır bir|kışlık/,
+  const MULTI = ['fam', 'char'], SINGLE = ['who', 'type', 'g', 'yay', 'kal', 'summer', 'style', 'use'];
+  // Chip labels: the content's answer labels, a few shortened.
+  const LABEL = {};
+  FLOW.questions.forEach((q) => q.answers.forEach(([, l, k]) => { if (!LABEL[k]) LABEL[k] = l; }));
+  Object.assign(LABEL, { 'who:self': 'Kendime', 'who:gift': 'Hediye', 'g:w': 'Kadın', 'g:m': 'Erkek', 'type:any': 'Her tür', 'style:bold': 'İddialı hediye',
+    'yay:skin': 'Tene yakın', 'yay:mid': 'Orta yayılım', 'yay:loud': 'Güçlü yayılım', 'kal:light': 'Hafif kalıcılık', 'kal:day': 'Gün boyu', 'kal:long': 'Çok kalıcı',
+    'use:day': 'Günlük', 'use:night': 'Akşam, özel gün', 'use:both': 'Gündüz ve gece' });
+  const GRP = { parfum: 'Parfüm', ev: 'Ev kokusu', mist: 'Saç & vücut misti' };
+  const RX = {
+    'type:set': /hediye seti|\bset\b|\bseti\b/, 'type:mist': /mist|saç|vücut sprey/, 'type:ev': /ev koku|ev için|evim|oda koku|\bmum|çubuklu|ortam koku|ev parfüm/,
+    'type:parfum': /parfüm|parfum|\bedp\b|\bedt\b|extrait/,
+    'who:gift': /hediye|başkası|annem|babam|eşim|eşime|kocam|karım|sevgilim|arkadaşım|doğum gün|abim|ablam|kardeşim|yıldönüm/, 'who:self': /kendim|kendime|bana\b/,
+    'g:m': /erkek|babam|abim|kocam|beyefendi|\bbay\b/, 'g:w': /kadın|annem|ablam|karım|kız arkadaş|hanım|bayan/,
+    'fam:woody': /odunsu|sedir|\boud|ağaç/, 'fam:floral': /çiçek|\bgül\b|yasemin|zambak|nergis|pudra/, 'fam:spicy': /baharat|tarçın|biber|karanfil/,
+    'fam:fruity': /meyve|armut|şeftali|elma|çilek|kiraz|erik/, 'fam:citrus': /turunç|narenciye|limon|mandalin|bergamot|portakal|greyfurt/,
+    'char:soft': /pudra|nazik|yumuşak|\bsoft|romantik/, 'char:clean': /sabun|temiz|ferah|fresh|risksiz/, 'char:warm': /sıcak|sarıcı|vanilya/,
+    'char:deep': /derin|sofistike|karakterli|gizemli/, 'char:bold': /güçlü|iddialı|etkileyici|yoğun/,
+    'yay:skin': /tenime yakın|ten uyumlu|tende kalsın|belli belirsiz/, 'yay:mid': /çok öne çıkmasın|abartılı olmasın/, 'yay:loud': /ortamda fark|herkes fark|iz bıraks/,
+    'kal:long': /kalıcı|uzun süre|bütün gün|tüm gün/, 'kal:light': /tazele/,
+    'summer:tropical': /tropikal|gurme|hindistan|coco|fıstık|guava/,
+    'style:classic': /klasik|risksiz/,
+    'use:both': /gündüz.{0,12}gece|her zaman/, 'use:night': /akşam|gece|davet|düğün|özel gün/, 'use:day': /günlük|ofis|iş için|her gün/,
   };
-  const LINES = [...new Set(P.map((p) => low(p.line)))].filter((l) => !/^kolonya |^karma$/.test(l)).sort((a, b) => b.length - a.length);
-  const NOT = /^[a-zçğıöşü]*\s*(olmasın|olmayan|değil|hariç|dışında|istemiyorum|istemem|sevmem|sevmiyorum)/;
+  const NOT = /^[a-zçğıöşü]*\s*(olmasın|olmayan|değil|hariç|dışında|istemiyorum|istemem|sevmem|sevmiyor)/;
 
   function read(raw) {
     const t = ' ' + low(raw).replace(/[’']/g, '') + ' ';
-    const s = { type: null, g: null, fams: [], exclFams: [], line: null, size: null, budget: null, skip: [] };
+    const s = { fam: [], exclFam: [], char: [], budget: null, skip: [] };
+    SINGLE.forEach((k) => { s[k] = null; });
     const bin = t.match(/(?<![a-z\d])(\d+(?:[.,]\d)?)\s*bin/);
-    const num = t.match(/(?<![a-z\d.])(\d{1,3}(?:\.\d{3})+|\d{2,5})(?![\d.])\s*(?:tl|₺|lira)?\s*(?:[a-zı]{0,4}\s*)?(altı|altında|kadar|tl|₺|lira)/);
+    const num = t.match(/(?<![a-z\d.])(\d{1,3}(?:\.\d{3})+|\d{3,6})(?![\d.])\s*(?:tl|₺|lira)?\s*(?:[a-zı]{0,4}\s*)?(altı|altında|kadar|tl|₺|lira)/);
     if (bin) s.budget = Math.round(parseFloat(bin[1].replace(',', '.')) * 1000);
     else if (num) s.budget = +num[1].replace(/\./g, '');
-    else if (/ucuz|uygun fiyat|ekonomik|bütçe dostu|hesaplı/.test(t)) s.budget = 150;
-    // "hediye" means a gift set only when no product type is named ("babama hediye kolonya" is a cologne).
-    s.type = Object.keys(TYPE_RX).find((k) => k !== 'set' && TYPE_RX[k].test(t)) || (TYPE_RX.set.test(t) ? 'set' : null);
-    if (/unisex|ikimiz|herkes/.test(t)) s.g = 'u';
-    else if (/erkek|babam|abim|beyefendi|\bbay\b/.test(t)) s.g = 'm';
-    else if (/kadın|bayan|annem|hanım|ablam|kız arkadaş/.test(t)) s.g = 'w';
-    const sz = t.match(/(\d{2,3})\s*ml/);
-    if (sz) s.size = +sz[1];
-    else if (/çanta|küçük|taşına|cep|seyahat/.test(t)) s.size = 50;
-    else if (/büyük|ekonomik boy|ev için/.test(t)) s.size = 250;
-    if (/ferah/.test(t) && !Object.values(FAM_RX).some((rx) => rx.test(t))) s.fams.push('citrus', 'aquatic');
-    Object.entries(FAM_RX).forEach(([k, rx]) => {
-      const m = rx.exec(t);
+    else if (/ucuz|uygun fiyat|ekonomik|bütçe dostu|hesaplı/.test(t)) s.budget = 2500;
+    Object.entries(RX).forEach(([key, rx]) => {
+      const [k, v] = key.split(':'), m = rx.exec(t);
       if (!m) return;
-      (NOT.test(t.slice(m.index + m[0].length).trimStart()) ? s.exclFams : s.fams).push(k);
+      if (k === 'fam') (NOT.test(t.slice(m.index + m[0].length).trimStart()) ? s.exclFam : s.fam).push(v);
+      else if (MULTI.includes(k)) s[k].push(v);
+      else if (!s[k]) s[k] = v;
     });
-    s.line = LINES.find((l) => new RegExp(`(^|[^a-zçğöşü])${l}([^a-zçğöşü]|$)`).test(t)) || null;
+    if (s.type === 'set') s.who = 'gift'; // gift sets are only offered on the content's gift path
     return s;
   }
 
   // ---------- Ranking (stands in for the recommendation algorithm) ----------
-  const ofType = (p, k) => FLOW.types[k].includes(p.type);
+  const F = (key) => { const [k, v] = key.split(':'); return FLOW.filters[k] && FLOW.filters[k][v]; };
+  const match = (p, f) => !f || Object.entries(f).some(([field, vals]) => vals.some((v) => [].concat(p[field]).some((x) => (typeof x === 'string' ? low(x).includes(low(v)) : x === v))));
   function rank(s, relax = false) {
     return P.map((p, i) => {
       let sc = 1; const why = [];
-      const hard = (ok) => { if (!ok && !relax) return true; if (!ok) sc -= 4; return false; };
-      if (s.exclFams.some((f) => p.fam.includes(f))) return null;
       if (s.budget && p.price > s.budget) return null;
-      if (s.g && !(p.g === s.g || p.g === 'u' || (s.g === 'u' && relax))) return null;
-      if (s.type) { if (hard(ofType(p, s.type))) return null; if (ofType(p, s.type)) sc += 4; }
-      if (s.line) { if (hard(low(p.line) === s.line)) return null; if (low(p.line) === s.line) { sc += 6; why.push(p.line); } }
-      if (s.fams.length) { const f = s.fams.find((x) => p.fam.includes(x)); if (hard(f)) return null; if (f) { sc += 4; why.push(FAM[f] + ' koku'); } }
-      if (s.g && p.g === s.g) { sc += 1; why.push(G[s.g]); }
-      if (s.size && p.ml) { if (p.ml === s.size) { sc += 3; why.push(p.ml + ' ml'); } else sc -= Math.min(2, Math.abs(Math.log(p.ml / s.size))); }
+      if (s.exclFam.some((v) => match(p, F('fam:' + v)))) return null;
+      for (const k of ['type', 'g']) if (s[k] && !match(p, F(k + ':' + s[k]))) return null;
+      for (const k of MULTI) {
+        if (!s[k].length) continue;
+        const hit = s[k].find((v) => match(p, F(k + ':' + v)));
+        if (hit) { sc += 4; why.push(LABEL[k + ':' + hit]); } else if (relax) sc -= 4; else return null;
+      }
+      ['yay', 'kal', 'summer', 'style', 'use'].forEach((k) => { if (s[k] && match(p, F(k + ':' + s[k]))) { sc += 2; why.push(LABEL[k + ':' + s[k]]); } });
+      if (s.g && p.g === s.g) sc += 1;
+      if (s.who === 'gift' && p.set) sc += 1;
       if (s.budget) why.push(tl(s.budget) + ' altı');
       if (p.was) { sc += 0.5; why.push(`%${Math.round((1 - p.price / p.was) * 100)} indirim`); }
-      if (!s.type && p.type === 'set' && p.price > 1500) sc -= 1; // the 54-bottle display stand is for shops
       return { p, sc, why, i };
     }).filter(Boolean).sort((a, b) => b.sc - a.sc || a.i - b.i);
   }
 
-  // The next unanswered question, in the flow's order. A room scent is for no one in particular, and a named scent line
-  // answers the scent question (but not the product type: Magnolia is a cologne, a deodorant and a soap).
-  const answered = {
-    type: (s) => s.type, g: (s) => s.g || s.type === 'oda', fam: (s) => s.fams.length || s.exclFams.length || s.line, budget: (s) => s.budget,
-  };
-  const pending = (s) => FLOW.questions.filter((q) => !answered[q.key](s) && !s.skip.includes(q.key));
+  // The next unanswered question of the content, in its order, among those its earlier answers open.
+  const has = (s, kv) => { const [k, v] = kv.split(':'); return MULTI.includes(k) ? s[k].includes(v) : s[k] === v; };
+  const shown = (q, s) => !q.if || q.if.some((c) => c.split('&').every((kv) => has(s, kv)));
+  const done = (q, s) => s.skip.includes(q.key) || (MULTI.includes(q.key) ? s[q.key].length || (q.key === 'fam' && s.exclFam.length) : s[q.key]);
+  const pending = (s) => FLOW.questions.filter((q) => shown(q, s) && !done(q, s));
   const nextQuestion = (s) => pending(s)[0] || null;
 
   function chips(s) {
     const c = [];
-    if (s.type) c.push(['type', TYPE[s.type]]);
-    if (s.g) c.push(['g', G[s.g]]);
-    if (s.line) c.push(['line', P.find((p) => low(p.line) === s.line).line]);
-    s.fams.forEach((k) => c.push(['fam:' + k, FAM[k]]));
-    s.exclFams.forEach((k) => c.push(['excl:' + k, FAM[k] + ' olmasın']));
-    if (s.size) c.push(['size', s.size + ' ml']);
+    SINGLE.forEach((k) => { if (s[k]) c.push([k, LABEL[k + ':' + s[k]]]); });
+    MULTI.forEach((k) => s[k].forEach((v) => c.push([k + ':' + v, LABEL[k + ':' + v]])));
+    s.exclFam.forEach((v) => c.push(['excl:' + v, LABEL['fam:' + v] + ' olmasın']));
     if (s.budget) c.push(['budget', '≤ ' + tl(s.budget)]);
     return c;
   }
   function apply(s, key, on) {
     const [k, v] = key.split(':');
-    if (k === 'fam' || k === 'excl' || k === 'skip') {
-      const arr = { fam: 'fams', excl: 'exclFams', skip: 'skip' }[k];
+    if (MULTI.includes(k) || k === 'excl' || k === 'skip') {
+      const arr = k === 'excl' ? 'exclFam' : k;
       s[arr] = on ? [...new Set([...s[arr], v])] : s[arr].filter((x) => x !== v);
-      if (k === 'excl' && on) s.fams = s.fams.filter((x) => x !== v);
-    } else s[k] = on ? (k === 'budget' ? +v : v) : null;
+      if (k === 'excl' && on) s.fam = s.fam.filter((x) => x !== v);
+    } else s[k] = on ? v : null;
   }
 
   // ---------- Page ----------
@@ -113,16 +115,16 @@
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7h14l-1 14H6z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
   };
-  const EXAMPLES = ['Babama hediye, ferah bir kolonya, 300 TL altı', 'Çiçeksi bir kadın parfümü', 'Deniz kokulu erkek deodorantı', 'Çanta boy lavanta kolonya', 'Salona rahatlatıcı bir oda kokusu'];
+  const EXAMPLES = ['Anneme doğum günü hediyesi, çiçeksi bir parfüm', 'Kendime odunsu, kalıcı bir erkek parfümü', 'Evim için sıcak, baharatlı bir koku', 'Yaz için tropikal bir saç ve vücut misti', 'Babama 5.000 TL altı hediye seti'];
   const MAX_Q = 4; // guided, but never an interrogation
-  const FILTERS = ['Kategori', 'Cinsiyet', 'Koku', 'Hacim', 'Fiyat Aralığı'];
+  const FILTERS = ['Kategori', 'Koleksiyon', 'Koku Ailesi', 'Cinsiyet', 'Fiyat Aralığı'];
 
   document.body.innerHTML = `
-    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>Rebul</b> tüm ürünler listesi · <a href="../">Tüm demolar</a></div>
-    <div class="rb-promo">1895'TEN BERİ KOLONYA GELENEĞİ</div>
+    <div class="demo-bar"><img src="${MARK}" alt=""> Poltio AI Search demosu · <b>Atelier Rebul</b> parfüm ve ev kokuları · <a href="../">Tüm demolar</a></div>
+    <div class="rb-promo">İSTANBUL · 1895</div>
     <header class="rb-head">
-      <a class="rb-logo" href="./">REBUL</a>
-      <nav class="rb-nav"><a>KOLONYALAR</a><a>PARFÜMLER</a><a>DEODORANT</a><a class="l">DUŞ JELLERİ</a><a class="l">SIVI SABUN</a><a class="l">ODA KOKUSU</a><a>HEDİYE SETLERİ</a><a class="on">TÜM ÜRÜNLER</a></nav>
+      <a class="rb-logo" href="./">ATELIER REBUL</a>
+      <nav class="rb-nav"><a class="on">PARFÜM</a><a>EV İÇİN</a><a class="l">BANYO VE VÜCUT</a><a class="l">KOLONYALAR</a><a>HEDİYE SETLERİ</a><a class="l">KOLEKSİYONLAR</a></nav>
       <button type="button" class="rb-search" id="open-search"><b>Ara</b>${ICON.search}</button>
       <div class="rb-icons">${ICON.user}${ICON.heart}${ICON.bag}</div>
     </header>
@@ -135,26 +137,26 @@
         </form>
         <p class="sp-h" id="classic" hidden>Listede aramak için Enter'a bas</p>
         <section class="ak" id="ak" aria-labelledby="ak-title">
-          <header class="ak-head"><img src="${MARK}" alt=""><div><b id="ak-title">Rebul'e Sor</b><small>Yapay zekâ ile arama · Poltio</small></div>
+          <header class="ak-head"><img src="${MARK}" alt=""><div><b id="ak-title">Atelier Rebul'e Sor</b><small>Yapay zekâ ile arama · Poltio</small></div>
             <button type="button" class="ak-classic" data-classic>Klasik arama</button></header>
           <div class="ak-und" id="ak-und" hidden><span class="ai-l">Anladığım</span><div class="chips" id="ak-chips"></div></div>
           <div class="ak-thread" id="ak-thread" aria-live="polite"></div>
           <footer class="ak-foot"><div class="ak-qr" id="ak-qr"></div>
-            <form class="ak-form" id="ak-form" autocomplete="off"><input id="ak-input" aria-label="Rebul'e ne aradığını yaz" placeholder="Bir detay ekle… “300 TL altı”, “çiçeksi olmasın”, “250 ml”"><button aria-label="Gönder">${ICON.search}</button></form>
-            <p class="ak-legal">Rebul ürünlerinden yapay zekâ destekli öneriler. Satın almadan önce ürün detaylarını kontrol et. Poltio konsept demosu.</p></footer>
+            <form class="ak-form" id="ak-form" autocomplete="off"><input id="ak-input" aria-label="Atelier Rebul'e ne aradığını yaz" placeholder="Bir detay ekle… “5.000 TL altı”, “çiçeksi olmasın”, “kalıcı olsun”"><button aria-label="Gönder">${ICON.search}</button></form>
+            <p class="ak-legal">Atelier Rebul ürünlerinden yapay zekâ destekli öneriler. Satın almadan önce ürün detaylarını kontrol et. Poltio konsept demosu.</p></footer>
         </section>
       </div>
     </div>
     <div class="sp-dim" id="dim" hidden></div>
     <main class="rb-main">
-      <p class="rb-crumb">Anasayfa / <b>Tüm Ürünler</b></p>
-      <div class="rb-title"><h1>Tüm Ürünler</h1><span id="count"></span></div>
+      <p class="rb-crumb">Anasayfa / <b>Parfüm ve Ev Kokuları</b></p>
+      <div class="rb-title"><h1>Parfüm ve Ev Kokuları</h1><span id="count"></span></div>
       <button type="button" class="ask" id="ask">${SPARK}<span>Yapay zekâya sor: “${EXAMPLES[0]}”</span><b>Dene</b></button>
       <div class="rb-bar">${FILTERS.map((f) => `<span>${f}</span>`).join('')}<span class="sort">Önerilen</span></div>
       <div class="ai-bar" id="ai" hidden></div>
       <div class="grid" id="grid"></div>
     </main>
-    <footer class="rb-foot">Bu sayfa bir Poltio demosudur. Ürünler, fiyatlar, koku notaları ve görseller rebul.com'dan alındı (10 Aralık 2026, stokta olan ${P.length} ürün). Koku aileleri Rebul'ün ürün açıklamalarından çıkarıldı. Arama tarayıcında çalışan basit kurallarla yapılıyor.</footer>`;
+    <footer class="rb-foot">Bu sayfa bir Poltio demosudur. Ürünler, fiyatlar, koku özellikleri ve görseller atelierrebul.com.tr'den alındı (10 Aralık 2026, stokta olan ${P.length} parfüm, ev kokusu, saç ve vücut misti ve hediye seti). Arama tarayıcında çalışan basit kurallarla yapılıyor.</footer>`;
 
   const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), thread = $('#ak-thread');
   const fresh = () => ({ s: read(''), asked: 0, current: null, n: null, last: '' });
@@ -162,13 +164,14 @@
   const queue = (fn) => { chain = chain.then(fn).catch((e) => console.error(e)); return chain; };
   const div = (cls, html) => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
   const scroll = () => { thread.scrollTop = thread.scrollHeight; };
-  const lower = ([k, l]) => (k === 'line' ? l : l.charAt(0).toLocaleLowerCase('tr-TR') + l.slice(1));
+  const lower = ([, l]) => l.charAt(0).toLocaleLowerCase('tr-TR') + l.slice(1);
+  const kind = (p) => (p.set ? 'Hediye seti' : GRP[p.grp]);
 
   const price = (p) => (p.was ? `<s>${tl(p.was)}</s> ${tl(p.price)}` : tl(p.price));
   const tile = (x, i, best) => `
     <a class="tile" href="${url(x.p)}" target="_blank" rel="noopener" style="--d:${Math.min(i, 12) * 35}ms">
-      <div class="t-img"><img src="${img(x.p)}" alt="" loading="lazy">${best ? `<span class="best">${SPARK}En iyi eşleşme</span>` : ''}</div>
-      <div class="t-row"><span class="t-name"><b>${esc(TYPE1[x.p.type].toLocaleUpperCase('tr-TR'))}</b>${esc(x.p.name)}</span><span class="t-price">${price(x.p)}</span></div>
+      <div class="t-img"><img src="${esc(x.p.img)}" alt="" loading="lazy">${best ? `<span class="best">${SPARK}En iyi eşleşme</span>` : ''}</div>
+      <div class="t-row"><span class="t-name"><b>${esc(kind(x.p).toLocaleUpperCase('tr-TR'))}</b>${esc(x.p.name)}</span><span class="t-price">${price(x.p)}</span></div>
       ${x.why && x.why.length ? `<p class="t-why">${SPARK}${esc(x.why.slice(0, 3).join(' · '))}</p>` : ''}
     </a>`;
 
@@ -201,20 +204,20 @@
   function renderClassic(q) {
     ai.hidden = true;
     const w = low(q).split(/\s+/).filter(Boolean);
-    const res = P.filter((p) => w.every((x) => low([p.name, p.notes, TYPE1[p.type]].join(' ')).includes(x)));
+    const res = P.filter((p) => w.every((x) => low([p.name, p.notes, kind(p)].join(' ')).includes(x)));
     $('#count').textContent = `“${q}” için ${res.length} sonuç`;
     grid.innerHTML = res.map((p, i) => tile({ p }, i)).join('') || '<p class="empty">Sonuç yok. AI\'yi açıp ne aradığını kendi cümlelerinle anlat.</p>';
   }
 
   // A follow-up adds to what is already known; a family named again overrides its exclusion and the other way round.
   function merge(s, m) {
-    ['fams', 'exclFams', 'skip'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
-    s.fams = s.fams.filter((c) => !m.exclFams.includes(c));
-    s.exclFams = s.exclFams.filter((c) => !m.fams.includes(c));
-    ['type', 'g', 'line', 'size', 'budget'].forEach((k) => { if (m[k]) s[k] = m[k]; });
+    ['fam', 'exclFam', 'char', 'skip'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
+    s.fam = s.fam.filter((c) => !m.exclFam.includes(c));
+    s.exclFam = s.exclFam.filter((c) => !m.fam.includes(c));
+    [...SINGLE, 'budget'].forEach((k) => { if (m[k]) s[k] = m[k]; });
   }
 
-  // ---------- Rebul'e Sor: the search box turned into a short conversation ----------
+  // ---------- Atelier Rebul'e Sor: the search box turned into a short conversation ----------
   function me(text) { thread.append(div('me', esc(text))); scroll(); }
   async function bot(fill) {
     const bb = div('bb', '<span class="dots"><i></i><i></i><i></i></span>');
@@ -246,7 +249,7 @@
 
   function greet() {
     queue(() => bot(async (bb) => {
-      await say(bb, 'Ne aradığını kendi cümlelerinle anlat: kolonya mı parfüm mü, kimin için, nasıl bir koku, bütçe. Rebul ürünlerinden senin için seçeyim.');
+      await say(bb, 'Kendin için mi, bir hediye mi? Parfüm, ev kokusu ya da mist; sevdiğin kokuları ve bütçeni kendi cümlelerinle anlat. Atelier Rebul kokularından senin için seçeyim.');
       setQR(EXAMPLES.slice(0, 4));
     }));
   }
@@ -263,7 +266,7 @@
       if (/^sonuçları göster|^atla/.test(t)) return results();
       if (/daha (uygun|ucuz|hesaplı)/.test(t) && !/\d/.test(t)) {
         const top = matches(S.s).res[0];
-        S.s.budget = Math.max(50, Math.floor((top ? top.p.price : 150) - 1));
+        S.s.budget = Math.max(500, Math.floor((top ? top.p.price : 2500) - 1));
         renderChips();
         return results();
       }
@@ -274,7 +277,7 @@
       S.last = text;
       renderChips();
       if (!got.length && !m.skip.length && thread.querySelector('.qcard')) {
-        await bot((bb) => say(bb, 'Bunu anlayamadım. Ürün türü, kimin için olduğu, bir koku ya da bütçe yazabilirsin; örneğin “300 TL altı”.'));
+        await bot((bb) => say(bb, 'Bunu anlayamadım. Kimin için olduğunu, bir ürün türü, sevdiğin kokuları ya da bütçeni yazabilirsin; örneğin “5.000 TL altı”.'));
         return;
       }
       if (got.length) await bot((bb) => say(bb, `Anladım: ${got.map(lower).join(', ')}.`));
@@ -283,7 +286,7 @@
   }
 
   /* Guided: walk the shopper through what's still unknown (up to MAX_Q), one question at a time,
-     in the flow's order, showing how the shortlist narrows. */
+     in the order and branches of the Poltio content, showing how the shortlist narrows. */
   async function next() {
     closeCards();
     const gap = pending(S.s);
@@ -293,7 +296,7 @@
     S.asked++; S.current = q.key; S.n = n;
     renderGrid();
     await bot(async (bb) => {
-      await say(bb, S.asked === 1 ? `${P.length} üründen ${n} tanesi uygun. ${total > 1 ? `${total} kısa soruyla` : 'Tek bir soruyla'} daraltayım:`
+      await say(bb, S.asked === 1 ? `${P.length} üründen ${n} tanesi uygun. Birkaç kısa soruyla daraltayım:`
         : n < prev ? `${n} ürüne indi. Sıradaki:` : 'Tamam. Sıradaki:');
       bb.append(card(q, total));
     });
@@ -305,11 +308,12 @@
     await bot(async (bb) => bb.append(card(q, 0)));
   }
 
+  // The total can grow as answers open the content's branches, so the card shows only the step it is on.
   function card(q, total) {
-    const c = div('qcard', `${total ? `<div class="q-prog"><span>Soru ${S.asked} / ${total}</span><span class="q-dots">${Array.from({ length: total }, (_, i) => `<i${i < S.asked ? ' class="on"' : ''}></i>`).join('')}</span></div>` : ''}
+    const c = div('qcard', `${total ? `<div class="q-prog"><span>Soru ${S.asked}</span></div>` : ''}
       <h3>${esc(q.title)}</h3>
       <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
-      <small>ya da aşağıya kendi cevabını yaz · ${FLOW.title}</small>`);
+      <small>ya da aşağıya kendi cevabını yaz · <a href="${FLOW.url}" target="_blank" rel="noopener">${esc(FLOW.title)} Poltio'da ↗</a></small>`);
     c.addEventListener('click', (e) => {
       const b = e.target.closest('[data-on]');
       if (!b) return;
@@ -322,13 +326,13 @@
     return c;
   }
 
-  const whyText = (x) => (x.why.length ? 'Uygun: ' + x.why.slice(0, 4).map((w) => lower(['', w])).join(', ') + '.' : x.p.notes);
+  const whyText = (x) => (x.why.length ? 'Uygun: ' + x.why.slice(0, 4).map((w) => lower(['', w])).join(', ') + '.' : x.p.about);
   const rows = (list) => `<div class="ak-prods">${list.map((x, i) => `
     <a class="ak-pr" href="${url(x.p)}" target="_blank" rel="noopener">
-      <span class="ak-img"><img src="${img(x.p)}" alt=""><span class="ak-rank">${i + 1}</span></span>
+      <span class="ak-img"><img src="${esc(x.p.img)}" alt=""><span class="ak-rank">${i + 1}</span></span>
       <span class="ak-name">${esc(x.p.name)}</span>
       <span class="ak-why">${esc(whyText(x))}</span>
-      ${x.p.notes && x.why.length ? `<span class="ak-notes">${esc(x.p.notes)}</span>` : ''}
+      ${x.p.notes ? `<span class="ak-notes">${esc(x.p.notes)}</span>` : ''}
       <span class="ak-price">${price(x.p)}</span></a>`).join('')}</div>`;
 
   const closeCards = () => thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
@@ -349,7 +353,7 @@
   function view() {
     $('#ak').hidden = !AI;
     $('#classic').hidden = AI;
-    input.placeholder = AI ? 'Rebul\'e sor: “annem için çiçeksi bir kolonya”' : 'Ara';
+    input.placeholder = AI ? 'Atelier Rebul\'e sor: “anneme çiçeksi bir parfüm”' : 'Ara';
   }
   function open(q) {
     sheet.hidden = dim.hidden = false;
