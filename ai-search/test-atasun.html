@@ -29,6 +29,8 @@ addEventListener('DOMContentLoaded', () => {
     ['modern tasarımlı gözlük arıyorum', (s) => s.style === 'modern' && rank(s).length === P.length && rank(s)[0].p.shapes.some((k) => ['geometric', 'cateye'].includes(k)) && nextQuestion(s).key === 'g'],
     ['retro bir erkek gözlüğü', (s) => s.style === 'retro' && s.g === 'm' && rank(s)[0].p.shapes.some((k) => ['round', 'oval'].includes(k))],
     ['bisiklet için sportif', (s) => s.style === 'sport' && rank(s)[0].why.includes('Sportif tarz')],
+    // Shapes and frame colours come from each product's page: Persol 0649 is filed under Damla, RB 3457 has a black frame.
+    ['Persol damla', (s) => rank(s).some((x) => x.p.name.startsWith('0649')) && P.some((p) => p.model.startsWith('RB 3457 917071') && p.fc[0] === 'Siyah')],
     ['her ürünün şekli ve rengi var', () => P.every((p) => p.shapes.length) && P.filter((p) => !p.fc.length).length < 20],
   ];
   let fails = 0;
