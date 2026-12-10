@@ -24,6 +24,14 @@
     black: /siyah|\bkara\b/, brown: /kahve|havana|\bbej|kaplumbağa|tortoise/, gold: /altın|\bgold|\bsarı/, silver: /gümüş|silver|\bgri\b/,
     white: /beyaz/, clear: /şeffaf|transparan/, colorful: /renkli|kırmızı|\bmavi|pembe|yeşil|lacivert|bordo|turuncu|\bmor\b|füme/,
   };
+  // Style words rank (never filter) the frames whose shape or material fits them.
+  const STYLE = {
+    modern: { l: 'Modern', rx: /modern|trend|şık|moda|cesur|iddialı|farklı/, shapes: ['geometric', 'cateye'] },
+    retro: { l: 'Retro', rx: /retro|vintage|nostaljik|eski tarz|[78]0 ?ler/, shapes: ['round', 'oval'] },
+    classic: { l: 'Klasik', rx: /klasik|zamansız|ikonik|wayfarer/, shapes: ['square', 'drop'] },
+    sport: { l: 'Sportif', rx: /spor|koşu|bisiklet|outdoor|doğa yürüyüş/, pol: true, shapes: ['square'] },
+    minimal: { l: 'Minimal', rx: /minimal|sade|ince|hafif|zarif/, mat: 'metal', shapes: ['round', 'oval'] },
+  };
   const SHAPE_RX = { round: /yuvarlak|\boval|round|lennon/, geometric: /geometrik|altıgen|hexagon|çokgen/, square: /köşeli|\bkare\b|dikdörtgen/, cateye: /çekik|cat ?eye|kedi gözü/, drop: /damla|aviator|pilot/ };
   const MAT = { metal: ['Metal', 'Çelik', 'Titanyum'], acetate: ['Asetat'] };
   const bkey = (b) => b.toLowerCase().replace(/ı/g, 'i');
@@ -33,7 +41,7 @@
 
   function read(raw) {
     let t = ' ' + raw.toLocaleLowerCase('tr-TR').replace(/[’']/g, '') + ' ';
-    const s = { g: null, face: null, shape: null, colors: [], exclColors: [], pol: false, brand: null, mat: null, mir: false, size: null, budget: null, sale: false, model: null, skip: [] };
+    const s = { g: null, face: null, shape: null, colors: [], exclColors: [], pol: false, brand: null, mat: null, mir: false, size: null, style: null, budget: null, sale: false, model: null, skip: [] };
     const bin = t.match(/(?<![a-z\d])(\d+(?:[.,]\d)?)\s*bin/);
     const num = t.match(/(?<![a-z\d.])(\d{1,3}(?:\.\d{3})+|\d{3,6})(?![\d.])\s*(?:tl|₺|lira)?\s*(?:[a-zı]{0,4}\s*)?(altı|altında|kadar|tl|₺|lira)/);
     if (bin) s.budget = Math.round(parseFloat(bin[1].replace(',', '.')) * 1000);
@@ -53,6 +61,7 @@
     else if (/asetat|kemik/.test(t)) s.mat = 'acetate';
     if (/büyük|oversize|geniş|\biri\b/.test(t)) s.size = 'big';
     else if (/küçük|ufak|dar yüz|\bmini\b/.test(t)) s.size = 'small';
+    s.style = Object.keys(STYLE).find((k) => STYLE[k].rx.test(t)) || null;
     Object.entries(COLOR_RX).forEach(([k, rx]) => {
       const m = rx.exec(t);
       if (!m) return;
@@ -85,6 +94,8 @@
       if (s.pol) { if (hard(p.pol)) return null; if (p.pol) { sc += 3; why.push('Polarize cam'); } }
       if (s.mir) { if (hard(p.mir)) return null; if (p.mir) { sc += 2; why.push('Aynalı cam'); } }
       if (s.mat) { if (hard(MAT[s.mat].includes(p.mat))) return null; if (MAT[s.mat].includes(p.mat)) { sc += 2; why.push(p.mat + ' çerçeve'); } }
+      const st = STYLE[s.style];
+      if (st && (st.shapes.some((x) => p.shapes.includes(x)) || (st.pol && p.pol) || (st.mat && MAT[st.mat].includes(p.mat)))) { sc += 2; why.push(st.l + ' tarz'); }
       if (s.size && p.lens) { const ok = s.size === 'big' ? p.lens >= 56 : p.lens <= 51; if (ok) { sc += 3; why.push(`${p.lens} mm cam`); } else sc -= 2; }
       if (s.budget) why.push(tl(s.budget) + ' altı');
       if (p.was) { sc += s.sale ? 2 : 0.5; why.push(`%${Math.round((1 - p.price / p.was) * 100)} indirim`); }
@@ -114,6 +125,7 @@
     if (s.size) c.push(['size', s.size === 'big' ? 'Büyük camlar' : 'Küçük camlar']);
     if (s.brand) c.push(['brand', { armani: 'Armani', inesta: 'Inesta' }[s.brand] || (P.find((p) => bkey(p.brand) === s.brand) || { brand: s.brand }).brand]);
     if (s.model) c.push(['model', s.model]);
+    if (s.style) c.push(['style', STYLE[s.style].l + ' tarz']);
     if (s.budget) c.push(['budget', '≤ ' + tl(s.budget)]);
     if (s.sale) c.push(['sale', 'İndirimde']);
     return c;
@@ -234,7 +246,7 @@
     ['colors', 'exclColors', 'skip'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
     s.colors = s.colors.filter((c) => !m.exclColors.includes(c));
     s.exclColors = s.exclColors.filter((c) => !m.colors.includes(c));
-    ['g', 'face', 'shape', 'brand', 'mat', 'size', 'budget', 'model'].forEach((k) => { if (m[k]) s[k] = m[k]; });
+    ['g', 'face', 'shape', 'brand', 'mat', 'size', 'budget', 'model', 'style'].forEach((k) => { if (m[k]) s[k] = m[k]; });
     ['pol', 'mir', 'sale'].forEach((k) => { if (m[k]) s[k] = true; });
   }
 
