@@ -192,7 +192,7 @@
     <footer class="at-foot">Bu sayfa bir Poltio demosudur. Ürünler, fiyatlar, çerçeve şekilleri, renkler ve görseller atasunoptik.com.tr'den alındı (8 Aralık 2026, ürün sayfalarından 10 Aralık'ta güncellendi; stokta olan ve çerçeve şekli girilmiş ${P.length} model). Arama tarayıcında çalışan basit kurallarla yapılıyor.</footer>`;
 
   const grid = $('#grid'), ai = $('#ai'), sheet = $('#sheet'), dim = $('#dim'), input = $('#sp-q'), thread = $('#ak-thread');
-  const fresh = () => ({ s: read(''), asked: 0, current: null, n: null, last: '' });
+  const fresh = () => ({ s: read(''), asked: 0, current: null, n: null, last: '', latest: [] });
   let AI = true, S = fresh(), chain = Promise.resolve();
   const queue = (fn) => { chain = chain.then(fn).catch((e) => console.error(e)); return chain; };
   const div = (cls, html) => Object.assign(document.createElement('div'), { className: cls, innerHTML: html });
@@ -214,15 +214,15 @@
   }
 
   // Strict matches first; with fewer than three, the closest frames instead.
-  function matches(s) {
+  function matches(s, strict) {
     const res = rank(s);
-    if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
+    if (res.length < 3 && !strict) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
     return { res, relaxed: false };
   }
 
   // The listing behind the dropdown follows the chat.
-  function renderGrid() {
-    const { res, relaxed } = matches(S.s);
+  function renderGrid(strict) {
+    const { res, relaxed } = matches(S.s, strict);
     ai.hidden = false; $('#ask').hidden = true;
     ai.innerHTML = `${SPARK}<b>Yapay zekâ ile arama</b><span class="ai-q">${esc(chips(S.s).map(([, l]) => l).join(' · ') || 'Tüm güneş gözlükleri')}</span>
       <button type="button" id="ai-open">Sohbeti aç</button><button type="button" class="ai-x" id="ai-x">Temizle ×</button>`;
@@ -308,6 +308,7 @@
       merge(S.s, m);
       const got = chips(S.s).filter(([, l]) => !before.includes(l));
       S.last = text;
+      if (got.length) S.latest = got.map(([k]) => k);
       renderChips();
       if (!got.length && !m.skip.length && thread.querySelector('.qcard')) {
         await bot((bb) => say(bb, 'Bunu bir gözlük detayı olarak anlayamadım. Kimin için olduğunu, bir çerçeve şekli, renk ya da bütçe yazabilirsin; örneğin “5.000 TL altı”.'));
@@ -354,7 +355,9 @@
       if (!b) return;
       c.querySelectorAll('[data-on]').forEach((x) => { x.disabled = true; });
       b.classList.add('on');
+      const had = chips(S.s).map(([k]) => k);
       apply(S.s, b.dataset.on, true);
+      S.latest = chips(S.s).map(([k]) => k).filter((k) => !had.includes(k));
       renderChips();
       queue(async () => { me(b.querySelector('span').textContent); await (total ? next() : results()); });
     });
@@ -370,9 +373,32 @@
       <span class="ak-price">${price(x.p)}</span></a>`).join('')}</div>`;
 
   const closeCards = () => thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
+  // When nothing fits, what the shopper just asked for wins: drop the older details (one, else two) that clash with it, and say so.
+  const DROP = ['budget', 'excl:', 'color:', 'style', 'face', 'shape', 'size', 'mat', 'mir', 'pol', 'sale', 'g', 'brand', 'model'];
+  function resolve() {
+    if (rank(S.s).length) return null;
+    const prio = ([k]) => DROP.findIndex((d) => k === d || (d.endsWith(':') && k.startsWith(d)));
+    const old = chips(S.s).filter(([k]) => !S.latest.includes(k)).sort((a, b) => prio(a) - prio(b));
+    const sets = [...old.map((x) => [x]), ...old.flatMap((x, i) => old.slice(i + 1).map((y) => [x, y]))];
+    for (const set of sets) {
+      const t = structuredClone(S.s);
+      set.forEach(([k]) => apply(t, k, false));
+      const r = rank(t);
+      if (!r.length) continue;
+      const ls = set.map(([, l]) => `“${l}”`).join(' ve ');
+      const low = set.some(([k]) => k === 'budget') ? ` Bu isteğe uyan en uygun model ${tl(Math.min(...r.map((x) => x.p.price)))}.` : '';
+      S.s = t;
+      renderChips();
+      const now = chips(S.s).filter(([c]) => S.latest.includes(c)).map(([, x]) => `“${x}”`).join(', ');
+      return `${now || 'Son isteğin'} ile ${ls} birlikte olmuyor.${low} ${ls} ${set.length > 1 ? "koşullarını" : "koşulunu"} kaldırdım; istersen geri ekleyebilirsin.`;
+    }
+    return null;
+  }
   async function results() {
     closeCards();
-    const { res, relaxed } = renderGrid();
+    const note = resolve();
+    if (note) await bot((bb) => say(bb, note));
+    const { res, relaxed } = renderGrid(!!note);
     await bot(async (bb) => {
       await say(bb, !res.length ? 'Bunların hepsine uyan bir model yok. Yukarıdan bir detayı kaldır, tekrar bakayım.'
         : relaxed ? 'Hepsine tam uyan model yok; en yakınları şunlar:'
@@ -431,7 +457,7 @@
     if (e.target.closest('[data-classic]')) { close(); return S.last ? renderClassic(S.last) : renderAll(); }
   });
 
-  window.__as = { read, rank, nextQuestion, merge };
+  window.__as = { read, rank, nextQuestion, merge, handle, get S() { return S; }, get chain() { return chain; } };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) open(q0);
