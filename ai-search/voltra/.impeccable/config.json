@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "ai-search/voltra/app.css"
+        ],
+        "createdAt": "2026-12-11T09:14:44.110Z",
+        "reason": "Claude: .think is an animated shimmer used as the Poltio AI loading indicator, not decorative heading text"
+      }
+    ]
+  }
+}
