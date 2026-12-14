@@ -102,7 +102,11 @@
         // Same answer again (after going back): nothing changes in the profile, so just move on.
         if (v && String(v) === String(a[q.key] || '')) { if (idx + 1 >= qs.length) finish(); else { idx++; renderOnboarding(); } return; }
         advanceKey = q.key;
-        if (q.multi && !v) { State.clearAnswer(q.key); return renderOnboarding(); } // "Tamam" with nothing picked = skip
+        if (q.multi && !v) { // "Tamam" with nothing picked = skip to the next question
+          State.clearAnswer(q.key); // re-renders (and moves on) only if there was an answer to clear
+          if (advanceKey !== null) renderOnboarding();
+          return;
+        }
         State.setAnswer(q.key, v, 'onboarding');
       }, { variant: 'panel', onSkip: () => {
         const next = wentBack ? (idx + 1 < qs.length ? idx + 1 : -1) : qs.findIndex((x, i) => i > idx && !a[x.key]);

@@ -119,7 +119,7 @@
 
     brand = C().BRANDS.find(b => t.includes(' ' + b.toLocaleLowerCase('tr'))) || null;
     // Words only one product family has decide the category; budgets and "quiet" alone do not.
-    if (!cat && a.nofrost) cat = 'fridge';
+    if (!cat && pr.includes('nofrost')) cat = 'fridge';
     if (!cat && a.room) cat = 'aircon';
     if (!cat && a.vtype === 'robot') cat = 'vacuum';
     return { a: clean(a, cat), cat, amount, brand };
