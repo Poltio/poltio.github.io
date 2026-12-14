@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it" data-it-title="Elettrodomestici Electrolux · Lavatrici e non solo · Demo concettuale Poltio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Electrolux appliances · Washing machines and more · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/electrolux.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Find your appliance" data-it-aria="Trova il tuo elettrodomestico">
+      <div class="h-hero__img" data-hero-img aria-hidden="true"></div>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span><span data-it="Novità · Ricerca con AI">New · AI search</span></p>
+        <h2 id="ask-title" class="display"><span data-it="Chiedi a">Just</span> <b data-it="Electrolux">ask Electrolux</b></h2>
+        <p data-it="Descrivi cosa ti serve con parole tue: quante persone in casa, lo spazio che hai, i capi delicati, le bollette, un budget. Chiedi a Electrolux capisce, chiede solo quello che manca e sceglie da tutta la gamma spiegando il perché di ogni proposta. Ogni risposta arricchisce il tuo profilo, così lo store continua ad adattarsi a te.">Say what you need in your own words: who’s at home, the space you have, delicate clothes, energy bills, a budget. Ask Electrolux understands, asks only what’s missing, and picks from the whole range with a reason for each pick. Every answer also builds your profile, so the store keeps adapting to you.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home" data-it="Cosa stai cercando?">What are you looking for?</label>
+          <input id="ask-home" placeholder="A quiet washing machine for a family of 4" data-it-placeholder="Una lavatrice silenziosa per una famiglia di 4"><button class="btn" data-it="Chiedi">Ask</button></form>
+        <p class="ask__label" data-it="Prova con">Try one</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="A 9 kg washing machine for a family of 4 with steam" data-it-ask="Lavatrice 9 kg per una famiglia di 4 con vapore" data-it="Lavatrice 9 kg per una famiglia di 4 con vapore">A 9 kg washing machine for a family of 4 with steam</button>
+          <button type="button" data-ak-ask="Slim washer for a small bathroom under €500" data-it-ask="Lavatrice slim per un bagno piccolo sotto i 500 €" data-it="Lavatrice slim per un bagno piccolo sotto i 500 €">Slim washer for a small bathroom under €500</button>
+          <button type="button" data-ak-ask="Washer-dryer for a small flat" data-it-ask="Lavasciuga per un monolocale" data-it="Lavasciuga per un monolocale">Washer-dryer for a small flat</button>
+          <button type="button" data-ak-ask="Quiet built-in dishwasher with Wi-Fi" data-it-ask="Lavastoviglie da incasso silenziosa con Wi-Fi" data-it="Lavastoviglie da incasso silenziosa con Wi-Fi">Quiet built-in dishwasher with Wi-Fi</button>
+          <button type="button" data-ak-ask="Low-energy dryer for wool and delicates" data-it-ask="Asciugatrice a basso consumo per lana e delicati" data-it="Asciugatrice a basso consumo per lana e delicati">Low-energy dryer for wool and delicates</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display"><span data-it="La tua">Your</span> <b data-it="selezione">shortlist</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span data-it="Acquista per">Shop by</span> <b data-it="categoria">category</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="rooms wrap" aria-labelledby="rooms-title">
+      <header class="h-head">
+        <h2 id="rooms-title" class="display"><span data-it="Trova la tua">Find your</span> <b data-it="lavatrice">washing machine</b></h2>
+        <p class="h-head__sub" data-it="Il modello migliore di ogni tipo per le tue risposte.">The best model of each type for your answers.</p>
+      </header>
+      <div class="rooms__grid" data-rooms></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/art.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
