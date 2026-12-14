@@ -117,7 +117,8 @@
     else if (btu) a.room = btu <= 9 ? 'r9' : btu <= 12 ? 'r12' : btu <= 18 ? 'r18' : 'r24';
     if (has(/\bfön|saç kurutma/)) a.htype = 'dryer'; else if (has(/düzleştirici/)) a.htype = 'straight'; else if (has(/\bmaşa|bukle/)) a.htype = 'curl'; else if (has(/şekillendirici|airwrap|styler/)) a.htype = 'multi';
 
-    brand = C().BRANDS.find(b => t.includes(' ' + b.toLocaleLowerCase('tr'))) || null;
+    // Whole words only: suffixes on a brand are written after an apostrophe ("Samsung'dan"), which reading turns into a space.
+    brand = C().BRANDS.find(b => t.includes(' ' + b.toLocaleLowerCase('tr') + ' ')) || null;
     // Words only one product family has decide the category; budgets and "quiet" alone do not.
     if (!cat && pr.includes('nofrost')) cat = 'fridge';
     if (!cat && a.room) cat = 'aircon';
@@ -130,6 +131,8 @@
     const out = {};
     for (const k in a) if (keys.includes(k)) out[k] = a[k];
     if (out.priorities && cat) { const pr = root.Match.relevant({ category: cat }, out.priorities.split(',')); if (pr.length) out.priorities = pr.join(','); else delete out.priorities; }
+    // "Oyun" on a laptop is its use; saving it as a must-have too would say the same thing twice.
+    if (out.use === 'gaming' && out.priorities) { const pr = out.priorities.split(',').filter(v => v !== 'gaming'); if (pr.length) out.priorities = pr.join(','); else delete out.priorities; }
     return out;
   }
   const bandFor = (cat, amount) => { const R = C().RANGE[cat]; return amount <= R.t1 ? 'eco' : amount <= R.t2 ? 'mid' : 'any'; };
