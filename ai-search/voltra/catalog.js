@@ -32,3 +32,49 @@ window.CATALOG = [
   { id: 'lt-bp16', cat: 'bag', brand: 'Lumo', name: 'Lumo Transit 16" Laptop Backpack', size: 16, price: 79, rating: 4.6, reviews: 610, score: 89, use: [], hue: 30 },
   { id: 'aw-mon27', cat: 'monitor', brand: 'Arcwave', name: 'Arcwave 27" QHD 240Hz Gaming Monitor', price: 449, rating: 4.7, reviews: 990, score: 91, use: ['gaming'], hue: 270 },
 ];
+
+// Long tail: generated (deterministic) so broad searches return realistic counts (100+) for the results page.
+(() => {
+  let s = 42;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const GPU = ['Integrated', 'RTX 5050', 'RTX 5060', 'RTX 5070', 'RTX 5080'];
+  const CPU = { gaming: ['Ryzen 7 8845HS', 'Core i7-14650HX', 'Ryzen 9 9955HX', 'Core Ultra 9 275HX'], creator: ['Core Ultra 9 285H', 'Ryzen AI 9 HX 370'], everyday: ['Core Ultra 5 226V', 'Snapdragon X Plus', 'Core i5-1334U', 'Ryzen 5 8640U'] };
+  // [brand, series, profile, sizes]
+  const LINES = [
+    ['Kestrel', 'Talon', 'gaming', [15, 16]], ['Kestrel', 'Raven', 'everyday', [13, 14]],
+    ['Fenrir', 'Raptor', 'gaming', [15, 16, 17]], ['Fenrir', 'Helix', 'creator', [14, 16]],
+    ['Arcwave', 'Prism', 'creator', [14, 16]], ['Arcwave', 'Nova', 'everyday', [13, 15]],
+    ['Nimbus', 'Stratus', 'gaming', [15, 16]], ['Nimbus', 'Cirrus', 'everyday', [13, 14, 15]],
+    ['Lumo', 'Flux', 'gaming', [15, 16]], ['Lumo', 'Spark', 'everyday', [14, 15]],
+    ['Orbis', 'Atlas', 'gaming', [16, 17]], ['Orbis', 'Terra', 'everyday', [14, 15]],
+    ['Vexa', 'Pulse', 'gaming', [14, 15, 16]], ['Vexa', 'Canvas', 'creator', [14, 16]],
+  ];
+  for (const [brand, series, prof, sizes] of LINES) {
+    const hue = Math.floor(r() * 360);
+    for (const size of sizes) for (const panel of prof === 'everyday' ? ['IPS', 'OLED'] : ['IPS', 'OLED', ...(prof === 'gaming' && size >= 16 ? ['Mini-LED'] : [])]) {
+      const tier = prof === 'gaming' ? 1 + Math.floor(r() * 4) : prof === 'creator' ? 2 + Math.floor(r() * 2) : 0;
+      const oled = panel !== 'IPS';
+      const ram = tier >= 3 || prof === 'creator' ? 32 : pick([8, 16, 16]);
+      const kg = +((prof === 'everyday' ? 0.75 : prof === 'creator' ? 1.0 : 1.2) + (size - 13) * 0.25 + tier * 0.08 + r() * 0.2).toFixed(2);
+      window.CATALOG.push({
+        id: `${brand.slice(0, 2)}-${series}-${size}-${panel}`.toLowerCase(), cat: 'laptop', brand, line: `${series} ${size}`, series, year: r() < 0.75 ? 2026 : 2025,
+        size, panel, hz: prof === 'everyday' ? (oled ? 90 : 60) : oled ? pick([120, 240]) : pick([144, 165, 240]), gpu: GPU[tier], tier, cpu: pick(CPU[prof]),
+        ram, ssd: ram >= 32 ? pick([1, 2]) : pick([0.5, 1]), kg, batt: Math.round((prof === 'everyday' ? 15 : 9) - tier - (size - 13) * 0.5),
+        price: Math.round((450 + tier * 380 + (size - 13) * 90 + (oled ? 220 : 0) + (ram - 8) * 9) / 50) * 50 - 1,
+        rating: +(4 + r() * 0.8).toFixed(1), reviews: Math.floor(40 + r() * 2400), score: Math.floor(78 + r() * 14),
+        use: prof === 'gaming' ? (oled ? ['gaming', 'creator'] : ['gaming']) : prof === 'creator' ? ['creator', 'work'] : ['student', 'work'], hue: (hue + size * 7) % 360,
+      });
+    }
+  }
+  const ACC = [
+    ['mouse', 'Kestrel', 'Viper Mini Gaming Mouse', 59, ['gaming']], ['mouse', 'Fenrir', 'Gladius Pro Wireless Mouse', 99, ['gaming']], ['mouse', 'Lumo', 'Glide Travel Mouse', 29, ['student', 'work']], ['mouse', 'Vexa', 'Pulse Ultralight Mouse', 79, ['gaming']], ['mouse', 'Orbis', 'Ergo Vertical Mouse', 49, ['work']],
+    ['headset', 'Kestrel', 'Kraken V4 Gaming Headset', 99, ['gaming']], ['headset', 'Nimbus', 'Calm ANC Headphones', 199, ['work', 'student']], ['headset', 'Vexa', 'Pulse Wireless Gaming Headset', 129, ['gaming']], ['headset', 'Arcwave', 'Studio Monitor Headphones', 169, ['creator']],
+    ['bag', 'Nimbus', 'Commuter 13" Laptop Sleeve', 39, [], 13], ['bag', 'Fenrir', 'Rogue 17" Gaming Backpack', 109, ['gaming'], 17], ['bag', 'Orbis', 'Everyday 15" Laptop Backpack', 59, [], 15], ['bag', 'Arcwave', 'Folio 14" Leather Sleeve', 89, ['work'], 14],
+    ['monitor', 'Fenrir', '27" QHD 180Hz Gaming Monitor', 299, ['gaming']], ['monitor', 'Nimbus', '27" 4K USB-C Monitor', 399, ['work', 'creator']], ['monitor', 'Kestrel', '32" 4K OLED 240Hz Gaming Monitor', 1099, ['gaming']], ['monitor', 'Lumo', '24" FHD Office Monitor', 149, ['work', 'student']], ['monitor', 'Vexa', '34" Ultrawide 165Hz Monitor', 549, ['gaming', 'creator']],
+  ];
+  for (const [cat, brand, model, price, use, size] of ACC) window.CATALOG.push({
+    id: `${brand.slice(0, 2)}-${model}`.toLowerCase().replace(/[^a-z0-9]+/g, '-'), cat, brand, name: `${brand} ${model}`, ...(size && { size }), price,
+    rating: +(4.1 + r() * 0.7).toFixed(1), reviews: Math.floor(60 + r() * 3000), score: Math.floor(80 + r() * 12), use, hue: Math.floor(r() * 360),
+  });
+})();

@@ -218,7 +218,7 @@
         <div class="hic"><a>${ICON.user}<span>Sign in</span></a><a>${ICON.heart}<span>Wishlist</span></a><a class="cart">${ICON.cart}<span>Cart</span><b>2</b></a></div>
         <div class="drop" id="drop" hidden></div>
       </div>
-      <nav class="cats"><div class="in"><a>Laptops</a><a>Gaming</a><a>Monitors</a><a>Audio</a><a>Accessories</a><a>Components</a><a>Smart home</a><a class="deal">Black Friday deals</a></div></nav></header>
+      <nav class="cats"><div class="in"><a href="search.html?q=laptop">Laptops</a><a href="search.html?q=gaming">Gaming</a><a href="search.html?q=monitor">Monitors</a><a href="search.html?q=headset">Audio</a><a href="search.html?q=mouse">Accessories</a><a>Components</a><a>Smart home</a><a class="deal">Black Friday deals</a></div></nav></header>
       <div class="scrim" id="scrim" hidden></div>`;
     $('#ftr').innerHTML = `<div class="in fcols"><div><a class="logo" href="index.html">voltra<i>.</i></a><p>Tech for work, play and everything in between.</p></div>
       <div><b>Shop</b><a>Laptops</a><a>Gaming</a><a>Monitors</a><a>Accessories</a></div><div><b>Help</b><a>Delivery</a><a>Returns</a><a>Warranty</a><a>Contact us</a></div>
@@ -233,6 +233,8 @@
   const TRIES = ['gaming laptop', 'Kestrel Blade 14 2026', 'laptop for valorant under $2500', 'OLED laptop for video editing', 'light laptop for college'];
   const S = { q: '', filters: {}, ai: null, loading: false, done: new Set(), hero: null, seq: 0, boost: null, last: null, rewrite: null, qn: null };
   const PG = { page: 'home', p: null, ctx: null, fu: [], cur: 0 };
+  const PER = 20;
+  const resultsUrl = () => `search.html?q=${enc(S.q.trim())}` + (Object.values(S.filters).some((f) => f.src === 'you') ? '&f=' + enc(Object.entries(S.filters).filter(([, f]) => f.src === 'you').map(([k, f]) => `${k}:${f.v}`).join(',')) : '');
   let llmT;
 
   function initSearch() {
@@ -246,8 +248,15 @@
       const v = inp.value.trim();
       if (e.key === 'Escape') { close(); inp.blur(); }
       else if ((e.key === 'Tab' || e.key === 'Enter') && !v && PG.fu.length) { e.preventDefault(); act(PG.fu[PG.cur]); }
-      else if (e.key === 'Enter' && v && S.last?.hits.length && !answerFor(v)) { const id = S.hero || S.last.hits[0].p.id; saveSearchCtx(id, 0); location.href = `product.html?id=${id}`; }
+      else if (e.key === 'Enter' && v) submit();
     });
+    const submit = () => {
+      if (!inp.value.trim() || answerFor(inp.value.trim())) return;
+      if (S.hero) { saveSearchCtx(S.hero, 0); location.href = `product.html?id=${S.hero}`; }
+      else if (PG.page === 'search') { close(); inp.blur(); } // the page already follows the box live
+      else location.href = resultsUrl();
+    };
+    $('.sbtn').onclick = submit;
     drop.addEventListener('mousedown', (e) => { if (!e.target.closest('a')) e.preventDefault(); }); // keep focus in the box
     drop.addEventListener('click', onDropClick);
     // composedPath, not closest: answering re-renders the dropdown, so the clicked button is already detached.
@@ -264,7 +273,7 @@
   }
 
   function startQuery(q, preset) {
-    S.cmp = null;
+    S.cmp = null; S.pg = 0;
     S.q = q; S.done = new Set(); S.hero = null; S.ai = null; S.rewrite = null;
     S.filters = Object.fromEntries(Object.entries(preset || {}).map(([k, v]) => [k, { v, label: FL[k](v), src: 'you' }]));
     clearTimeout(llmT);
@@ -310,6 +319,7 @@
   const answerFor = (v) => PG.p && isQuestion(v) && ask(PG.p, v);
 
   function renderDrop() {
+    if (PG.page === 'search') renderResults();
     const drop = $('#drop');
     if (drop.hidden) return;
     const v = S.q.trim();
@@ -349,11 +359,12 @@
     if (!hits.length) return `<p class="empty">Nothing matches yet.</p>`;
     if (S.ai?.intent === 'navigational' && S.hero) {
       const h = byId[S.hero], fam = P.filter((p) => p.series === h.series && p.id !== h.id).slice(0, 3);
-      return `<a class="dhero" href="product.html?id=${h.id}" data-id="${h.id}" data-rank="0"><span class="ribbon">✦ Exact match</span><div class="art">${art(h)}</div><div><div class="brand">${h.brand}</div><div class="nm">${esc(h.name)}</div><div class="cfg">${h.config}</div><div class="meta">${stars(h)}<span class="ps">Poltio ${h.score}</span></div>${price(h)}<span class="btn">View product</span></div></a>
-        <div class="dsub">More in the ${esc(h.brand)} ${esc(h.series)} line</div><div class="dgrid three">${fam.map((p, i) => dcard(p, i + 1)).join('')}</div>`;
+      return heroCard(h) + `<div class="dsub">More in the ${esc(h.brand)} ${esc(h.series)} line</div><div class="dgrid three">${fam.map((p, i) => dcard(p, i + 1)).join('')}</div>`;
     }
-    return `<div class="dgrid">${hits.slice(0, 8).map((h, i) => dcard(h.p, i)).join('')}</div>`;
+    return `<div class="dgrid">${hits.slice(0, 8).map((h, i) => dcard(h.p, i)).join('')}</div>` + (hits.length > 8 ? `<a class="seeall" href="${resultsUrl()}">See all ${hits.length} results →</a>` : '');
   }
+
+  const heroCard = (h) => `<a class="dhero" href="product.html?id=${h.id}" data-id="${h.id}" data-rank="0"><span class="ribbon">✦ Exact match</span><div class="art">${art(h)}</div><div><div class="brand">${h.brand}</div><div class="nm">${esc(h.name)}</div><div class="cfg">${h.config}</div><div class="meta">${stars(h)}<span class="ps">Poltio ${h.score}</span></div>${price(h)}<span class="btn">View product</span></div></a>`;
 
   function homeView() {
     const trend = ['kb14-26-oled', 'az-14', 'fs-g16', 'la-13'].map((id) => byId[id]);
@@ -393,13 +404,13 @@
     if (b.dataset.try) { inp.value = b.dataset.try; return startQuery(inp.value); }
     if (b.dataset.f) return act(PG.fu[+b.dataset.f]);
     if (b.dataset.pick) { S.hero = b.dataset.pick; return renderDrop(); }
-    if (b.dataset.k) { delete S.filters[b.dataset.k]; runFast(); return renderDrop(); }
+    if (b.dataset.k) { delete S.filters[b.dataset.k]; S.pg = 0; runFast(); return renderDrop(); }
     const qn = S.qn;
     if (!qn) return;
     if (b.dataset.skip != null || b.dataset.i != null) {
       S.done.add(qn.id);
       if (b.dataset.i != null) Object.assign(S.filters, qn.opts[+b.dataset.i].patch);
-      runFast(); renderDrop();
+      S.pg = 0; runFast(); renderDrop();
     }
   }
 
@@ -527,6 +538,47 @@
     });
   }
 
+  // ======================================================================
+  // Full results page: the same experience as the dropdown (AI panel + Poltio Search), 20 per page.
+  // ======================================================================
+  const SORTS = { rel: ['Best match'], price: ['Price: low to high', (a, b) => a.p.price - b.p.price], '-price': ['Price: high to low', (a, b) => b.p.price - a.p.price], score: ['Poltio score', (a, b) => b.p.score - a.p.score], rating: ['Customer rating', (a, b) => b.p.rating - a.p.rating] };
+
+  function initResults() {
+    const u = new URLSearchParams(location.search), q = u.get('q') || '';
+    const preset = Object.fromEntries((u.get('f') || '').split(',').filter(Boolean).map((kv) => kv.split(':')).filter(([k]) => FL[k]).map(([k, v]) => [k, isNaN(v) ? v : +v]));
+    PG.page = 'search'; S.sort = SORTS[u.get('sort')] ? u.get('sort') : 'rel';
+    $('#q').value = q;
+    startQuery(q, preset);
+    S.pg = Math.max(0, (+u.get('pg') || 1) - 1); renderResults();
+    if (!q.trim()) $('#page').innerHTML = `<p class="empty" style="padding:40px 0">Type in the search box to see results.</p>`;
+    $('#page').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pg]');
+      if (b) { S.pg = +b.dataset.pg; renderResults(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      onDropClick(e); // questions, filter pills, config chips and card clicks behave exactly like in the dropdown
+    });
+    $('#page').addEventListener('change', (e) => { if (e.target.id === 'sort') { S.sort = e.target.value; S.pg = 0; renderResults(); } });
+  }
+
+  function renderResults() {
+    const v = S.q.trim();
+    if (!v || !S.last) return;
+    const cmp = SORTS[S.sort][1], hits = cmp ? [...S.last.hits].sort(cmp) : S.last.hits;
+    const pages = Math.max(1, Math.ceil(hits.length / PER)), pg = (S.pg = Math.min(S.pg, pages - 1)), off = pg * PER;
+    const hero = !pg && !cmp && S.ai?.intent === 'navigational' && S.hero ? byId[S.hero] : null;
+    const list = hits.filter((h) => h.p !== hero).slice(off, off + PER);
+    document.title = `“${v}” · Voltra`;
+    history.replaceState(null, '', resultsUrl() + (S.sort !== 'rel' ? `&sort=${S.sort}` : '') + (pg ? `&pg=${pg + 1}` : ''));
+    const nums = [...Array(pages).keys()].filter((i) => pages <= 7 || i < 1 || i >= pages - 1 || Math.abs(i - pg) <= 1);
+    const pager = pages < 2 ? '' : `<nav class="pager"><button data-pg="${pg - 1}" ${pg ? '' : 'disabled'}>‹ Prev</button>${nums.map((i, j) => (j && i - nums[j - 1] > 1 ? '<span>…</span>' : '') + `<button data-pg="${i}" class="${i === pg ? 'cur' : ''}">${i + 1}</button>`).join('')}<button data-pg="${pg + 1}" ${pg < pages - 1 ? '' : 'disabled'}>Next ›</button></nav>`;
+    $('#page').innerHTML = `<nav class="crumb"><a href="index.html">Home</a> › <span>Search: “${esc(v)}”</span></nav>
+      <div class="srp"><aside class="dai sai">${aiPanel()}<div class="slat">${BY}</div></aside><section>
+        <div class="sbar"><h1>${hits.length} result${hits.length === 1 ? '' : 's'} for “${esc(v)}”<small>${hits.length ? `Showing ${off + 1}–${Math.min(off + PER, hits.length)}` : ''}</small></h1>
+          <label>Sort by <select id="sort">${Object.entries(SORTS).map(([k, [l]]) => `<option value="${k}" ${k === S.sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+        ${hero ? heroCard(hero) : ''}
+        ${hits.length ? `<div class="sgrid">${list.map((h, i) => card(h.p, off + i)).join('')}</div>` : '<p class="empty">No products match. Remove a filter on the left to widen the search.</p>'}
+        ${pager}</section></div>`;
+  }
+
   // Compare lives in the dropdown: a Poltio AI verdict on the left, the spec table on the right.
   function compareView(a, b) {
     const better = (p, o, w, k) => w && p[k] !== o[k] && (w === 'min' ? p[k] < o[k] : p[k] > o[k]);
@@ -547,6 +599,7 @@
   }
 
   renderShell();
-  if (document.body.dataset.page === 'pdp') initPdp(); else initHome();
+  const pg = document.body.dataset.page;
+  if (pg === 'pdp') initPdp(); else if (pg === 'search') initResults(); else initHome();
   initSearch();
 })();
