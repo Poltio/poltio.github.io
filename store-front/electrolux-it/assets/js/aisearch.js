@@ -221,12 +221,15 @@
   function handle(text) {
     queue(async () => {
       me(text);
-      const lower = text.toLowerCase();
-      const refine = text.startsWith(QR.narrow) && [0, text.slice(QR.narrow.length)];
-      const rq = refine && S.cat && missing().map(Q).find(x => x && x.short && x.short.toLowerCase() === refine[1].toLowerCase());
+      const lower = text.trim().toLowerCase();
+      // Quick replies are matched case-insensitively, so typing "mostra simili" works like clicking the button.
+      const is = label => lower === label.toLowerCase();
+      const narrow = QR.narrow.toLowerCase();
+      const refine = lower.startsWith(narrow) && lower.slice(narrow.length).trim();
+      const rq = refine && S.cat && missing().map(Q).find(x => x && x.short && x.short.toLowerCase() === refine);
       if (rq) return nextFor(rq);
-      if (text === QR.similar) return results();
-      if (text === QR.skip) { if (S.current) S.skipped.push(S.current); return next(); }
+      if (is(QR.similar)) return results();
+      if (is(QR.skip)) { if (S.current) S.skipped.push(S.current); return next(); }
       if (/^(start over|reset|new search|ricomincia|nuova ricerca)/.test(lower)) { S = fresh(); renderChips(); return bot(bb => say(bb, T('Clean slate. What are you looking for?', 'Si riparte da zero. Cosa stai cercando?'))); }
       if (/^show (the )?results|^skip|^mostra (subito )?(i )?risultati|^salta/.test(lower)) return results();
       if (/cheaper|less expensive|lower price|economic|meno car|spendere meno/.test(lower) && S.cat && !/\d/.test(lower)) { const top = topList(); S.budget = Math.max(250, Math.floor((top[0] ? top[0].price : 600) - 1)); renderChips(); return results(); }
