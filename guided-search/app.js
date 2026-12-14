@@ -1,4 +1,4 @@
-// Voltra demo: everything lives in the search dropdown. Two lanes:
+// Poltio Guided Search demo (Voltra store): everything lives in the search dropdown. Two lanes:
 //  fast lane = "Poltio Search" (Typesense; simulated here: lexical match, typo tolerance, drop_tokens, filter_by, sort by Poltio score)
 //  slow lane = "Poltio AI", one LLM call per query (simulated: intent, extracted filters, rewrite, which questions to ask)
 // Answering a question is only a Typesense filter_by, no extra LLM call.
@@ -201,8 +201,8 @@
     ['Battery', (p) => `up to ${p.batt} h`, 'max', 'batt'], ['Poltio score', (p) => p.score, 'max', 'score'],
   ];
 
-  const MARK = '<img class="pm" src="../assets/poltio-mark.png" alt="">';
-  const BY = '<span class="pby">Powered by <img src="../assets/poltio-mark.png" alt=""><b>Poltio</b> &amp; Magic ✨</span>';
+  const MARK = '<img class="pm" src="assets/poltio-mark.png" alt="">';
+  const BY = '<span class="pby">Powered by <img src="assets/poltio-mark.png" alt=""><b>Poltio</b> Guided Search &amp; Magic ✨</span>';
   const ICON = {
     user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
@@ -210,11 +210,11 @@
     mag: '<svg viewBox="0 0 24 24" class="mag"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
   };
   function renderShell() {
-    $('#hdr').innerHTML = `<div class="demo-bar">Demo store · fictional products · Poltio Search (~30ms) and Poltio AI (~700ms) are simulated in the browser</div>
+    $('#hdr').innerHTML = `<div class="demo-bar"><b>Poltio Guided Search</b> demo · fictional store and products · Poltio Search (~30ms) and Poltio AI (~700ms) are simulated in the browser</div>
       <div class="util"><div class="in"><span>🚚 Free next-day delivery on orders over $49</span><span class="hide-m">30-day returns · Price match promise</span><span class="hide-m">Stores · Help · Track order</span></div></div>
       <header class="top"><div class="in hin">
         <a class="logo" href="index.html">voltra<i>.</i></a>
-        <div class="sbox" id="sbox"><div class="srow">${ICON.mag}<input id="q" autocomplete="off" spellcheck="false" placeholder="Search laptops, gear, or describe what you need"><kbd id="tabHint" hidden>Tab</kbd><span class="pbadge" title="AI search by Poltio"><img src="../assets/poltio-mark.png" alt="">AI</span><button class="sbtn" tabindex="-1">Search</button></div></div>
+        <div class="sbox" id="sbox"><div class="srow">${ICON.mag}<input id="q" autocomplete="off" spellcheck="false" placeholder="Search laptops, gear, or describe what you need"><kbd id="tabHint" hidden>Tab</kbd><span class="pbadge" title="Poltio Guided Search"><img src="assets/poltio-mark.png" alt="">Guided Search</span><button class="sbtn" tabindex="-1">Search</button></div></div>
         <div class="hic"><a>${ICON.user}<span>Sign in</span></a><a>${ICON.heart}<span>Wishlist</span></a><a class="cart">${ICON.cart}<span>Cart</span><b>2</b></a></div>
         <div class="drop" id="drop" hidden></div>
       </div>
@@ -222,7 +222,7 @@
       <div class="scrim" id="scrim" hidden></div>`;
     $('#ftr').innerHTML = `<div class="in fcols"><div><a class="logo" href="index.html">voltra<i>.</i></a><p>Tech for work, play and everything in between.</p></div>
       <div><b>Shop</b><a>Laptops</a><a>Gaming</a><a>Monitors</a><a>Accessories</a></div><div><b>Help</b><a>Delivery</a><a>Returns</a><a>Warranty</a><a>Contact us</a></div>
-      <div><b>Voltra</b><a>About</a><a>Stores</a><a>Careers</a><a>Business</a></div></div><div class="in fbot">© 2026 Voltra (fictional) · Search by Poltio</div>`;
+      <div><b>Voltra</b><a>About</a><a>Stores</a><a>Careers</a><a>Business</a></div></div><div class="in fbot">© 2026 Voltra (fictional) · Poltio Guided Search</div>`;
     const b = $('#dbgBtn'), d = $('#dbg');
     b.onclick = () => { d.hidden = !d.hidden; b.classList.toggle('on', !d.hidden); renderDbg(); };
   }

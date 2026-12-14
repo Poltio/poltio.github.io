@@ -173,7 +173,7 @@ footer{background:var(--ink);color:#aeb5c4;margin-top:60px;padding:40px 0 20px;f
 .pm{width:17px;height:17px;vertical-align:-3px;margin-right:6px}
 .think .pm{animation:spin 1.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.pbadge{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mut);background:#f3f4f7;border-radius:99px;padding:3px 9px 3px 5px;margin-right:4px;flex:none}
+.pbadge{display:flex;white-space:nowrap;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mut);background:#f3f4f7;border-radius:99px;padding:3px 9px 3px 5px;margin-right:4px;flex:none}
 .pbadge img{width:16px;height:16px}
 .sbox:focus-within{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4)) border-box}
 .sbox.ready{box-shadow:0 0 0 3px #d46fde40}
