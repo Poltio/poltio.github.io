@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Teknosa · Telefon, Bilgisayar, TV, Beyaz Eşya · Poltio konsept demosu</title>
+  <link rel="preconnect" href="https://reimg-teknosa-cloud-prod.mncdn.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/teknosa.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Sana uygun ürünü bul">
+      <div class="h-hero__img" data-hero-img aria-hidden="true"></div>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span><span>Yeni · Yapay zekâ ile arama</span></p>
+        <h2 id="ask-title" class="display"><span>Aradığını</span> <b>Teknosa’ya sor</b></h2>
+        <p>Ne aradığını kendi kelimelerinle anlat: ne için kullanacağını, evde kaç kişi olduğunu, kullandığın telefonu, odanın büyüklüğünü, bütçeni. Teknosa’ya Sor seni anlar, yalnızca eksik olanı sorar ve tüm ürünler arasından nedenini açıklayarak seçer. Her cevap profilini de zenginleştirir, mağaza sana göre şekillenmeye devam eder.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">Ne arıyorsun?</label>
+          <input id="ask-home" placeholder="Örn. 4 kişilik aileye enerji tasarruflu bulaşık makinesi"><button class="btn">Sor</button></form>
+        <p class="ask__label">Şunları dene</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Okul için hafif bir laptop, 40 bin altı">Okul için hafif bir laptop, 40 bin altı</button>
+          <button type="button" data-ak-ask="Valorant ve CS2 için oyun bilgisayarı">Valorant ve CS2 için oyun bilgisayarı</button>
+          <button type="button" data-ak-ask="4 kişilik aileye No Frost buzdolabı">4 kişilik aileye No Frost buzdolabı</button>
+          <button type="button" data-ak-ask="Kedim var, tüy için robot süpürge">Kedim var, tüy için robot süpürge</button>
+          <button type="button" data-ak-ask="iPhone kullanıyorum, gürültü engelleyen kulaklık">iPhone kullanıyorum, gürültü engelleyen kulaklık</button>
+          <button type="button" data-ak-ask="20 m² oda için sessiz klima">20 m² oda için sessiz klima</button>
+          <button type="button" data-ak-ask="65 inç OLED televizyon, oyun için">65 inç OLED televizyon, oyun için</button>
+          <button type="button" data-ak-ask="Sütlü kahve yapan tam otomatik espresso makinesi">Sütlü kahve yapan tam otomatik espresso makinesi</button>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display"><span>Sana özel</span> <b>seçimler</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span>Kategoriye göre</span> <b>alışveriş</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="deals wrap" aria-labelledby="deals-title">
+      <header class="h-head">
+        <h2 id="deals-title" class="display"><span>Sana uygun</span> <b>fırsatlar</b></h2>
+        <p class="h-head__sub" data-deals-sub></p>
+      </header>
+      <div class="deals__rail" data-deals></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Teknosa · Poltio konsept demosu</title>
+  <link rel="preconnect" href="https://reimg-teknosa-cloud-prod.mncdn.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/pdp.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/teknosa.css">
+</head>
+<body class="pdp-page">
+  <div id="shell-top"></div>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Sayfa yolu"><a href="index.html">Teknosa</a> › <span data-crumb-dept></span> › <a href="plp.html" data-crumb-cat></a> › <span data-crumb></span></nav>
+    <div class="pdp">
+      <div class="pdp__gallery">
+        <div class="pdp__badges" data-badges></div>
+        <div class="pdp__hero" data-hero></div>
+      </div>
+      <div class="pdp__info">
+        <p class="pdp__brand" data-brand></p>
+        <h1 data-name></h1>
+        <p class="pdp__rating" data-rating></p>
+        <p class="pdp__sub" data-sub></p>
+        <p class="eyebrow pdp__type" data-type></p>
+        <div class="pdp__meta"><span class="pdp__was" data-was></span><span class="pdp__price" data-price></span></div>
+        <div class="pdp__credit"><p data-inst></p></div>
+        <h2 class="pdp__vh">Öne çıkan özellikler</h2>
+        <ul class="pdp__keyspecs" data-keyspecs></ul>
+        <div data-echo></div>
+        <div class="cta">
+          <button class="btn btn--primary btn--block cta__add" data-add type="button">Sepete Ekle</button>
+        </div>
+        <div class="pdp__ship">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><span><b>Hızlı Teslimat</b> · Tahmini 1–3 iş günü içinde kargoda</span></span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16l-1-4H5zM5 9v11h14V9M9 20v-6h6v6"/></svg><span><b>Mağazadan Teslim</b> · Siparişini en yakın Teknosa mağazasından al</span></span>
+        </div>
+        <label class="pdp__plan"><input type="checkbox" disabled> <span><b>Ek Garanti ekle</b><small>Ürününü +1 / +2 yıl ek garanti ile güvenceye al (demoda kapalı)</small></span></label>
+      </div>
+    </div>
+    <section class="pdp-panel"><h2 class="pdp-panel__t">Ürün Özellikleri</h2><div class="pdp-panel__b"><ul class="specs" data-specs></ul></div></section>
+    <div data-reviews></div>
+    <section class="pdp-sec" data-pairs-wrap>
+      <div class="pdp-sec__head"><h2>Sana uygun diğer ürünler</h2><p data-pairs-sub></p></div>
+      <div class="pairs" data-pairs></div>
+    </section>
+  </main>
+  <div class="buybar" data-buybar>
+    <span class="buybar__price" data-price></span>
+    <button class="btn btn--primary" data-add type="button">Sepete Ekle</button>
+  </div>
+  <div id="shell-bottom"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/echo.js"></script>
+  <script src="assets/js/reviews.js"></script>
+  <script src="assets/js/pdp.js"></script>
+</body>
+</html>
