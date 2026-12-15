@@ -89,7 +89,14 @@
     applyUrlPreset(search) {
       const p = new URLSearchParams(search || '');
       let changed = false;
-      for (let [k, v] of p) if (multi.has(k) && (v = norm(k, v)) || isValid(k, v)) { answers[k] = v; log.push({ type: 'answer', key: k, value: v, where: 'search' }); changed = true; }
+      for (const [k, v] of p) {
+        // Multi-select keys are normalised (unknown values dropped, sorted); single keys must be a valid answer.
+        const val = multi.has(k) ? norm(k, v) : isValid(k, v) ? v : '';
+        if (!val) continue;
+        answers[k] = val;
+        log.push({ type: 'answer', key: k, value: val, where: 'search' });
+        changed = true;
+      }
       if (changed) save();
     },
     getCart: () => cart.map(x => ({ ...x })),

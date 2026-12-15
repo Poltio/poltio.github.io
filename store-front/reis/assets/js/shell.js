@@ -125,8 +125,8 @@
     const about = C().questions.filter(q => q.scope === 'store');
     const o = Profile.only(a, false);
     const cats = o ? [o] : C().categories.map(c => c.key);
-    const detail = ['budget', ...new Set(cats.flatMap(k => C().categories.find(c => c.key === k).questions).filter(k => k !== 'budget'))]
-      .filter(k => o || a[k] || k === 'budget' || k === 'size').map(byKey);
+    const detail = ['budget', ...new Set(cats.flatMap(k => C().categories.find(c => c.key === k)?.questions || []).filter(k => k !== 'budget'))]
+      .filter(k => o || a[k] || k === 'budget' || k === 'size').map(byKey).filter(Boolean);
     return [['Siz ve aradığınız', about], ['Detaylar', detail]];
   }
 

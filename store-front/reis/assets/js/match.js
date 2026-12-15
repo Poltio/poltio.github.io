@@ -19,7 +19,7 @@
 
   /* Ring size answers are bands: "11" means 11 to 12, "16" means 16 to 17, "18" 18 and up, "10" 10 and down. */
   const BAND = { 10: [1, 10], 11: [11, 12], 13: [13, 13], 14: [14, 14], 15: [15, 15], 16: [16, 17], 18: [18, 30] };
-  const sizeOk = (p, v) => v === 'unknown' || !p.sizes || !p.sizes.length || p.sizes.some(s => s >= BAND[v][0] && s <= BAND[v][1]);
+  const sizeOk = (p, v) => v === 'unknown' || !p.sizes || !p.sizes.length || (!!BAND[v] && p.sizes.some(s => s >= BAND[v][0] && s <= BAND[v][1]));
 
   function fits(p, key, value) {
     if (key === 'size') return sizeOk(p, value);

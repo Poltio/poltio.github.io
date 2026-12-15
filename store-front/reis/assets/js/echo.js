@@ -57,7 +57,7 @@
     }
     if (p.category === 'yuzuk' && a.size) {
       if (a.size === 'unknown') rows.push(['warn', 'Yüzük ölçüsü', 'Ölçüyü bilmiyorsanız Yüzük Rehberi ile evde bulun; 13–15 arası standart ölçüler değiştirilebilir']);
-      else {
+      else if (M.BAND[a.size]) {
         const [lo, hi] = M.BAND[a.size];
         const has = p.sizes.filter(s => s >= lo && s <= hi);
         const std = has.some(s => s >= 13 && s <= 15);

@@ -7,7 +7,7 @@
   State.logEvent({ type: 'visit', cat: cat.key });
 
   const KEYS = Match.keysFor(cat.key);
-  const Q = KEYS.map(k => CATALOG.questions.find(q => q.key === k));
+  const Q = KEYS.map(k => CATALOG.questions.find(q => q.key === k)).filter(Boolean);
   const MODEL = Q.find(q => q.short === 'Model' || q.short === 'Ürün'); // the category's "which model" question
   const $ = s => document.querySelector(s);
   const { esc } = Ui;
@@ -18,7 +18,10 @@
   document.title = `${cat.plural} · Reis Kuyumculuk · Poltio konsept demosu`;
   $('[data-crumb]').textContent = cat.plural;
 
-  const label = (k, v) => Match.reasons({ category: cat.key, tags: { style: [] } }, { [k]: v })[0].label;
+  const label = (k, v) => {
+    const res = Match.reasons({ category: cat.key, tags: { style: [], metal: [], occasion: [] } }, { [k]: v });
+    return res[0] ? res[0].label : '';
+  };
   const has = (a, k, v) => Match.values(a, k).includes(v);
   const STORE = ['occasion', 'metal', 'style'];
   // An answer this PLP didn't set came from the shopper's profile (onboarding, home, Reis'e Sor...): say so.

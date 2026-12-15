@@ -244,7 +244,7 @@
       me(text);
       const f = fold(text);
       const refine = /^Daralt: (.+)$/.exec(text);
-      const rq = refine && S.cat && missing().map(Q).find(x => x.short.toLocaleLowerCase('tr') === refine[1]);
+      const rq = refine && S.cat && missing().map(Q).find(x => x.short.toLocaleLowerCase('tr').trim() === refine[1].toLocaleLowerCase('tr').trim());
       if (rq) return nextFor(rq);
       if (text === 'Benzerlerini göster') return results();
       if (text === 'Bu soruyu geç') { if (S.current) S.skipped.push(S.current); return next(); }
