@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.shopify.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/reis.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <title>Reis Kuyumculuk · Poltio konsept demosu</title>
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Size özel REİS">
+      <picture class="h-hero__img" aria-hidden="true">
+        <source media="(max-width: 759px)" srcset="https://reiskuyumculuk.com/cdn/shop/files/hafsa_mobile_111226.jpg?v=1797001474&width=900">
+        <img src="https://reiskuyumculuk.com/cdn/shop/files/desktop_ist_111226.jpg?v=1797001670&width=2200" alt="" fetchpriority="high">
+      </picture>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="shelf wrap" aria-labelledby="shelf-title">
+      <header class="h-head">
+        <h2 id="shelf-title" class="display" data-shelf-title></h2>
+        <p class="h-head__sub" data-shelf-sub></p>
+      </header>
+      <div class="shelf__row" data-shelf></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span>Yeni · AI arama</p>
+        <h2 id="ask-title" class="display"><span>Sadece</span> <b>Reis'e sorun</b></h2>
+        <p>Aradığınızı kendi cümlelerinizle anlatın: kimin için, hangi an için, altın rengi, bütçe. Reis'e Sor okur, yalnızca eksik olanı sorar ve tüm koleksiyondan, her seçimin nedenini söyleyerek önerir. Her cevap profilinize de eklenir; mağaza size uyum sağlamaya devam eder.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">Aradığınızı anlatın</label>
+          <input id="ask-home" placeholder="Annem için 30 bin altı rose altın kolye"><button class="btn">Sor</button></form>
+        <p class="ask__label">Birini deneyin</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Annem için 30 bin altı rose altın kolye">Annem için 30 bin altı rose altın kolye</button>
+          <button type="button" data-ak-ask="Nişan için tektaş yüzük, 14 numara">Nişan için tektaş yüzük, 14 numara</button>
+          <button type="button" data-ak-ask="Her gün takabileceğim sade halka küpe">Her gün takabileceğim sade halka küpe</button>
+          <button type="button" data-ak-ask="Babama doğum gününde bileklik">Babama doğum gününde bileklik</button>
+          <button type="button" data-ak-ask="Yeni doğan kızım için kolye">Yeni doğan kızım için kolye</button>
+          <button type="button" data-ak-ask="Pırlanta tenis bilezik, sarı altın">Pırlanta tenis bilezik, sarı altın</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display"><span>Sizin</span> <b>kombininiz</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center"><span>Tüm</span> <b>kategoriler</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="rooms wrap" aria-labelledby="rooms-title">
+      <header class="h-head">
+        <h2 id="rooms-title" class="display"><span>En değerli</span> <b>koleksiyonlar</b></h2>
+        <p class="h-head__sub">Reis koleksiyonları, cevaplarınıza en uygun olanlar önde.</p>
+      </header>
+      <div class="rooms__grid" data-rooms></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="data/products.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
