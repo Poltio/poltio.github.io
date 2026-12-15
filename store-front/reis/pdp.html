@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.shopify.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/reis.css">
+  <link rel="stylesheet" href="assets/css/pdp.css">
+  <title>Reis Kuyumculuk · Poltio konsept demosu</title>
+</head>
+<body class="pdp-page">
+  <div id="shell-top"></div>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Ana Sayfa</a> / <a href="plp.html" data-crumb-cat>Kolyeler</a> / <span data-crumb></span></nav>
+    <div class="pdp">
+      <div class="pdp__gallery">
+        <div class="pdp__hero" data-hero></div>
+        <div class="pdp__thumbs" data-thumbs></div>
+      </div>
+      <div class="pdp__info">
+        <p class="eyebrow" data-type></p>
+        <h1 data-name></h1>
+        <div class="pdp__meta"><span class="pdp__price" data-price></span><span class="card__ship">Sigortalı teslimat</span></div>
+        <p class="pdp__blurb" data-blurb></p>
+        <div data-echo></div>
+        <div class="opts">
+          <div class="opt" data-opt-metal><div class="opt__head"><span>Renk: <b data-metal-name></b></span><small data-metal-note></small></div><div class="opt__row" data-metals></div></div>
+          <div class="opt" data-opt-size hidden><div class="opt__head"><span>Yüzük boyutu: <b data-size-name>Seçin</b></span><small data-size-note></small></div><div class="opt__row opt__row--sizes" data-sizes></div></div>
+          <div class="opt" data-opt-letter hidden><div class="opt__head"><span>Harf: <b data-letter-name>Seçin</b></span></div><div class="opt__row opt__row--sizes" data-letters></div></div>
+        </div>
+        <div class="cta">
+          <button class="btn btn--primary btn--block" data-add type="button">Sepete ekle</button>
+          <p class="cta__note" data-add-note>Sigortalı teslimat · Reis kutusunda · standart ürünlerde kolay iade</p>
+        </div>
+        <dl class="specs" data-specs></dl>
+      </div>
+    </div>
+    <div data-reviews></div>
+    <section class="pdp-sec" data-set-wrap>
+      <div class="pdp-sec__head"><h2 data-set-title>Setini tamamla</h2><p data-set-sub></p></div>
+      <div class="pairs" data-set></div>
+    </section>
+    <section class="pdp-sec" data-pairs-wrap>
+      <div class="pdp-sec__head"><h2>Size uygun benzerleri</h2><p data-pairs-sub></p></div>
+      <div class="pairs" data-pairs></div>
+    </section>
+  </main>
+  <div class="buybar" data-buybar>
+    <span class="buybar__price" data-buybar-price></span>
+    <button class="btn btn--primary" data-add type="button">Sepete ekle</button>
+  </div>
+  <div id="shell-bottom"></div>
+
+  <script src="data/products.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/echo.js"></script>
+  <script src="assets/js/reviews.js"></script>
+  <script src="assets/js/pdp.js"></script>
+</body>
+</html>
