@@ -6,7 +6,7 @@
 // Runs after the app has rendered its page, which replaces <body>.
 addEventListener('DOMContentLoaded', () => {
   document.body.innerHTML = '<h1>Atelier Rebul mapper self-check</h1><pre id="out"></pre>';
-  const { read, rank, nextQuestion, merge } = window.__as;
+  const { read, rank, nextQuestion, merge, matches } = window.__as;
   const P = window.PRODUCTS;
   const nq = (s) => (nextQuestion(s) || {}).id;
   const cases = [
@@ -24,6 +24,32 @@ addEventListener('DOMContentLoaded', () => {
     ['kendime meyveli olmasın bir parfüm', (s) => s.exclFam.join() === 'fruity' && rank(s).every((x) => !x.p.fam.some((f) => f.startsWith('Meyve')))],
     ['kendime parfüm, çiçeksi', (s) => { merge(s, read('aslında odunsu, çiçeksi olmasın')); return s.fam.join() === 'woody' && s.exclFam.join() === 'floral'; }],
     ['akşam davetleri için iddialı bir hediye parfüm', (s) => s.use === 'night' && s.char.join() === 'bold' && s.who === 'gift'],
+    // Free text: Atelier Rebul's expression profiles (rebul/phrases.js).
+    ['Otel kokusu gibi güçlü bir koku', (s) => s.vibe && s.vibe.id === 'istanbul' && /^İstanbul Eau de Parfum (50|125) ml$/.test(matches(s).res[0].p.name)],
+    ['Denizden yeni çıkmış gibi ferah bir parfüm', (s) => s.vibe && s.vibe.id === 'bosphorus' && /^İstanbul Bosphorus Eau de Parfum (50|125) ml$/.test(matches(s).res[0].p.name)],
+    ['Bosphours erkek parfüm', (s) => s.vibe && s.vibe.id === 'bosphorus'],
+    ['İstanbul Bosphorus 12 ml', (s) => s.vibe.id === 'bosphorus' && matches(s).res[0].p.name === 'İstanbul Bosphorus Eau de Parfum 12 ml'],
+    ['İstanbul extrait', (s) => s.vibe.id === 'istanbul' && /Extrait/.test(matches(s).res[0].p.name)],
+    ['evim lüks bir otel gibi koksun', (s) => s.vibe.id === 'istanbul' && s.type === 'ev' && matches(s).res.every((x) => x.p.grp === 'ev') && /^İstanbul /.test(matches(s).res[0].p.name)],
+    ['ağır bir koku istemiyorum', (s) => !s.vibe],
+    ['otel kokusu sevmem, yoğun bir şey olmasın', (s) => !s.vibe],
+    ['gül olsun ama ağır olmasın', (s) => s.vibe.id === 'bosphorus'],
+    ['güçlü bir erkek parfümü', (s) => !s.vibe && s.char.join() === 'bold'],
+    ['Otel kokusu gibi güçlü bir koku: üstte İstanbul, güçlü de anlaşıldı', (s) => !s.vibe.soft && s.char.join() === 'bold'],
+    ['anneme gül kokulu parfüm', (s) => s.vibe.id === 'bosphorus' && s.vibe.soft && rank(s).length > 3 && rank(s).every((x) => x.p.fam.includes('Çiçeksi'))],
+    ['çiçeksi, odunsu, kalıcı: tek başına bir kokuya işaret etmez', (s) => !read('çiçeksi').vibe && !read('odunsu').vibe && !read('kalıcı').vibe && !read('unisex').vibe],
+    ['sayfanın örnekleri ve içerik cümleleri profili yanlış seçmez', () => ['Anneme doğum günü hediyesi, çiçeksi bir parfüm', 'Kendime odunsu, kalıcı bir erkek parfümü', 'Yaz için tropikal bir saç ve vücut misti',
+      'Babama 5.000 TL altı hediye seti', 'akşam davetleri için iddialı bir hediye parfüm', 'kendime meyveli olmasın bir parfüm'].every((t) => !read(t).vibe)],
+    ['sheet: 180 ifadenin her biri kendi profiline gider; genel sorgular ise yalnız ona yaslanır ya da (ortaksa) hiçbirine', () => {
+      const shared = new Set(window.PROFILES[0].general.filter((t) => window.PROFILES[1].general.includes(t)));
+      const bad = window.PROFILES.flatMap((pr) => [
+        // "gül olsun ama ağır olmasın" keeps only "gül" once its negated clause goes, so it leans like a general row.
+        ...pr.phrases.filter((t) => { const v = read(t).vibe; return !v || v.id !== pr.id || (v.soft && !/ ama /.test(t)); }),
+        ...pr.general.filter((t) => { const v = read(t).vibe; return shared.has(t) ? v : !v || v.id !== pr.id || !v.soft; }),
+      ].map((t) => pr.id + ': ' + t));
+      if (bad.length) console.log(bad);
+      return !bad.length;
+    }],
     ['her ürünün grubu, fotoğrafı ve fiyatı var; içeriğin her cevabının filtresi var', () => P.every((p) => p.grp && p.img && p.price > 0)
       && window.FLOW.questions.every((q) => q.answers.every(([, , k]) => k.startsWith('skip:') || k === 'who:self' || k === 'who:gift' || window.FLOW.filters[k.split(':')[0]][k.split(':')[1]] !== undefined))],
   ];
@@ -39,6 +65,7 @@ addEventListener('DOMContentLoaded', () => {
 <body>
 <script src="rebul/catalog.js"></script>
 <script src="rebul/flow.js"></script>
+<script src="rebul/phrases.js"></script>
 <script src="rebul/app.js"></script>
 </body>
 </html>
