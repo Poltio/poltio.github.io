@@ -40,9 +40,50 @@
   };
   const NOT = /^[a-zçğıöşü]*\s*(olmasın|olmayan|değil|hariç|dışında|istemiyorum|istemem|sevmem|sevmiyor)/;
 
+  // ---------- Free text: Atelier Rebul's expression profiles (phrases.js) ----------
+  // A query that reads like one of a profile's phrases ("otel kokusu gibi güçlü bir koku" ~ "tarihi bir otel") picks that scent.
+  const fold = (s) => low(s).replace(/[’']/g, '').replace(/[çğıöşü]/g, (c) => 'cgiosu'['çğıöşü'.indexOf(c)]).replace(/[^a-z0-9]+/g, ' ').trim();
+  const NEG = /^(olmasin|olmayan|degil|istemiyorum|istemem|sevmem|sevmiyorum|haric|disinda)$/;
+  // Turkish negates at the end of a clause ("ağır bir koku istemiyorum"), so a clause with a negating word is dropped whole.
+  const clean = (raw) => low(raw).split(/[,.;!?]/).flatMap((c) => fold(c).split(/ (?:ama|ve|fakat) /)).filter((c) => !c.split(' ').some((w) => NEG.test(w))).join(' ');
+  const STOP = new Set('bir gibi olsun ama ve icin ile cok biraz daha en bu o koku kokusu kokulu koksun parfum parfumu edp eau de ariyorum istiyorum olan bana beni benim hediye hediyesi seti set ml erkek kadin'.split(' '));
+  const words = (f) => f.split(' ').filter((w) => w.length > 1 && !/^\d+$/.test(w) && !STOP.has(w)); // scent words only
+  // A word and a longer form of it ("otel", "otelde") count as one; words under four letters must match whole.
+  const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+  const item = (gen) => (t) => { const f = clean(t); return { t, f, w: words(f), gen }; };
+  const PROF = (window.PROFILES || []).map((pr) => ({ ...pr, list: [...pr.phrases.map(item(false)), ...pr.extra.map(item(false)), ...pr.general.map(item(true))] }));
+  // A phrase that boils down to a general row's words ("gül olsun ama ağır olmasın" → "gül", "tarçınlı ama tatlı değil") is general too.
+  const GEN = PROF.flatMap((pr) => pr.list.filter((x) => x.gen).map((x) => x.w));
+  PROF.forEach((pr) => pr.list.forEach((x) => { if (GEN.some((g) => g.length === x.w.length && g.every((w, i) => same(w, x.w[i])))) x.gen = true; }));
+  // ponytail: word overlap with light stemming, not embeddings; the live product would put a semantic match here.
+  function vibe(raw) {
+    const fq = ` ${clean(raw)} `, q = words(fq.trim());
+    if (!q.length) return null;
+    const hitsOf = (pr) => pr.list.map((x) => {
+      if (!x.w.length) return null;
+      const m = x.w.filter((w) => q.some((v) => same(w, v))).length;
+      const exact = fq.includes(` ${x.f} `), full = exact || m === x.w.length, sc = full ? x.w.length + 1 : x.w.length > 1 ? m * 0.6 : 0;
+      return sc ? { sc, t: x.t, full, exact: exact ? x.f.length : 0, gen: x.gen } : null;
+    }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+    // A phrase typed as written decides, the longest one ("İstanbul Bosphorus" over "İstanbul", "serin odunsu" over "odunsu");
+    // otherwise a clear lead with at least one whole phrase behind it, since partial overlaps alone never decide.
+    const decide = (hits) => {
+      const sc = PROF.map((pr, i) => ({ pr, hits: hits[i], sc: hits[i].reduce((a, h) => a + h.sc, 0), full: hits[i].some((h) => h.full), exact: Math.max(0, ...hits[i].map((h) => h.exact)) }));
+      const [x1, x2] = [...sc].sort((a, b) => b.exact - a.exact), [a, b] = [...sc].sort((a, b) => b.sc - a.sc);
+      return x1 && x1.exact > (x2 ? x2.exact : 0) ? x1 : a && a.full && a.sc >= 2 * (b ? b.sc : 0) ? a : null;
+    };
+    const all = PROF.map(hitsOf);
+    // The sheet's "Genel arama" rows ("gül", "amber") only lean towards a scent: soft, so the quiz and other scents stay in play.
+    const strong = decide(all.map((h) => h.filter((x) => !x.gen))), win = strong || decide(all);
+    return win ? { id: win.pr.id, name: win.pr.name, blurb: win.pr.blurb, line: win.pr.line, soft: !strong, hits: win.hits.slice(0, 3).map((h) => h.t) } : null;
+  }
+
+  const led = (s) => s.vibe && !s.vibe.soft; // a described scent leads the results and skips the quiz
+
   function read(raw) {
     const t = ' ' + low(raw).replace(/[’']/g, '') + ' ';
-    const s = { fam: [], exclFam: [], char: [], budget: null, skip: [] };
+    const size = t.match(/(?<!\d)(12|50|125)\s*ml/);
+    const s = { fam: [], exclFam: [], char: [], budget: null, skip: [], vibe: vibe(raw), size: size && size[1], extrait: /extrait/.test(t) };
     SINGLE.forEach((k) => { s[k] = null; });
     const bin = t.match(/(?<![a-z\d])(\d+(?:[.,]\d)?)\s*bin/);
     const num = t.match(/(?<![a-z\d.])(\d{1,3}(?:\.\d{3})+|\d{3,6})(?![\d.])\s*(?:tl|₺|lira)?\s*(?:[a-zı]{0,4}\s*)?(altı|altında|kadar|tl|₺|lira)/);
@@ -69,6 +110,18 @@
       if (s.budget && p.price > s.budget) return null;
       if (s.exclFam.some((v) => match(p, F('fam:' + v)))) return null;
       for (const k of ['type', 'g']) if (s[k] && !match(p, F(k + ':' + s[k]))) return null;
+      // The profile's scent first, its 50 and 125 ml Eau de Parfums ahead (the sheet's SKUs); a size or Extrait asked for wins.
+      const v = s.vibe && s.vibe.line.test(p.name), mini = /\b12 ?ml/i.test(p.name);
+      if (v) why.push(`“${s.vibe.hits[0]}” → ${s.vibe.name}`);
+      if (v && s.vibe.soft) sc += 2;
+      else if (v) {
+        sc += 10;
+        if (/Eau de Parfum/.test(p.name) && !mini) sc += 3;
+        if (mini && !s.size) sc -= 2;
+        if (/extrait/i.test(p.name) && !s.extrait) sc -= 1;
+      }
+      if (s.size && new RegExp(`(?<!\\d)${s.size} ?ml`, 'i').test(p.name)) sc += 4;
+      if (s.extrait && /extrait/i.test(p.name)) sc += 4;
       for (const k of MULTI) {
         if (!s[k].length) continue;
         const hit = s[k].find((v) => match(p, F(k + ':' + v)));
@@ -95,6 +148,8 @@
     SINGLE.forEach((k) => { if (s[k]) c.push([k, LABEL[k + ':' + s[k]]]); });
     MULTI.forEach((k) => s[k].forEach((v) => c.push([k + ':' + v, LABEL[k + ':' + v]])));
     s.exclFam.forEach((v) => c.push(['excl:' + v, LABEL['fam:' + v] + ' olmasın']));
+    if (s.vibe) c.push(['vibe', `${s.vibe.name} · ${s.vibe.hits[0]}`]);
+    if (s.size) c.push(['size', s.size + ' ml']);
     if (s.budget) c.push(['budget', '≤ ' + tl(s.budget)]);
     return c;
   }
@@ -115,7 +170,8 @@
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
     bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 7h14l-1 14H6z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>',
   };
-  const EXAMPLES = ['Anneme doğum günü hediyesi, çiçeksi bir parfüm', 'Kendime odunsu, kalıcı bir erkek parfümü', 'Evim için sıcak, baharatlı bir koku', 'Yaz için tropikal bir saç ve vücut misti', 'Babama 5.000 TL altı hediye seti'];
+  const EXAMPLES = ['Otel kokusu gibi güçlü bir koku', 'Denizden yeni çıkmış gibi ferah bir parfüm', 'Şömine başında bir kış akşamı', 'Anneme doğum günü hediyesi, çiçeksi bir parfüm',
+    'Kendime odunsu, kalıcı bir erkek parfümü', 'Evim için sıcak, baharatlı bir koku', 'Yaz için tropikal bir saç ve vücut misti', 'Babama 5.000 TL altı hediye seti'];
   const MAX_Q = 4; // guided, but never an interrogation
   const FILTERS = ['Kategori', 'Koleksiyon', 'Koku Ailesi', 'Cinsiyet', 'Fiyat Aralığı'];
 
@@ -182,6 +238,7 @@
 
   // Strict matches first; with fewer than three, the closest products instead.
   function matches(s) {
+    if (led(s)) return { res: rank(s, true), relaxed: false }; // the profile leads; the other details only reorder
     const res = rank(s);
     if (res.length < 3) { const r2 = rank(s, true); if (r2.length > res.length) return { res: r2, relaxed: true }; }
     return { res, relaxed: false };
@@ -213,7 +270,8 @@
     ['fam', 'exclFam', 'char', 'skip'].forEach((k) => { s[k] = [...new Set([...s[k], ...m[k]])]; });
     s.fam = s.fam.filter((c) => !m.exclFam.includes(c));
     s.exclFam = s.exclFam.filter((c) => !m.fam.includes(c));
-    [...SINGLE, 'budget'].forEach((k) => { if (m[k]) s[k] = m[k]; });
+    [...SINGLE, 'budget', 'size', 'extrait'].forEach((k) => { if (m[k]) s[k] = m[k]; });
+    if (m.vibe && !(led(s) && m.vibe.soft)) s.vibe = m.vibe; // a passing "gül" doesn't undo a described scent
   }
 
   // ---------- Atelier Rebul'e Sor: the search box turned into a short conversation ----------
@@ -248,7 +306,7 @@
 
   function greet() {
     queue(() => bot(async (bb) => {
-      await say(bb, 'Kendin için mi, bir hediye mi? Parfüm, ev kokusu ya da mist; sevdiğin kokuları ve bütçeni kendi cümlelerinle anlat. Atelier Rebul kokularından senin için seçeyim.');
+      await say(bb, 'Kendin için mi, bir hediye mi? Parfüm, ev kokusu ya da mist; sevdiğin kokuları, bütçeni ya da aklındaki bir yeri, anı, hissi kendi cümlelerinle anlat: “otel kokusu gibi”, “denizden yeni çıkmış gibi”. Atelier Rebul kokularından senin için seçeyim.');
       setQR(EXAMPLES.slice(0, 4));
     }));
   }
@@ -279,7 +337,9 @@
         await bot((bb) => say(bb, 'Bunu anlayamadım. Kimin için olduğunu, bir ürün türü, sevdiğin kokuları ya da bütçeni yazabilirsin; örneğin “5.000 TL altı”.'));
         return;
       }
-      if (got.length) await bot((bb) => say(bb, `Anladım: ${got.map(lower).join(', ')}.`));
+      if (led(m)) await bot((bb) => say(bb, `Aramanı ${m.vibe.hits.map((h) => `“${h}”`).join(', ')} ifadelerine yakın buldum; bunlar ${m.vibe.name} kokusunu anlatıyor. ${m.vibe.blurb}`));
+      const rest = got.filter(([k]) => k !== 'vibe' || !led(m));
+      if (rest.length) await bot((bb) => say(bb, `${led(m) ? 'Ayrıca' : 'Anladım'}: ${rest.map(lower).join(', ')}.`));
       await next();
     });
   }
@@ -290,7 +350,7 @@
     closeCards();
     const gap = pending(S.s);
     const n = rank(S.s).length;
-    if (!gap.length || S.asked >= MAX_Q || n <= 3) { S.current = null; return results(); }
+    if (led(S.s) || !gap.length || S.asked >= MAX_Q || n <= 3) { S.current = null; return results(); } // a described scent needs no quiz
     const q = gap[0], total = Math.min(S.asked + gap.length, MAX_Q), prev = S.n;
     S.asked++; S.current = q.key; S.n = n;
     renderGrid();
@@ -338,8 +398,11 @@
   async function results() {
     closeCards();
     const { res, relaxed } = renderGrid();
+    const vib = led(S.s) && res[0] && S.s.vibe.line.test(res[0].p.name);
     await bot(async (bb) => {
       await say(bb, !res.length ? 'Bunların hepsine uyan bir ürün yok. Yukarıdan bir detayı kaldır, tekrar bakayım.'
+        : vib ? `${S.s.vibe.name} kokusundan en iyi ${Math.min(3, res.length)} önerim:`
+        : led(S.s) ? `${S.s.vibe.name} kokusu bu seçimde yok; en yakınları şunlar:`
         : relaxed ? 'Hepsine tam uyan ürün yok; en yakınları şunlar:'
         : `${res.length} ürün arasından en iyi ${Math.min(3, res.length)} önerim${S.s.budget ? ` (${tl(S.s.budget)} altı)` : ''}:`);
       if (res.length) bb.insertAdjacentHTML('beforeend', rows(res.slice(0, 3)) + '<button type="button" class="ak-all" data-all>Hepsini gör, sana göre sıralı</button>');
@@ -352,7 +415,7 @@
   function view() {
     $('#ak').hidden = !AI;
     $('#classic').hidden = AI;
-    input.placeholder = AI ? 'Atelier Rebul\'e sor: “anneme çiçeksi bir parfüm”' : 'Ara';
+    input.placeholder = AI ? 'Atelier Rebul\'e sor: “otel kokusu gibi güçlü bir koku”' : 'Ara';
   }
   function open(q) {
     sheet.hidden = dim.hidden = false;
@@ -396,7 +459,7 @@
     if (e.target.closest('[data-classic]')) { close(); return S.last ? renderClassic(S.last) : renderAll(); }
   });
 
-  window.__as = { read, rank, nextQuestion, merge };
+  window.__as = { read, rank, nextQuestion, merge, vibe, matches };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) open(q0);
