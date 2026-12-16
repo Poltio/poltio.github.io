@@ -309,7 +309,7 @@
 
   function greet() {
     queue(() => bot(async (bb) => {
-      await say(bb, 'Kendin için mi, bir hediye mi? Parfüm, ev kokusu ya da mist; sevdiğin kokuları, bütçeni ya da aklındaki bir yeri, anı, hissi kendi cümlelerinle anlat: “otel kokusu gibi”, “denizden yeni çıkmış gibi”. Atelier Rebul kokularından senin için seçeyim.');
+      await say(bb, 'Nasıl bir koku arıyorsun? Kendi cümlelerinle anlat ya da bir örnek seç.');
       setQR(EXAMPLES.slice(0, 4));
     }));
   }
@@ -335,6 +335,8 @@
       merge(S.s, m);
       const got = chips(S.s).filter(([, l]) => !before.includes(l));
       S.last = text;
+      // A typed reply answers the open question, even when it lands on another field ("odunsu kokuları sever" → koku ailesi).
+      if (got.length && S.current && !S.s.skip.includes(S.current)) S.s.skip.push(S.current);
       renderChips();
       if (!got.length && !m.skip.length && thread.querySelector('.qcard')) {
         await bot((bb) => say(bb, 'Bunu anlayamadım. Kimin için olduğunu, bir ürün türü, sevdiğin kokuları ya da bütçeni yazabilirsin; örneğin “5.000 TL altı”.'));
@@ -352,7 +354,7 @@
   async function next() {
     closeCards();
     const gap = pending(S.s);
-    const n = rank(S.s).length;
+    const list = rank(S.s), n = list.length;
     if (led(S.s) || !gap.length || S.asked >= MAX_Q || n <= 3) { S.current = null; return results(); } // a described scent needs no quiz
     const q = gap[0], total = Math.min(S.asked + gap.length, MAX_Q), prev = S.n;
     S.asked++; S.current = q.key; S.n = n;
@@ -360,6 +362,7 @@
     await bot(async (bb) => {
       await say(bb, S.asked === 1 ? `${P.length} üründen ${n} tanesi uygun. Birkaç kısa soruyla daraltayım:`
         : n < prev ? `${n} ürüne indi. Sıradaki:` : 'Tamam. Sıradaki:');
+      bb.insertAdjacentHTML('beforeend', strip(list, n));
       bb.append(card(q, total));
     });
     setQR(['Bu soruyu atla', 'Sonuçları göster', 'Baştan başla']);
@@ -396,6 +399,11 @@
       <span class="ak-why">${esc(whyText(x))}</span>
       ${x.p.notes ? `<span class="ak-notes">${esc(x.p.notes)}</span>` : ''}
       <span class="ak-price">${price(x.p)}</span></a>`).join('')}</div>`;
+
+  // The shortlist so far, small, between the questions: the shopper sees the products narrow, not just a count.
+  const strip = (list, n) => `<div class="ak-strip">${list.slice(0, 6).map((x) => `
+    <a class="ak-mini" href="${url(x.p)}" target="_blank" rel="noopener" title="${esc(x.p.name)}"><img src="${esc(x.p.img)}" alt=""><span>${esc(x.p.name)}</span><b>${tl(x.p.price)}</b></a>`).join('')}
+    ${n > 6 ? `<span class="ak-more">+${n - 6}</span>` : ''}</div>`;
 
   const closeCards = () => thread.querySelectorAll('.qcard [data-on]').forEach((x) => { x.disabled = true; });
   async function results() {

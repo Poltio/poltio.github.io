@@ -113,6 +113,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .q-dots { display: flex; gap: 4px; }
 .q-dots i { width: 22px; height: 3px; border-radius: 2px; background: #ddd; }
 .q-dots i.on { background: var(--or); }
+.ak-strip { display: flex; gap: 8px; overflow-x: auto; max-width: 620px; margin: 8px 0 12px; padding-bottom: 4px; }
+.ak-mini { flex: 0 0 84px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.3; color: inherit; text-decoration: none; }
+.ak-mini img { width: 84px; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.ak-mini span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ak-more { flex: 0 0 84px; height: 84px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--mut); font-size: 13px; }
 .ak-prods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 620px; }
 .ak-pr { text-decoration: none; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .ak-img { position: relative; display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
