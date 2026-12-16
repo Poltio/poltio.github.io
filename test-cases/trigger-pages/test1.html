@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../sdk-host.js"></script>
     <title>Test Page 1</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,7 +37,7 @@
       })(
         window,
         document,
-        'https://sdk-stage.poltio.com',
+        (window.POLTIO_SDK_HOST || 'https://sdk-stage.poltio.com'),
         'poltio.js',
         '5431023',
         '',

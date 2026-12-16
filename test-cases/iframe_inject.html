@@ -1,5 +1,6 @@
 <html>
   <head>
+    <script src="sdk-host.js"></script>
     <meta charset="utf-8" />
     <meta
       name="viewport"
@@ -43,7 +44,7 @@
       })(
         window,
         document,
-        'https://sdk-stage.poltio.com',
+        (window.POLTIO_SDK_HOST || 'https://sdk-stage.poltio.com'),
         'poltio.js',
         '5431023',
         '1234',
