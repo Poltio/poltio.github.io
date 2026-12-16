@@ -374,10 +374,11 @@
   }
 
   // The total can grow as answers open the content's branches, so the card shows only the step it is on.
+  // Smaller than the shortlist above it, with text answers only: the content's answer photos show products too.
   function card(q, total) {
     const c = div('qcard', `${total ? `<div class="q-prog"><span>Soru ${S.asked}</span></div>` : ''}
       <h3>${esc(q.title)}</h3>
-      <div class="q-ans${q.answers[0][3] ? ' pics' : ''}">${q.answers.map(([, l, k, pic]) => `<button type="button" data-on="${k}">${pic ? `<img src="${FLOW.img}${pic}" alt="">` : ''}<span>${esc(l)}</span></button>`).join('')}</div>
+      <div class="q-ans">${q.answers.map(([, l, k]) => `<button type="button" data-on="${k}"><span>${esc(l)}</span></button>`).join('')}</div>
       <small>ya da aşağıya kendi cevabını yaz · <a href="${FLOW.url}" target="_blank" rel="noopener">${esc(FLOW.title)} Poltio'da ↗</a></small>`);
     c.addEventListener('click', (e) => {
       const b = e.target.closest('[data-on]');

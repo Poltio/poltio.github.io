@@ -55,15 +55,13 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .empty { grid-column: 1 / -1; color: var(--mut); padding: 40px 0; }
 
 /* Poltio question card inside the chat */
-.qcard { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-radius: 10px; background: linear-gradient(140deg, #f6f1ff, #fff3ec); }
-.qcard h3 { margin: 0; font-size: 19px; font-weight: 600; }
-.q-ans { display: flex; flex-wrap: wrap; gap: 8px; }
-.q-ans button { position: relative; border: 1px solid #cfcfcf; border-radius: 6px; background: #fff; padding: 10px 18px; font-size: 14px; font-weight: 500; display: flex; gap: 8px; align-items: center; }
+.qcard { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border-radius: 8px; background: #f8f6f4; max-width: 620px; }
+.qcard h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.q-ans { display: flex; flex-wrap: wrap; gap: 6px; }
+.q-ans button { position: relative; border: 1px solid #cfcfcf; border-radius: 999px; background: #fff; padding: 6px 12px; font-size: 13px; font-weight: 500; display: flex; gap: 8px; align-items: center; }
 .q-ans button:hover, .q-ans button.on { border-color: var(--or); color: var(--or); }
-.q-ans.pics button { flex-direction: column; padding: 0 0 8px; width: 112px; gap: 6px; overflow: hidden; }
-.q-ans.pics img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .q-ans button.on { box-shadow: 0 0 0 1px var(--or); }
-.qcard small { color: var(--mut); }
+.qcard small { color: var(--mut); font-size: 11px; }
 .qcard small a { color: inherit; }
 
 /* AI bar above the grid */
@@ -114,10 +112,10 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .q-dots i { width: 22px; height: 3px; border-radius: 2px; background: #ddd; }
 .q-dots i.on { background: var(--or); }
 .ak-strip { display: flex; gap: 8px; overflow-x: auto; max-width: 620px; margin: 8px 0 12px; padding-bottom: 4px; }
-.ak-mini { flex: 0 0 84px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.3; color: inherit; text-decoration: none; }
-.ak-mini img { width: 84px; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.ak-mini { flex: 0 0 108px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.3; color: inherit; text-decoration: none; }
+.ak-mini img { width: 108px; aspect-ratio: 1; object-fit: contain; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .ak-mini span { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.ak-more { flex: 0 0 84px; height: 84px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--mut); font-size: 13px; }
+.ak-more { flex: 0 0 108px; height: 108px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--mut); font-size: 13px; }
 .ak-prods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 620px; }
 .ak-pr { text-decoration: none; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
 .ak-img { position: relative; display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -142,9 +140,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .q-ans button:disabled:not(.on) { opacity: .5; }
 .q-ans button:disabled:not(.on):hover { border-color: #cfcfcf; color: inherit; }
 
-@media (max-width: 640px) { .sp-form input { font-size: 16px; } .ai-l { width: 100%; } .q-ans.pics button { width: calc(33% - 6px); } .me { max-width: 90%; } .ak-prods { gap: 8px; } }
+@media (max-width: 640px) { .sp-form input { font-size: 16px; } .ai-l { width: 100%; } .me { max-width: 90%; } .ak-prods { gap: 8px; } }
 
 .rb-foot { border-top: 1px solid var(--line); color: var(--mut); font-size: 12px; padding: 20px 28px 40px; }
 @media (prefers-reduced-motion: reduce) { .tile, .sp-sheet { animation: none; } .dots i { animation: none; opacity: .6; } }
 .ak-notes { color: var(--mut); font-size: 11px; }
-.q-ans.pics img { object-fit: contain; background: #faf7f5; }
