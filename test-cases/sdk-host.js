@@ -12,25 +12,23 @@
   window.POLTIO_SDK_HOST = host;
   if (host === DEFAULT) return;
 
-  document.addEventListener(
-    'click',
-    function (e) {
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a || a.origin !== location.origin) return;
-      if (a.getAttribute('href').charAt(0) === '#') return;
-      var u = new URL(a.href);
-      u.searchParams.set('sdk', host);
-      a.href = u.href;
-    },
-    true
-  );
+  function keepSdk(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.origin !== location.origin) return;
+    if (a.getAttribute('href').charAt(0) === '#') return;
+    var u = new URL(a.href);
+    u.searchParams.set('sdk', host);
+    a.href = u.href;
+  }
+  document.addEventListener('click', keepSdk, true);
+  document.addEventListener('auxclick', keepSdk, true);
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('script[data-sdk-path]').forEach(function (old) {
     var s = document.createElement('script');
     for (var i = 0; i < old.attributes.length; i++) {
-      var attr = old.attributes[i];
+    var attr = old.attributes[i];
       if (attr.name !== 'data-sdk-path') s.setAttribute(attr.name, attr.value);
     }
     s.src = window.POLTIO_SDK_HOST + old.getAttribute('data-sdk-path');
