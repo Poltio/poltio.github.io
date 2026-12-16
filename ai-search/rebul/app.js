@@ -206,7 +206,7 @@
     <main class="rb-main">
       <p class="rb-crumb">Anasayfa / <b>Parfüm ve Ev Kokuları</b></p>
       <div class="rb-title"><h1>Parfüm ve Ev Kokuları</h1><span id="count"></span></div>
-      <button type="button" class="ask" id="ask">${SPARK}<span>Yapay zekâya sor: “${EXAMPLES[0]}”</span><b>Dene</b></button>
+      <button type="button" class="ask" id="ask">${SPARK}<span>Yapay zekâya sor: ne aradığını kendi cümlelerinle anlat</span><b>Sor</b></button>
       <div class="rb-bar">${FILTERS.map((f) => `<span>${f}</span>`).join('')}<span class="sort">Önerilen</span></div>
       <div class="ai-bar" id="ai" hidden></div>
       <div class="grid" id="grid"></div>
@@ -431,7 +431,7 @@
   const close = () => { sheet.hidden = dim.hidden = true; };
 
   $('#open-search').onclick = () => open();
-  $('#ask').onclick = () => open(EXAMPLES[0]);
+  $('#ask').onclick = () => open(); // an empty chat; the examples are chips the shopper may pick
   $('#sp-close').onclick = close;
   dim.onclick = close;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
