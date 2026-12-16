@@ -115,6 +115,7 @@ input[type=range]{width:100%;accent-color:var(--black);height:44px}
 .meal .t{flex:1}.meal em{font-style:normal;font-size:12.5px;color:var(--limeInk);font-weight:500}
 .meal b{display:block;font-weight:500;line-height:1.25}.meal small{color:var(--mute);font-size:13px}
 .meal.guest em{color:var(--amberInk)}
+.dfit{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.dfit i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--limeSoft);color:var(--limeInk)}.dfit i.alt{background:var(--amber);color:var(--amberInk)}
 .fb{display:flex;gap:6px;flex:none}
 .fb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute)}
 .fb button.on{background:var(--lime);border-color:var(--lime);color:#111}
@@ -195,7 +196,7 @@ const LOGO='https://www.macrocenter.com.tr/assets/images/macro-center-logo.svg';
 const DAYS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],DAYL=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const MEALS=[{k:'kah',n:'Kahvaltı',s:'Hızlı ve tekrar edilebilir',e:'🍳',c:'#f6e3b4'},{k:'ogl',n:'Öğle yemeği',s:'Artanlar değerlendirilir',e:'🥗',c:'#d9ecc9'},{k:'aks',n:'Akşam yemeği',s:'Günün ana sofrası',e:'🍲',c:'#f3cdb9'},{k:'ara',n:'Ara öğün',s:'İsteğe bağlı atıştırmalık',e:'🍓',c:'#f5d3dc'}];
 const STYLES=[['dengeli','Dengeli','Her şeyden biraz','🥘'],['pratik','Pratik','20 dakikada sofrada','⏱️'],['sef','Şef işi','Zahmetli ama değer','👨‍🍳'],['klasik','Ev klasikleri','Türk mutfağından','🫕'],['dunya','Dünya mutfağı','İtalyan, Akdeniz, Asya','🍝'],['hafif','Hafif ve taze','Sebze ağırlıklı','🥗']];
-const DIETS=[['yok','Kısıtlama yok','🍽️'],['veg','Vejetaryen','🥕'],['vegan','Vegan','🌱'],['pesc','Pesketaryen','🐟'],['lc','Düşük karbonhidrat','🥑'],['gf','Glutensiz','🌾']];
+const DIETS=[['veg','Vejetaryen','🥕'],['vegan','Vegan','🌱'],['pesc','Pesketaryen','🐟'],['lc','Düşük karbonhidrat','🥑'],['gf','Glutensiz','🌾']];
 const ALLER=[['sut','Süt ürünleri','🥛'],['yumurta','Yumurta','🥚'],['gluten','Gluten','🌾'],['kuruyemis','Kuruyemiş','🌰'],['kabuklu','Kabuklu deniz','🦐'],['balik','Balık','🐟']];
 const DISLIKE=['Mantar','Karides','Kuzu','Balık','Patlıcan','Kişniş','Zeytin','Brokoli','Ciğer','Ispanak','Biber','Acı','Sarımsak','Nohut','Kereviz'];
 const OCC=[['aksam','Akşam yemeği','Başlangıçtan tatlıya','🍷'],['meze','Meze ve sohbet','Paylaşımlık tabaklar','🫒'],['kahvalti','Kahvaltı daveti','Hafta sonu sofrası','🥐'],['kutlama','Kutlama','Doğum günü, yıldönümü','🥂']];
@@ -253,9 +254,10 @@ const I={
  som:['Norveç somonu','Balık','🐟','800 g',balik(749)],kar:['Karides','Balık','🦐','400 g',balik(379)],lev:['Levrek fileto','Balık','🐟','400 g',balik(339)]};
 // recipe: name, emoji, plate color, slot, price/serving, minutes, kcal, tags, allergens, dislike words, ingredient keys, macros
 const R=[
- ['Menemen','🍳','#f6e3b4','kah',38,15,320,'veg gf klasik pratik',['yumurta'],['Biber'],'yum dom bib ekm',[18,14,20]],
+ ['Menemen','🍳','#f6e3b4','kah',38,15,320,'veg gf klasik pratik',['yumurta'],['Biber'],'yum dom bib sog',[18,14,20]],
+ ['Avokadolu yeşillik tabağı','🥑','#d9ecc9','kah',44,10,330,'veg vegan gf hafif pratik',[],[],'avo dom rok lim',[6,14,26]],
  ['Avokadolu yumurtalı tost','🥑','#d9ecc9','kah',54,10,410,'veg dunya pratik',['yumurta','gluten'],[],'avo yum ekm lim',[17,32,24]],
- ['Çilekli yulaf kasesi','🥣','#f5d3dc','kah',32,8,350,'veg vegan hafif pratik',['gluten'],[],'cil sut bal',[11,58,8]],
+ ['Çilekli yulaf kasesi','🥣','#f5d3dc','kah',32,8,350,'veg hafif pratik',['gluten','sut'],[],'cil sut bal',[11,58,8]],
  ['Ispanaklı fırın omlet','🧀','#fff1c9','kah',41,18,380,'veg gf lc klasik',['yumurta','sut'],['Ispanak'],'yum pey isp sog',[26,6,27]],
  ['Mercimek çorbası','🍲','#f3cdb9','ogl',22,30,290,'veg vegan gf klasik',[],[],'mer sog hav zey',[16,42,7]],
  ['Tavuklu sezar salata','🥗','#d9ecc9','ogl',72,20,430,'lc dunya pratik',['sut','gluten','yumurta'],[],'tav mar par ekm',[38,16,22]],
@@ -300,20 +302,26 @@ const steps=r=>{const a=r.ing.map(k=>ingName(k).toLocaleLowerCase('tr'));return[
  `${Math.max(5,Math.round(r.t/2))} dakika daha pişirin; kıvam ve renk aldığında ateşten alın.`,
  `Sıcak servis edin. Artanlar buzdolabında 2 gün saklanabilir.`]};
 
-const S={path:null,step:0,ad:2,kid:1,guests:6,occ:'aksam',meals:new Set(),days:new Set([0,1,2,3,4]),style:'dengeli',gday:null,diet:'yok',al:new Set(),dl:new Set(),spec:new Set(),pan:new Set(),ptab:'all',q:'',budget:null,tmeal:'aks',time:30,
+const S={path:null,step:0,ad:2,kid:1,guests:6,occ:'aksam',meals:new Set(),days:new Set([0,1,2,3,4]),style:'dengeli',gday:null,diet:new Set(),al:new Set(),dl:new Set(),spec:new Set(),pan:new Set(),ptab:'all',q:'',budget:null,tmeal:'aks',time:30,
  swaps:{},liked:new Set(),brand:{},done:new Set(),view:'flow',recipe:null,tab:'ing',saved:new Set(),cooked:new Set(),pick:0};
 
 const FLOWS={week:['intro','path','people','meals','days','style','diet','allergy','dislike','special','pantry','budget','load'],
- guest:['intro','path','guests','occasion','style','allergy','dislike','special','budget','load'],
+ guest:['intro','path','guests','occasion','style','diet','allergy','dislike','special','budget','load'],
  today:['intro','path','todaymeal','people','time','pantry','load']};
 const flow=()=>FLOWS[S.path||'week'].slice(0,S.path?99:2);
 const serv=()=>S.ad+S.kid*.6;
 const ok=r=>!r.al.some(a=>S.al.has(a))&&!r.dl.some(w=>S.dl.has(w));
-function dietOk(r){const d={veg:['veg','vegan'],vegan:['vegan'],pesc:['veg','vegan','pesc'],lc:['lc'],gf:['gf']}[S.diet];return!d||r.tags.some(t=>d.includes(t))}
+const FIT={veg:['veg','vegan'],vegan:['vegan'],pesc:['veg','vegan','pesc'],lc:['lc'],gf:['gf']};
+const fits=(r,x)=>FIT[x].some(t=>r.tags.includes(t));
+const dietOk=r=>[...S.diet].every(x=>fits(r,x));
+const dname=x=>DIETS.find(d=>d[0]===x)[1];
+function alts(r){if(S.path==='today')return[];return[...S.diet].filter(x=>!fits(r,x)).map(x=>({x,r:R.find(a=>a.m===r.m&&fits(a,x)&&ok(a))})).filter(a=>a.r)}
 function pool(slot,extra=()=>true){
-  let p=R.filter(r=>r.m===slot&&extra(r));const f=p.filter(r=>ok(r)&&dietOk(r));p=f.length?f:p.filter(ok).length?p.filter(ok):p;
-  const pref=S.style==='pratik'?r=>r.t<=20:r=>r.tags.includes(S.style);
-  return[...p.filter(pref),...p.filter(r=>!pref(r))];
+  let p=R.filter(r=>r.m===slot&&extra(r));const base=p.filter(ok).length?p.filter(ok):p,f=base.filter(dietOk);
+  if(!f.length)return base.sort((a,b)=>[...S.diet].filter(x=>fits(b,x)).length-[...S.diet].filter(x=>fits(a,x)).length);
+  const pref=S.style==='pratik'?r=>r.t<=20:r=>r.tags.includes(S.style),fo=[...f.filter(pref),...f.filter(r=>!pref(r))];
+  const nfit=r=>[...S.diet].filter(x=>fits(r,x)).length,rest=base.filter(r=>!f.includes(r)).sort((a,b)=>nfit(b)-nfit(a));
+  return f.length>=3?fo:[...fo,...rest];
 }
 const pickFrom=(p,i,key)=>p[(i+(S.swaps[key]||0))%p.length];
 function makePlan(){
@@ -329,7 +337,8 @@ function makePlan(){
 const match=r=>r.ing.filter(k=>S.pan.has(ingName(k))).length/r.ing.length;
 function grocery(pl){
   const use=new Map();let home=0;
-  pl.forEach(x=>{if(S.path==='today'&&x!==pl[S.pick])return;x.r.ing.forEach(k=>{if(S.pan.has(ingName(k))){home++;return}use.set(k,(use.get(k)||0)+x.mult)})});
+  const add=(r,m)=>r.ing.forEach(k=>{if(S.pan.has(ingName(k))){home++;return}use.set(k,(use.get(k)||0)+m)});
+  pl.forEach(x=>{if(S.path==='today'&&x!==pl[S.pick])return;add(x.r,x.mult);alts(x.r).forEach(a=>add(a.r,1))});
   if(S.path!=='today')SPECIAL.filter(s=>S.spec.has(s[0])).forEach(s=>s[4].forEach(k=>use.set(k,(use.get(k)||0)+3)));
   const items=[...use].map(([k,w])=>{const[n,aisle,e,amt,opts]=I[k];const qty=Math.max(1,Math.min(4,Math.ceil(w/4)));
     const def=S.spec.has('organik')&&aisle==='Manav'?1:0,o=opts[Math.min(S.brand[k]??def,opts.length-1)];
@@ -357,7 +366,7 @@ const SCR={
  meals:{t:'Hangi öğünleri planlayalım?',s:'Her hafta planlamak istediklerinizi seçin.',hint:'Birden fazla seçebilirsiniz',h:()=>`<div class="rows">${MEALS.map(m=>`<button class="row${S.meals.has(m.k)?' on':''}" data-act="tog" data-set="meals" data-v="${m.k}">${plate(m.e,m.c)}<span class="t"><b>${m.n}</b><small>${m.s}</small></span><span class="ck"></span></button>`).join('')}</div>`,ok:()=>S.meals.size,cnt:()=>S.meals.size},
  days:{t:'Hangi günler yemek yapıyorsunuz?',s:'Yalnızca seçtiğiniz günleri planlarız.',h:()=>`<div class="days">${DAYS.map((d,i)=>`<button class="day${S.days.has(i)?' on':''}" data-act="tog" data-set="days" data-v="${i}" aria-label="${DAYL[i]}" aria-pressed="${S.days.has(i)}">${d}<i></i></button>`).join('')}</div><p class="center">Bu hafta ${S.days.size} gün</p>`,ok:()=>S.days.size,cnt:()=>S.days.size},
  style:{t:'Nasıl yemekler istersiniz?',s:'Varsayılan dengeli; dilerseniz değiştirin.',h:()=>`<div class="grid">${STYLES.map(([k,n,s,e])=>tile(S.style===k,'one',k,e,n,s,'style')).join('')}</div>`+(S.path==='week'?`<p class="sect">Bu hafta misafir gelecek mi?</p><div class="chips"><button class="chip${S.gday==null?' on':''}" data-act="gday" data-v="">Gelmeyecek</button>${[...S.days].sort().map(d=>`<button class="chip${S.gday===d?' on':''}" data-act="gday" data-v="${d}">${DAYL[d]} akşamı</button>`).join('')}</div>${S.gday!=null?`<p class="center" style="text-align:left">${DAYL[S.gday]} akşamı için 4 kişilik misafir menüsü ekleriz.</p>`:''}`:''),ok:()=>1},
- diet:{t:'Nasıl besleniyorsunuz?',s:'Bir tane seçin.',h:()=>`<div class="grid g3">${DIETS.map(([k,n,e])=>tile(S.diet===k,'one',k,e,n,'','diet')).join('')}</div>`,ok:()=>1},
+ diet:{t:'Sofrada nasıl beslenenler var?',s:'Farklı beslenenler varsa hepsini seçin. Herkese uyan tarifleri öne alırız; olmazsa ayrı bir tabak öneririz.',hint:'Birden fazla seçebilirsiniz',h:()=>`<div class="grid g3">${tile(!S.diet.size,'nodiet','','🍽️','Herkes her şeyi yer')}${DIETS.map(([k,n,e])=>tile(S.diet.has(k),'tog',k,e,n,'','diet')).join('')}</div>`,cta:()=>S.diet.size?`Devam · ${S.diet.size} beslenme`:'Devam',ok:()=>1},
  allergy:{t:'Alerji var mı?',s:'Bunları içeren tarifleri hiç önermeyiz.',h:()=>`<div class="grid g3">${tile(!S.al.size,'noal','','✅','Alerji yok')}${ALLER.map(([k,n,e])=>tile(S.al.has(k),'tog',k,e,n,'','al')).join('')}</div>`,cta:()=>'Onayla ve devam et',ok:()=>1},
  dislike:{t:'Sevmedikleriniz?',s:'Bunları her menünün dışında tutarız.',h:()=>`<input class="search" id="q" type="search" placeholder="Malzeme arayın" value="${esc(S.q)}" autocomplete="off"><div class="chips" id="chips">${chipsHtml()}</div>`,cta:()=>S.dl.size?`Devam · ${S.dl.size} seçildi`:'Şimdilik geç',ok:()=>1},
  special:{t:'Sofranıza Macrocenter dokunuşu',s:'Macro Pick ve dünya mutfağından seçkiler listenize eklensin mi?',hint:'İsteğe bağlı, birden fazla seçebilirsiniz',h:()=>`<div class="grid">${SPECIAL.map(([k,n,s,e])=>tile(S.spec.has(k),'tog',k,e,n,s,'spec')).join('')}</div>`,cta:()=>S.spec.size?`Devam · ${S.spec.size} seçki`:'Şimdilik geç',ok:()=>1},
@@ -385,7 +394,7 @@ const loadHtml=()=>`<div class="load"><div class="orbit"><div class="ring">${['�
 
 function mealRow(x,i){
   const r=x.r,today=S.path==='today',sel=today&&S.pick===i;
-  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small></span></button>
+  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small>${S.diet.size&&!today?`<span class="dfit">${[...S.diet].filter(x=>fits(r,x)).map(x=>`<i>✓ ${dname(x)}</i>`).join('')}${alts(r).map(a=>`<i class="alt">${dname(a.x)} için: ${a.r.n}</i>`).join('')}</span>`:''}</span></button>
   <span class="fb">${today?`<button class="${sel?'on':''}" data-act="pick" data-v="${i}" aria-label="Bunu pişireceğim">${sel?'✓':'+'}</button>`:`<button class="${S.liked.has(r.id)?'on':''}" data-act="like" data-v="${r.id}" aria-label="Beğendim">${thumb()}</button><button data-act="swap" data-v="${x.key}" aria-label="Başka öneri">${swapIc}</button>`}</span></div>`;
 }
 function resultHtml(){
@@ -464,6 +473,7 @@ main.addEventListener('click',e=>{
   else if(a==='gday'){S.gday=v===''?null:+v;S.budget=null;soft();}
   else if(a==='cnt'){const[key,d]=v.split(':');S[key]=Math.max(key==='kid'?0:1,Math.min(20,S[key]+ +d));S.budget=null;soft();}
   else if(a==='noal'){S.al.clear();soft();}
+  else if(a==='nodiet'){S.diet.clear();S.budget=null;soft();}
   else if(a==='ptab'){S.ptab=v;soft();}
   else if(a==='go'){S.view=v;render();}
   else if(a==='rec'){S.recipe=+v;S.tab='ing';S.view='rec';render();}
