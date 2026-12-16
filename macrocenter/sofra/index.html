@@ -250,6 +250,7 @@ const I={
  isp:['Ispanak','Manav','🥬','1 kg',manav(45)],kiv:['Kivi','Manav','🥝','500 g',manav(55)],cev:['Ceviz içi','Kiler','🌰','200 g',[['Macro Pick','Ceviz içi 200 g',179]]],
  tav:['Tavuk göğsü','Kasap','🍗','1 kg',kasap(189)],bon:['Dana bonfile','Kasap','🥩','600 g',kasap(1089)],kuz:['Kuzu pirzola','Kasap','🍖','700 g',kasap(899)],
  kin:['Kuzu incik','Kasap','🍖','4 adet',kasap(1190)],but:['Bütün piliç','Kasap','🍗','1,4 kg',kasap(219)],kiy:['Dana kıyma','Kasap','🥩','500 g',kasap(399)],
+ pnc:['Pancar','Manav','🥗','1 kg',manav(39)],prt:['Portakal','Manav','🍊','1 kg',manav(45)],eng:['Enginar','Manav','🥬','4 adet',manav(129)],
  pas:['Pastırma','Şarküteri','🥓','100 g',[['Macro Pick','Kayseri pastırma 100 g',229]]],
  som:['Norveç somonu','Balık','🐟','800 g',balik(749)],kar:['Karides','Balık','🦐','400 g',balik(379)],lev:['Levrek fileto','Balık','🐟','400 g',balik(339)]};
 // recipe: name, emoji, plate color, slot, price/serving, minutes, kcal, tags, allergens, dislike words, ingredient keys, macros
@@ -291,7 +292,10 @@ const R=[
  ['Çılbır','🍳','#f6e3b4','g-kah',34,15,310,'veg gf kahvalti klasik',['yumurta','sut'],[],'yum yog sar',[18,6,22]],
  ['Simit, kaymak ve bal','🥯','#f6ebd2','g-kah',46,5,420,'veg kahvalti klasik',['gluten','sut'],[],'sim kay bal',[10,52,18]],
  ['Ispanaklı gözleme','🫓','#dfeec6','g-kah',39,25,360,'veg kahvalti klasik',['gluten','sut'],['Ispanak'],'yuf isp pey',[14,38,16]],
- ['Mevsim meyve tabağı','🍓','#f5d3dc','g-tat',42,10,160,'veg vegan gf kahvalti meze kutlama hafif',[],[],'cil kiv arm',[2,36,1]]
+ ['Mevsim meyve tabağı','🍓','#f5d3dc','g-tat',42,10,160,'veg vegan gf kahvalti meze kutlama hafif',[],[],'cil kiv arm',[2,36,1]],
+ ['Pancar, portakal ve roka','🥗','#f3d1dc','g-bas',42,15,180,'veg vegan gf aksam kutlama meze hafif',[],[],'pnc prt rok zey',[4,24,8]],
+ ['Zeytinyağlı enginar','🥬','#dfeec6','g-ara',64,40,210,'veg vegan gf aksam meze kutlama klasik',[],[],'eng lim hav zey',[5,22,10]],
+ ['Patlıcanlı nohut musakka','🍆','#e8d3e4','g-ana',58,50,460,'veg vegan gf aksam kutlama klasik',[],['Patlıcan','Nohut'],'pat2 nhm dom sog zey',[16,48,18]]
 ].map(([n,e,c,m,p,t,kc,tags,al,dl,ing,mac],i)=>({id:i,n,e,c,m,p,t,kc,tags:tags.split(' '),al,dl,ing:ing.split(' '),mac}));
 const COURSES=[['g-bas','Başlangıç',1],['g-mez','Meze',3],['g-kah','Kahvaltılık',3],['g-ara','Ara sıcak',1],['g-ana','Ana yemek',1],['g-sal','Salata',1],['g-tat','Tatlı',1]];
 const ingName=k=>I[k][0];
@@ -315,7 +319,7 @@ const FIT={veg:['veg','vegan'],vegan:['vegan'],pesc:['veg','vegan','pesc'],lc:['
 const fits=(r,x)=>FIT[x].some(t=>r.tags.includes(t));
 const dietOk=r=>[...S.diet].every(x=>fits(r,x));
 const dname=x=>DIETS.find(d=>d[0]===x)[1];
-function alts(r){if(S.path==='today')return[];return[...S.diet].filter(x=>!fits(r,x)).map(x=>({x,r:R.find(a=>a.m===r.m&&fits(a,x)&&ok(a))})).filter(a=>a.r)}
+function alts(r){if(S.path==='today')return[];return[...S.diet].filter(x=>!fits(r,x)).map(x=>({x,r:R.find(a=>a.m===r.m&&fits(a,x)&&ok(a))||(r.m.startsWith('g-')?R.find(a=>a.m.startsWith('g-')&&a.tags.includes(S.occ)&&fits(a,x)&&ok(a)):null)}))}
 function pool(slot,extra=()=>true){
   let p=R.filter(r=>r.m===slot&&extra(r));const base=p.filter(ok).length?p.filter(ok):p,f=base.filter(dietOk);
   if(!f.length)return base.sort((a,b)=>[...S.diet].filter(x=>fits(b,x)).length-[...S.diet].filter(x=>fits(a,x)).length);
@@ -338,7 +342,7 @@ const match=r=>r.ing.filter(k=>S.pan.has(ingName(k))).length/r.ing.length;
 function grocery(pl){
   const use=new Map();let home=0;
   const add=(r,m)=>r.ing.forEach(k=>{if(S.pan.has(ingName(k))){home++;return}use.set(k,(use.get(k)||0)+m)});
-  pl.forEach(x=>{if(S.path==='today'&&x!==pl[S.pick])return;add(x.r,x.mult);alts(x.r).forEach(a=>add(a.r,1))});
+  pl.forEach(x=>{if(S.path==='today'&&x!==pl[S.pick])return;add(x.r,x.mult);alts(x.r).forEach(a=>a.r&&add(a.r,1))});
   if(S.path!=='today')SPECIAL.filter(s=>S.spec.has(s[0])).forEach(s=>s[4].forEach(k=>use.set(k,(use.get(k)||0)+3)));
   const items=[...use].map(([k,w])=>{const[n,aisle,e,amt,opts]=I[k];const qty=Math.max(1,Math.min(4,Math.ceil(w/4)));
     const def=S.spec.has('organik')&&aisle==='Manav'?1:0,o=opts[Math.min(S.brand[k]??def,opts.length-1)];
@@ -394,7 +398,7 @@ const loadHtml=()=>`<div class="load"><div class="orbit"><div class="ring">${['�
 
 function mealRow(x,i){
   const r=x.r,today=S.path==='today',sel=today&&S.pick===i;
-  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small>${S.diet.size&&!today?`<span class="dfit">${[...S.diet].filter(x=>fits(r,x)).map(x=>`<i>✓ ${dname(x)}</i>`).join('')}${alts(r).map(a=>`<i class="alt">${dname(a.x)} için: ${a.r.n}</i>`).join('')}</span>`:''}</span></button>
+  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small>${S.diet.size&&!today?`<span class="dfit">${[...S.diet].filter(x=>fits(r,x)).map(x=>`<i>✓ ${dname(x)}</i>`).join('')}${alts(r).map(a=>`<i class="alt">${dname(a.x)} için: ${a.r?a.r.n:'uygun seçenek yok'}</i>`).join('')}</span>`:''}</span></button>
   <span class="fb">${today?`<button class="${sel?'on':''}" data-act="pick" data-v="${i}" aria-label="Bunu pişireceğim">${sel?'✓':'+'}</button>`:`<button class="${S.liked.has(r.id)?'on':''}" data-act="like" data-v="${r.id}" aria-label="Beğendim">${thumb()}</button><button data-act="swap" data-v="${x.key}" aria-label="Başka öneri">${swapIc}</button>`}</span></div>`;
 }
 function resultHtml(){
