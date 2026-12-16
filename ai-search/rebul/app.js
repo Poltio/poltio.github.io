@@ -252,7 +252,7 @@
       <button type="button" id="ai-open">Sohbeti aç</button><button type="button" class="ai-x" id="ai-x">Temizle ×</button>`;
     $('#count').textContent = `${res.length} / ${P.length} ürün`;
     grid.innerHTML = res.slice(0, 40).map((x, i) => tile(x, i, i === 0 && !relaxed)).join('') || '<p class="empty">Uyan ürün yok. Sohbetten bir detayı kaldır.</p>';
-    $('#ai-x').onclick = () => { S = fresh(); renderChips(); thread.innerHTML = ''; setQR([]); renderAll(); };
+    $('#ai-x').onclick = reset;
     $('#ai-open').onclick = () => open();
     return { res, relaxed };
   }
@@ -304,6 +304,9 @@
     queue(async () => { await bot((bb) => say(bb, `“${l}” kaldırıldı. Şimdi uyanlar:`)); await results(); });
   }
 
+  // Start over: an empty chat and the full listing, with no ?q= left to replay on reload.
+  function reset() { S = fresh(); renderChips(); thread.innerHTML = ''; setQR([]); renderAll(); history.replaceState(null, '', location.pathname); }
+
   function greet() {
     queue(() => bot(async (bb) => {
       await say(bb, 'Kendin için mi, bir hediye mi? Parfüm, ev kokusu ya da mist; sevdiğin kokuları, bütçeni ya da aklındaki bir yeri, anı, hissi kendi cümlelerinle anlat: “otel kokusu gibi”, “denizden yeni çıkmış gibi”. Atelier Rebul kokularından senin için seçeyim.');
@@ -319,7 +322,7 @@
       const rq = refine && pending(S.s).find((q) => q.short === refine[1]);
       if (rq) return askOne(rq);
       if (text === 'Bu soruyu atla') { if (S.current) S.s.skip.push(S.current); return next(); }
-      if (/^(baştan|sıfırla|yeni arama)/.test(t)) { S = fresh(); renderChips(); renderAll(); await bot((bb) => say(bb, 'Baştan başlayalım. Ne arıyorsun?')); return setQR(EXAMPLES.slice(0, 4)); }
+      if (/^(baştan|sıfırla|yeni arama)/.test(t)) { reset(); await bot((bb) => say(bb, 'Baştan başlayalım. Ne arıyorsun?')); return setQR(EXAMPLES.slice(0, 4)); }
       if (/^sonuçları göster|^atla/.test(t)) return results();
       if (/daha (uygun|ucuz|hesaplı)/.test(t) && !/\d/.test(t)) {
         const top = matches(S.s).res[0];
@@ -462,5 +465,5 @@
   window.__as = { read, rank, nextQuestion, merge, vibe, matches };
   renderAll();
   const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) open(q0);
+  if (q0) { open(q0); history.replaceState(null, '', location.pathname); } // a reload starts fresh
 })();
