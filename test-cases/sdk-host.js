@@ -28,9 +28,10 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('script[data-sdk-path]').forEach(function (old) {
     var s = document.createElement('script');
     for (var i = 0; i < old.attributes.length; i++) {
-    var attr = old.attributes[i];
+      var attr = old.attributes[i];
       if (attr.name !== 'data-sdk-path') s.setAttribute(attr.name, attr.value);
     }
+    if (!s.id) s.id = 'poltiosdk';
     s.src = window.POLTIO_SDK_HOST + old.getAttribute('data-sdk-path');
     old.replaceWith(s);
   });
