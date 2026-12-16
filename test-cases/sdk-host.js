@@ -3,10 +3,12 @@
   var PREVIEW = /^https:\/\/[a-z0-9-]+---sdk-stage-734jdjokhq-ew\.a\.run\.app$/;
   var host = DEFAULT;
   var requested = new URLSearchParams(location.search).get('sdk');
-  try {
-    var origin = new URL(requested).origin;
-    if (PREVIEW.test(origin)) host = origin;
-  } catch (e) {}
+  if (requested) {
+    try {
+      var origin = new URL(requested).origin;
+      if (PREVIEW.test(origin)) host = origin;
+    } catch (e) {}
+  }
   window.POLTIO_SDK_HOST = host;
   if (host === DEFAULT) return;
 
@@ -15,6 +17,7 @@
     function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
       if (!a || a.origin !== location.origin) return;
+      if (a.getAttribute('href').charAt(0) === '#') return;
       var u = new URL(a.href);
       u.searchParams.set('sdk', host);
       a.href = u.href;
