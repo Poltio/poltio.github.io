@@ -311,7 +311,7 @@ const S={path:null,step:0,ad:2,kid:1,guests:6,occ:'aksam',meals:new Set(),days:n
 
 const FLOWS={week:['intro','path','people','meals','days','style','diet','allergy','dislike','special','pantry','budget','load'],
  guest:['intro','path','guests','occasion','style','diet','allergy','dislike','special','budget','load'],
- today:['intro','path','todaymeal','people','time','pantry','load']};
+ today:['intro','path','todaymeal','people','diet','time','pantry','load']};
 const flow=()=>FLOWS[S.path||'week'].slice(0,S.path?99:2);
 const serv=()=>S.ad+S.kid*.6;
 const ok=r=>!r.al.some(a=>S.al.has(a))&&!r.dl.some(w=>S.dl.has(w));
@@ -319,18 +319,21 @@ const FIT={veg:['veg','vegan'],vegan:['vegan'],pesc:['veg','vegan','pesc'],lc:['
 const fits=(r,x)=>FIT[x].some(t=>r.tags.includes(t));
 const dietOk=r=>[...S.diet].every(x=>fits(r,x));
 const dname=x=>DIETS.find(d=>d[0]===x)[1];
-function alts(r){if(S.path==='today')return[];return[...S.diet].filter(x=>!fits(r,x)).map(x=>({x,r:R.find(a=>a.m===r.m&&fits(a,x)&&ok(a))||(r.m.startsWith('g-')?R.find(a=>a.m.startsWith('g-')&&a.tags.includes(S.occ)&&fits(a,x)&&ok(a)):null)}))}
+const nfit=r=>[...S.diet].filter(x=>fits(r,x)).length;
+function alts(r){return[...S.diet].filter(x=>!fits(r,x)).map(x=>({x,r:R.find(a=>a.m===r.m&&fits(a,x)&&ok(a))||(r.m.startsWith('g-')?R.find(a=>a.m.startsWith('g-')&&a.tags.includes(S.occ)&&fits(a,x)&&ok(a)):null)}))}
 function pool(slot,extra=()=>true){
   let p=R.filter(r=>r.m===slot&&extra(r));const base=p.filter(ok).length?p.filter(ok):p,f=base.filter(dietOk);
   if(!f.length)return base.sort((a,b)=>[...S.diet].filter(x=>fits(b,x)).length-[...S.diet].filter(x=>fits(a,x)).length);
   const pref=S.style==='pratik'?r=>r.t<=20:r=>r.tags.includes(S.style),fo=[...f.filter(pref),...f.filter(r=>!pref(r))];
-  const nfit=r=>[...S.diet].filter(x=>fits(r,x)).length,rest=base.filter(r=>!f.includes(r)).sort((a,b)=>nfit(b)-nfit(a));
+  const rest=base.filter(r=>!f.includes(r)).sort((a,b)=>nfit(b)-nfit(a));
   return f.length>=3?fo:[...fo,...rest];
 }
 const pickFrom=(p,i,key)=>p[(i+(S.swaps[key]||0))%p.length];
 function makePlan(){
   if(S.path==='guest'){const out=[];COURSES.forEach(([slot,label,max])=>{const p=pool(slot,r=>r.tags.includes(S.occ));for(let i=0;i<Math.min(max,p.length);i++){const key=slot+i;out.push({key,label,r:pickFrom(p,i,key),mult:S.guests+1})}});return out}
-  if(S.path==='today'){const p=pool(S.tmeal,r=>r.t<=S.time).sort((a,b)=>match(b)-match(a));const q=p.length?p:pool(S.tmeal);return q.slice(0,3).map((r,i)=>({key:'t'+i,label:`%${Math.round(match(r)*100)} uyum · ${r.ing.filter(k=>!S.pan.has(ingName(k))).length} eksik`,r,mult:serv()}))}
+  if(S.path==='today'){let p=pool(S.tmeal,r=>r.t<=S.time).sort((a,b)=>nfit(b)-nfit(a)||match(b)-match(a));
+    if(S.diet.size&&!p.some(r=>nfit(r)===S.diet.size))p=[...pool(S.tmeal).filter(r=>nfit(r)===S.diet.size&&r.t<=S.time+20),...p];
+    const q=p.length?p:pool(S.tmeal);return q.slice(0,3).map((r,i)=>({key:'t'+i,label:`%${Math.round(match(r)*100)} uyum · ${r.ing.filter(k=>!S.pan.has(ingName(k))).length} eksik${r.t>S.time?` · ${r.t-S.time} dk fazla`:''}`,r,mult:serv()}))}
   const out=[],used={};
   [...S.days].sort().forEach(d=>MEALS.filter(m=>S.meals.has(m.k)).forEach(m=>{
     const key=d+m.k,guest=S.gday===d&&m.k==='aks';
@@ -398,7 +401,7 @@ const loadHtml=()=>`<div class="load"><div class="orbit"><div class="ring">${['�
 
 function mealRow(x,i){
   const r=x.r,today=S.path==='today',sel=today&&S.pick===i;
-  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small>${S.diet.size&&!today?`<span class="dfit">${[...S.diet].filter(x=>fits(r,x)).map(x=>`<i>✓ ${dname(x)}</i>`).join('')}${alts(r).map(a=>`<i class="alt">${dname(a.x)} için: ${a.r?a.r.n:'uygun seçenek yok'}</i>`).join('')}</span>`:''}</span></button>
+  return `<div class="meal${x.guest?' guest':''}" id="m-${x.key}"><button class="open" data-act="rec" data-v="${r.id}">${plate(r.e,r.c,'p64')}<span class="t"><em>${x.guest?'Misafir akşamı · ':''}${x.label}</em><b>${r.n}</b><small>${r.t} dk · ${r.kc} kcal${today?'':' · '+TL(r.p)+' / porsiyon'}</small>${S.diet.size?`<span class="dfit">${[...S.diet].filter(x=>fits(r,x)).map(x=>`<i>✓ ${dname(x)}</i>`).join('')}${alts(r).map(a=>`<i class="alt">${dname(a.x)} için: ${a.r?a.r.n:'uygun seçenek yok'}</i>`).join('')}</span>`:''}</span></button>
   <span class="fb">${today?`<button class="${sel?'on':''}" data-act="pick" data-v="${i}" aria-label="Bunu pişireceğim">${sel?'✓':'+'}</button>`:`<button class="${S.liked.has(r.id)?'on':''}" data-act="like" data-v="${r.id}" aria-label="Beğendim">${thumb()}</button><button data-act="swap" data-v="${x.key}" aria-label="Başka öneri">${swapIc}</button>`}</span></div>`;
 }
 function resultHtml(){
