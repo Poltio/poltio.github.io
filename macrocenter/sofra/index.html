@@ -86,12 +86,12 @@ input[type=range]{width:100%;accent-color:var(--cta);height:44px}
 .stats b{font:700 22px 'Lexend Deca',sans-serif;display:block}.stats small{color:var(--mute);font-size:12.5px;line-height:1.2;display:block}
 .load{display:flex;flex-direction:column;align-items:center;padding-top:20px}
 .orbit{position:relative;width:220px;height:220px;margin-bottom:20px}
-.orbit .ring{position:absolute;inset:0;animation:spin 14s linear infinite}
+.orbit .ring{position:absolute;inset:0;animation:spin 7s linear infinite}
 .orbit .ring span{position:absolute;left:50%;top:50%;font-size:30px;margin:-18px 0 0 -18px;width:36px;height:36px;display:grid;place-items:center}
 .orbit .hat{position:absolute;inset:55px;border-radius:50%;background:var(--gb);display:grid;place-items:center;color:#bfd730;font:700 18px 'Lexend Deca',sans-serif;text-align:center;line-height:1.1;box-shadow:0 12px 30px rgb(31 107 69/.35)}
 .orbit .hat svg{display:block;margin:0 auto 4px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ring span{animation:counter 14s linear infinite}@keyframes counter{to{rotate:-360deg}}
+.ring span{animation:counter 7s linear infinite,bob 1.4s ease-in-out infinite}.ring span:nth-child(odd){animation-delay:0s,-.7s}@keyframes counter{to{rotate:-360deg}}
 .lstep{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--mute);transition:color .3s}
 .lstep i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
 .lstep.run{color:var(--ink)}.lstep.run i{border-color:var(--cta);border-right-color:transparent;animation:spin .8s linear infinite}
@@ -142,6 +142,18 @@ h2{font-size:20px;margin:22px 0 8px}
 .toast{position:absolute;left:20px;right:20px;bottom:110px;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:14px;font-weight:500;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;text-align:center}
 .toast.show{opacity:1;transform:none}
 .demo{font-size:12.5px;color:var(--mute);text-align:center;margin-top:16px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes tick{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes enter{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+button{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .15s,border-color .15s}
+.cta:active,.row:active,.day:active,.chip:active,.gi:active,.meal:active,.stepper button:active,.acts button:active,.seg button:active,.gl:active,header .back:active{transform:scale(.95)}
+.pop{animation:pop .34s cubic-bezier(.3,1.6,.5,1)}
+.tile.on.pop::after,.row.on.pop .ck,.day.on.pop i,.gi.done.pop .ck{animation:tick .32s cubic-bezier(.3,1.6,.5,1)}
+main.enter{animation:enter .3s ease-out}
+.orbit .hat{animation:pulse 1.6s ease-in-out infinite}
+.lstep.ok i{animation:tick .35s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -316,7 +328,7 @@ function listHtml(){
 
 const main=$('#main'),cta=$('#cta'),hint=$('#hint'),back=$('#back'),bar=$('#bar'),foot=$('#foot');
 let timers=[];
-function render(){
+function render(anim=true){
   timers.forEach(clearTimeout);timers=[];
   let html,label,ok=true,h='',prog;
   if(S.view==='flow'){
@@ -330,17 +342,30 @@ function render(){
     if(S.view==='week'){html=weekHtml();label='Harika görünüyor';}
     if(S.view==='rec'){html=recHtml();label=S.cooked.has(S.recipe)?'✓ Pişirildi':'Pişirildi olarak işaretle';}
     if(S.view==='list'){html=listHtml();label='Macroonline sepetine ekle';}}
-  main.innerHTML=html;main.scrollTop=0;bar.style.width=prog+'%';
+  main.innerHTML=html;main.scrollTop=0;if(anim){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}bar.style.width=prog+'%';
   back.hidden=S.view==='flow'&&(S.step===0||FLOW[S.step].load);
   foot.hidden=label==null;cta.textContent=label??'';cta.disabled=!ok;hint.textContent=h;hint.hidden=!h;
   if(S.view==='flow'&&FLOW[S.step].load)runLoad();
 }
-function soft(){const st=main.scrollTop;render();main.scrollTop=st;}
+function soft(){const st=main.scrollTop;render(false);main.scrollTop=st;}
 function runLoad(){
   LSTEPS.forEach((s,i)=>{timers.push(setTimeout(()=>{$('#ls'+i)?.classList.add('run');$('#lt').textContent=s+'…';if(i)$('#ls'+(i-1)).classList.replace('run','ok')},i*750))});
   timers.push(setTimeout(()=>{$('#ls'+(LSTEPS.length-1)).classList.replace('run','ok')},LSTEPS.length*750));
   timers.push(setTimeout(()=>{S.view='week';render()},LSTEPS.length*750+500));
 }
+const MAG='.cta,.tile,.row,.day,.chip,.meal,.gl,.gi,header .back',app=$('#app'),still=matchMedia('(prefers-reduced-motion: reduce)');
+let magEl=null;
+function magReset(){if(!magEl)return;magEl.style.transition='translate .5s cubic-bezier(.3,1.7,.5,1)';magEl.style.translate='';magEl=null}
+app.addEventListener('pointermove',e=>{
+  if(still.matches)return;
+  let el=e.target.closest(MAG);
+  if(!el){const r=cta.getBoundingClientRect();if(!foot.hidden&&e.clientX>r.left-40&&e.clientX<r.right+40&&e.clientY>r.top-50&&e.clientY<r.bottom+30)el=cta;}
+  if(el!==magEl)magReset();if(!el||el.disabled)return;magEl=el;
+  const r=el.getBoundingClientRect(),k=el===cta?.28:el.matches('header .back')?.4:.1;
+  el.style.transition='translate .15s ease-out';
+  const c=(v,m)=>Math.max(-m,Math.min(m,v));el.style.translate=`${c((e.clientX-r.left-r.width/2)*k,12)}px ${c((e.clientY-r.top-r.height/2)*k*1.3,8)}px`;
+});
+app.addEventListener('pointerleave',magReset);document.addEventListener('pointerup',magReset);document.addEventListener('pointercancel',magReset);
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
 
 main.addEventListener('click',e=>{
@@ -357,6 +382,8 @@ main.addEventListener('click',e=>{
   else if(a==='ra'){if(v==='save'){S.saved.has(S.recipe)?S.saved.delete(S.recipe):S.saved.add(S.recipe);soft();}
     else toast({plan:'Haftalık planınızda zaten var',cart:'Malzemeler listeye eklendi',share:'Demo: paylaşım bağlantısı hazır'}[v]);}
 });
+main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.dataset.act==='go'||b.dataset.act==='rec')return;try{navigator.vibrate?.(8)}catch(_){}
+  const el=main.querySelector(`[data-act="${b.dataset.act}"][data-v="${CSS.escape(b.dataset.v??'')}"]`);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}});
 main.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;$('#chips').innerHTML=chipsHtml();}
   if(e.target.id==='rng'){S.budget=+e.target.value;const pl=makePlan(),es=est(pl),ok=S.budget>=es;$('#bv').innerHTML=S.budget.toLocaleString('tr-TR')+'<small>TL</small>';const n=$('#bn');n.className='note'+(ok?'':' warn');n.innerHTML=noteHtml(ok,es);}
