@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Arçelik Ankastre AI Search set check</title>
+<style>body{font:15px/1.5 ui-monospace,monospace;margin:24px;background:#fff;color:#17293a}.ok{color:#11743a}.fail{color:#b8391f;font-weight:700}</style>
+<script>
+// Runs after the app has rendered its page, which replaces <body>.
+addEventListener('DOMContentLoaded', () => {
+  document.body.innerHTML = '<h1>Arçelik Ankastre set self-check</h1><pre id="out"></pre>';
+  const { P, read, rank, cheaper, planFor, needed, hoodMin, state, setState } = window.__as;
+  const by = (m) => P.find((p) => p.model === m);
+  const cart = (...ms) => Object.fromEntries(ms.map((m) => [by(m).slot, by(m)]));
+  const cases = [
+    ['every fırın, ocak and hood has one of the four colours', () => P.filter((p) => p.slot !== 'mikro').every((p) => ['siyah', 'beyaz', 'gri', 'inoks'].includes(p.col))],
+    ['hood colours from the model where the site says "dekor"', () => by('ADE 6062 B1').col === 'beyaz' && by('ADE 606-2 G').col === 'gri' && by('ADE 606-2 I').col === 'inoks' && by('ADT 606-2 S').col === 'siyah' && by('OV 647 TSI').col === 'siyah'],
+    ['reads colour, gas and budget', () => { const m = read('Yeni evime siyah bir ankastre set, doğalgaz var, 90 bin altı'); return m.col === 'siyah' && m.fuel === 'gaz' && m.budget === 90000; }],
+    ['reads "doğalgaz yok" as induction, 75.000 TL as a budget', () => { const m = read('doğalgazım yok, toplam 75.000 TL'); return m.fuel === 'ind' && m.budget === 75000; }],
+    ['fırın picks are in stock, in colour, full size', () => { setState({ col: 'siyah' }); const l = rank('firin').list; return l.length && l.every((x) => x.p.stock && x.p.col === 'siyah' && !x.p.compact); }],
+    ['indüksiyon: only induction hobs', () => { setState({ fuel: 'ind' }); const l = rank('ocak').list; return l.length && l.every((x) => x.p.fuel === 'ind'); }],
+    ['a 75 cm hob gets 90 cm+ hoods', () => { setState({ cart: cart('OCD K 752 EWS') }); const l = rank('hava').list; return hoodMin(by('OCD K 752 EWS')) === 90 && l.length && l.every((x) => x.p.width >= 90); }],
+    ['a 65 cm hob fits a 60 cm hood', () => { setState({ cart: cart('OCD K 651 DWYS') }); return rank('hava').list.some((x) => x.p.width === 60); }],
+    ['a 60 cm hood rules out 75 cm hobs', () => { setState({ cart: cart('ADE 6062 S1') }); return rank('ocak').list.every((x) => x.p.width < 75); }],
+    ['hob with a built-in hood needs no davlumbaz', () => { setState({ cart: cart('DOI 602 S') }); return !needed('hava'); }],
+    ['budget: picks leave room for the rest of the set', () => { setState({ col: 'siyah', budget: 60000 }); const l = rank('firin').list;
+      // cheapest siyah in stock: ocak OCD T 651 ES 18.499, ventilation P 171 TS aspiratör 8.599
+      return l.length && l.every((x) => x.p.price <= 60000 - 18499 - 8599); }],
+    ['ucuzlat (siyah): cheaper, same colour, in-stock fırın', () => { setState({ col: 'siyah', cart: cart('AFC 362 S', 'OCD K 651 DWYS', 'ADE 6062 S1') }); const a = cheaper('firin'); return a.length && a.every((p) => p.price < 37499 && p.col === 'siyah' && p.stock); }],
+    ['ucuzlat (gri): no cheaper in-stock fırın, the ocak and hood still have one', () => { setState({ col: 'gri', cart: cart('AFC 362 G', 'OCD K 651 DWYG', 'ADE 606-2 G') }); return !cheaper('firin').length && cheaper('ocak').length && cheaper('hava').length; }],
+    ['plan to 70.000 TL gets a siyah set there', () => { setState({ col: 'siyah', cart: cart('AFC 362 S', 'OCD K 651 DWYS', 'ADE 6062 S1') }); const { plan, t } = planFor(70000); return t <= 70000 && Object.keys(plan).length > 0; }],
+  ];
+  let fails = 0;
+  document.getElementById('out').innerHTML = cases.map(([t, f]) => {
+    let ok = false;
+    try { ok = !!f(); } catch (e) { console.error(e); }
+    if (!ok) fails++;
+    return `<span class="${ok ? 'ok' : 'fail'}">${ok ? 'ok  ' : 'FAIL'}</span> ${t}${ok ? '' : '  ' + JSON.stringify(state(), (k, v) => (k === 'cart' ? Object.values(v).map((p) => p.model) : v))}`;
+  }).join('\n') + `\n\n${cases.length - fails}/${cases.length} passed`;
+});
+</script>
+</head>
+<body>
+<script src="arcelik-ankastre/catalog.js"></script>
+<script src="arcelik-ankastre/app.js"></script>
+</body>
+</html>

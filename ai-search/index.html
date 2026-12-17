@@ -99,6 +99,17 @@
     <h3>On client sites</h3>
     <div class="cards">
       <section class="card">
+        <span class="tag">Set builder · Türkçe</span>
+        <h2>Arçelik · Ankastre set</h2>
+        <p>Guided selling for a whole set, not one product. The chat asks colour, gas and budget, then picks a fırın, ocak and davlumbaz that fit each other (same colour, a hood wide enough for the hob, what's left of the budget). The set builds up in a cart beside the chat, and "toplam çok fazla" offers cheaper in-stock swaps.</p>
+        <a class="go" href="arcelik-ankastre/">Open the Arçelik Ankastre demo →</a>
+        <div class="tries">
+          <a href="arcelik-ankastre/?q=Yeni%20evime%20siyah%20bir%20ankastre%20set%2C%20do%C4%9Falgaz%20var%2C%2090%20bin%20alt%C4%B1">Siyah set, doğalgaz, 90 bin altı</a>
+          <a href="arcelik-ankastre/?q=Beyaz%20set%3B%20buharl%C4%B1%20f%C4%B1r%C4%B1n%20ve%20sessiz%20bir%20davlumbaz%20olsun">Beyaz, buharlı fırın, sessiz davlumbaz</a>
+          <a href="arcelik-ankastre/?q=Gri%20cam%20set%2C%20Wi-Fi%E2%80%99l%C4%B1%20f%C4%B1r%C4%B1n%2C%20b%C3%BCt%C3%A7em%2080%20bin">Gri cam, Wi-Fi, 80 bin</a>
+        </div>
+      </section>
+      <section class="card">
         <span class="tag">Content search · Türkçe</span>
         <h2>Arçelik Blog · Mucize Lezzetler</h2>
         <p>AI search over real recipes, without turning into a chat. While typing, a dropdown shows what it understood and the first recipes. On enter, an AI summary, editable chips, recipe cards with a "✦" reason each, and the Arçelik products those recipes use.</p>
@@ -156,7 +167,7 @@
       <div class="step" style="--c: var(--blue)"><b>No flow? Hybrid search</b><p>Categories without a flow (headphones here) go to hybrid Typesense search over the whole catalog. Exact product queries ("Aurix R20") are answered directly, and "Klasik aramaya dön" falls back to the client's own search.</p></div>
     </div>
 
-    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a> · <a href="test-atasun.html">Atasun</a> · <a href="test-rebul.html">Atelier Rebul</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 (Atelier Rebul on 10 Dec) and loaded from their servers.</p>
+    <p class="note"><b>Prototype note:</b> this runs entirely in the browser. Simple keyword rules stand in for the LLM intent-mapping layer, and a small scoring function stands in for the api1 algorithm. "Voltaj" and every product and price here are fictional. Try things like <code>sessiz olsun</code>, <code>daha ucuz göster</code>, <code>robot mu dikey mi?</code> or <code>1 ve 2'yi karşılaştır</code> in the chat (in English: <code>make it quiet</code>, <code>show cheaper</code>, <code>robot or stick?</code>, <code>compare 1 and 2</code>). Mapper self-checks: <a href="test.html">Türkçe</a> · <a href="test-en.html">English</a> · <a href="test-arcelik.html">Arçelik Blog</a> · <a href="test-desigual.html">Desigual</a> · <a href="test-atasun.html">Atasun</a> · <a href="test-rebul.html">Atelier Rebul</a> · <a href="test-arcelik-ankastre.html">Arçelik Ankastre</a>. The client-site demos use the client's real products, recipes, prices and photos, read from their sites on 8 Dec 2026 (Atelier Rebul on 10 Dec) and loaded from their servers.</p>
   </main>
 </body>
 </html>
