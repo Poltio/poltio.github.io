@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Poltio SDK Multi Trigger Panel Test Page</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="/public/favicon.ico" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,aspect-ratio"></script>
+    <script>
+      (function (t, e, p, i, n) {
+        if (!(t.poltio && t.poltio.push)) {
+          t.poltio = {
+            queue: [],
+            push: function (s, r, u) {
+              t.poltio.queue.push([s, r, u]);
+            },
+          };
+          var o = e.createElement('script');
+          (o.id = 'poltiosdk'),
+            (o.async = !0),
+            (o.src =
+              p +
+              '/' +
+              i +
+              '?p=' +
+              n +
+              '&r=' +
+              encodeURIComponent(t.location.href)),
+            e.head.appendChild(o);
+        }
+      })(
+        window,
+        document,
+        'https://sdk-stage.poltio.com',
+        'poltio.js',
+        '7'
+      );
+    </script>
+  </head>
+  <body class="bg-[#e9dccd]">
+    <div style="padding:8px 16px;font:14px/1.4 system-ui,sans-serif;background:#f9fafb;border-bottom:1px solid #e5e7eb"><a href="2026.html#multi-trigger" style="color:#009EEC;text-decoration:none">&larr; Staging Test Cases</a></div>
+    <div class="h-72 bg-gradient-to-br from-[#c99a74] via-[#8d6447] to-[#d8b796]"></div>
+
+    <div class="mx-auto max-w-5xl px-6 py-16">
+      <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+        Multi Trigger &mdash; Panel Editor
+      </h1>
+      <p class="mt-4 text-base text-gray-600">
+        A bare page for trying the Multi trigger exactly as the panel saves it.
+        It carries only the panel snippet (publisher 7), so nothing is set on
+        the page: create a dynamic widget in the panel with the
+        <b>Multi</b> trigger and this page's URL, then reload. Change the cards,
+        format, pill button or text sizes in the panel and reload to see them.
+      </p>
+
+      <h2 class="mt-10 text-xl font-semibold text-gray-900">
+        Expected behavior
+      </h2>
+      <ul class="mt-4 list-disc space-y-2 pl-6 text-base text-gray-600">
+        <li>
+          With no widget on this URL nothing renders. With a Multi widget the
+          cards appear in the order the panel lists them, card 1 in front.
+        </li>
+        <li>
+          Card 1's content is the widget's own content; moving another card to
+          the front and saving makes it the widget content.
+        </li>
+        <li>
+          One click on any card opens that card's content. Closing it brings
+          the cards back.
+        </li>
+        <li>
+          <b>Compact</b> shows stacked pills, <b>Expanded</b> shows the cards.
+          The mobile tab can pick its own format and pill button text.
+        </li>
+        <li>
+          The pill button text (e.g. View) shows on the pill; empty shows an
+          arrow. Title, description and button sizes of 10&ndash;20 px apply
+          to every card.
+        </li>
+        <li>
+          Network: one <code class="rounded bg-white/60 px-1">cta-view</code>
+          per card content on load.
+        </li>
+      </ul>
+    </div>
+
+    <div class="h-[1500px]"></div>
+  </body>
+</html>
