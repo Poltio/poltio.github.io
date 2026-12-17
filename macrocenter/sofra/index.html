@@ -40,6 +40,12 @@ footer{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));background
 .cta{width:100%;min-height:56px;border-radius:999px;background:var(--black);color:#fff;font:500 17px Rubik,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgb(0 0 0/.18)}
 :root[data-theme=dark] .cta{background:var(--lime);color:#111}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cta{background:var(--lime);color:#111}}
 .cta:disabled{opacity:.35;box-shadow:none;cursor:default}
+.cta{position:relative;overflow:hidden;isolation:isolate;--rip:var(--lime);transition:transform .25s cubic-bezier(.3,1.7,.5,1),opacity .3s,box-shadow .3s}
+:root[data-theme=dark] .cta{--rip:#fff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cta{--rip:#fff}}
+.cta .lbl{display:inline-block}.cta .lbl.in{animation:lblIn .35s cubic-bezier(.2,1.4,.5,1)}
+.cta .rip{position:absolute;width:240%;aspect-ratio:1;border-radius:50%;background:var(--rip);opacity:.5;translate:-50% -50%;scale:0;animation:rip .65s ease-out forwards;pointer-events:none;z-index:-1}
+.cta.ready{animation:ready .6s cubic-bezier(.3,1.7,.5,1)}.cta.ready::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.4) 50%,transparent 65%);translate:-100% 0;animation:shine .9s ease-out .15s forwards;pointer-events:none}
+@keyframes rip{to{scale:1;opacity:0}}@keyframes lblIn{from{opacity:0;transform:translateY(70%)}to{opacity:1;transform:none}}@keyframes ready{0%{scale:.94}55%{scale:1.04}100%{scale:1}}@keyframes shine{to{translate:100% 0}}
 .cta .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
 /* plates: food served on a white plate */
 .plate{border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle,#fff 52%,#f1efe9 53%,#fbfaf7 70%,var(--pc,#eee) 71%);box-shadow:0 6px 14px rgb(0 0 0/.12),inset 0 0 0 1px rgb(0 0 0/.04)}
@@ -183,7 +189,7 @@ main.enter{animation:enter .3s ease-out}
 <div id="app">
   <header><button class="back" id="back" aria-label="Geri" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="prog"><div class="bar"><i id="bar" style="width:0"></i></div><small id="cnt"></small></div><img class="logo" src="https://www.macrocenter.com.tr/assets/images/macro-center-logo.svg" alt="Macrocenter" onerror="this.outerHTML='<span class=&quot;brand&quot;>macrocenter</span>'"></header>
   <main id="main"><h1>Macrocenter Sofra Asistanı</h1></main>
-  <footer id="foot"><p class="hint" id="hint" hidden></p><button class="cta" id="cta">Başlayalım</button></footer>
+  <footer id="foot"><p class="hint" id="hint" hidden></p><button class="cta" id="cta"><span class="lbl">Başlayalım</span></button></footer>
   <div class="sheetBg" id="sbg"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
   <div class="toast" id="toast" role="status"></div>
 </div>
@@ -461,7 +467,8 @@ function render(anim=true){
   main.innerHTML=html;main.scrollTop=0;
   if(anim){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}
   back.hidden=S.view==='flow'&&(S.step===0||SCR[id]?.load);
-  foot.hidden=label==null;cta.innerHTML=label==null?'':`${esc(label)}`;cta.disabled=!ok;hint.textContent=h;hint.hidden=!h;
+  foot.hidden=label==null;const lb=cta.querySelector('.lbl');if(label!=null&&lb.textContent!==label){lb.textContent=label;lb.classList.remove('in');void lb.offsetWidth;lb.classList.add('in')}
+  if(cta.disabled&&ok&&label!=null){cta.classList.remove('ready');void cta.offsetWidth;cta.classList.add('ready')}cta.disabled=!ok;hint.textContent=h;hint.hidden=!h;
   if(S.view==='flow'&&SCR[id].load)runLoad();
 }
 function soft(){const st=main.scrollTop;render(false);main.scrollTop=st;}
@@ -514,14 +521,14 @@ back.addEventListener('click',()=>{
   else if(S.view==='result'){S.view='flow';S.step=flow().length-2;render();}
   else if(S.step>0){S.step--;render();}
 });
-const MAG='.cta,.tile,.row,.day,.chip,.pc,.gl,.opt,.back,.fb button',app=$('#app'),still=matchMedia('(prefers-reduced-motion: reduce)');
+cta.addEventListener('pointerdown',e=>{if(cta.disabled)return;const r=cta.getBoundingClientRect(),s=document.createElement('span');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';cta.append(s);s.addEventListener('animationend',()=>s.remove());try{navigator.vibrate?.(10)}catch(_){}});
+const MAG='.tile,.row,.day,.chip,.pc,.gl,.opt,.back,.fb button',app=$('#app'),still=matchMedia('(prefers-reduced-motion: reduce)');
 let magEl=null;
 function magReset(){if(!magEl)return;magEl.style.transition='translate .5s cubic-bezier(.3,1.7,.5,1)';magEl.style.translate='';magEl=null}
 app.addEventListener('pointermove',e=>{
   if(still.matches)return;let el=e.target.closest(MAG);
-  if(!el){const r=cta.getBoundingClientRect();if(!foot.hidden&&e.clientX>r.left-40&&e.clientX<r.right+40&&e.clientY>r.top-50&&e.clientY<r.bottom+30)el=cta;}
-  if(el!==magEl)magReset();if(!el||el.disabled)return;magEl=el;
-  const r=el.getBoundingClientRect(),k=el===cta?.28:el.matches('.back,.fb button')?.4:.1,c=(v,m)=>Math.max(-m,Math.min(m,v));
+    if(el!==magEl)magReset();if(!el||el.disabled)return;magEl=el;
+  const r=el.getBoundingClientRect(),k=el.matches('.back,.fb button')?.4:.1,c=(v,m)=>Math.max(-m,Math.min(m,v));
   el.style.transition='translate .15s ease-out';el.style.translate=`${c((e.clientX-r.left-r.width/2)*k,12)}px ${c((e.clientY-r.top-r.height/2)*k*1.3,8)}px`;
 });
 app.addEventListener('pointerleave',magReset);document.addEventListener('pointerup',magReset);document.addEventListener('pointercancel',magReset);
