@@ -7,7 +7,7 @@ function poltioWidget(label){
   dlg.className='px';
   dlg.setAttribute('aria-label',label);
   dlg.innerHTML=`<div class="pw" style="--p:${THEME.primary_color};--ps:${THEME.primary_color_selected};--pt:${THEME.primary_text_color};--pts:${THEME.primary_text_color_selected};font-family:'${THEME.font_family}',Arial,sans-serif">
-    <button class="pw-x" aria-label="Close">×</button><div class="pw-screen" tabindex="-1" aria-live="polite"></div>
+    <button class="pw-x" aria-label="Close">×</button><div class="pw-screen" tabindex="-1"></div>
     <div class="pw-prog" aria-hidden="true"><i></i></div><div class="pw-foot"></div></div>`;
   document.body.append(dlg);
   const screen=dlg.querySelector('.pw-screen'),bar=dlg.querySelector('.pw-prog i'),foot=dlg.querySelector('.pw-foot');
