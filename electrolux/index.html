@@ -201,11 +201,11 @@ const TYPES={
     items:[{n:'Integrated fridge freezer 70/30',c:'Low Frost',h:[1772,1790],w:[560,570],d:550},{n:'Integrated fridge freezer 50/50',c:'Frost Free',h:[1772,1790],w:[560,570],d:550},{n:'Integrated fridge freezer',c:'194 cm tall',h:[1940,1960],w:[560,570],d:550}],
     alts:[{n:'Integrated under-counter fridge',c:'60 cm',note:'Fits under the worktop instead of a tall housing',icon:'uc'},{n:'Freestanding fridge freezer',c:'60 cm',note:'Stands on its own, no housing needed',icon:'ff'}]},
   fridge:{label:'Freestanding fridge freezer',icon:'ff',shop:'under-counter fridges',hint:'Space for a 55 to 91 cm wide model',
-    tip:'These sizes already include the air gap the fridge needs. Check that your doorways are wider than the fridge too.',
-    ph:{h:1900,w:620,d:700},
-    std:[{l:'Standard 60 cm space',v:{h:1900,w:650,d:700}},{l:'American-style 90 cm space',v:{h:1850,w:950,d:780}}],
-    demo:{fit:{h:1900,w:650,d:700},small:{h:1700,w:540,d:600}},
-    items:[{n:'Fridge freezer',c:'55 cm wide',h:1780,w:570,d:650},{n:'Frost Free fridge freezer',c:'60 cm wide',h:1880,w:620,d:690},{n:'Frost Free fridge freezer',c:'70 cm wide',h:2030,w:720,d:700},{n:'American-style fridge freezer',c:'91 cm wide',h:1800,w:930,d:760}],
+    route:true,tip:'Space sizes include the air gap the fridge needs. The route check leaves 5 cm to move it through.',
+    ph:{h:1900,w:620,d:700,r:700},
+    std:[{l:'Standard 60 cm space',v:{h:1900,w:650,d:700,r:700}},{l:'American-style 90 cm space',v:{h:1850,w:950,d:780,r:760}}],
+    demo:{fit:{h:1900,w:650,d:700,r:760},narrow:{h:1900,w:650,d:700,r:620},doors:{h:1850,w:950,d:780,r:700},small:{h:1700,w:540,d:600,r:760}},
+    items:[{n:'Fridge freezer',c:'55 cm wide',h:1780,w:570,d:650,path:545},{n:'Frost Free fridge freezer',c:'60 cm wide',h:1880,w:620,d:690,path:595},{n:'Frost Free fridge freezer',c:'70 cm wide',h:2030,w:720,d:700,path:650},{n:'American-style fridge freezer',c:'91 cm wide',h:1800,w:930,d:760,path:720,noDoors:600}],
     alts:[{n:'Under-counter fridge',c:'60 cm',note:'Fits under an 85 cm worktop',icon:'uc'},{n:'Under-counter freezer',c:'60 cm',note:'Pair it with an under-counter fridge',icon:'uc'}]},
   washer:{label:'Washing machine',icon:'wm',shop:'top-loading washing machines',hint:'Under-counter space 60 cm wide',
     tip:'Depth includes about 5 cm behind the machine for the hoses.',
@@ -233,7 +233,7 @@ const thumb=k=>`<svg viewBox="0 0 80 68" aria-hidden="true">${ICONS[k]}</svg>`;
 const fmt=s=>`${s.h} × ${s.w} × ${s.d} mm`;
 const rg=r=>Array.isArray(r)?`${r[0]}–${r[1]}`:`${r}+`,lo=r=>Array.isArray(r)?r[0]:r;
 const need=i=>`H ${rg(i.h)} · W ${rg(i.w)} · D ${rg(i.d)} mm`;
-const DEMO={fit:'fits',gap:'fits with a gap',small:'too small'};
+const DEMO={fit:'fits',gap:'fits with a gap',narrow:'narrow doorway',doors:'doors off',small:'too small'},CLEAR=50;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st={type:null,dims:null,assumed:false},first=true;
 
@@ -242,8 +242,13 @@ function axis(i,s,k){
   if(Array.isArray(r))return s[k]<r[0]?['no',r[0]-s[k]]:s[k]>r[1]?['gap',s[k]-r[1]]:['ok',0];
   return s[k]<r?['no',r-s[k]]:['ok',s[k]-r];
 }
-function status(i,s){const a=AX.map(([k])=>axis(i,s,k)[0]);return a.includes('no')?'no':a.includes('gap')?'gap':'ok'}
-const total=(i,s,kind)=>AX.reduce((t,[k])=>{const[a,n]=axis(i,s,k);return t+(a===kind?n:0)},0);
+function route(i,s){
+  if(!i.path||!(s.r>0))return null;
+  const need=i.path+CLEAR,alt=i.noDoors&&i.noDoors+CLEAR;
+  return s.r>=need?['ok',s.r-need,need]:alt&&s.r>=alt?['doors',0,need]:['no',(alt||need)-s.r,alt||need];
+}
+function status(i,s){const a=AX.map(([k])=>axis(i,s,k)[0]);return a.includes('no')||route(i,s)?.[0]==='no'?'no':a.includes('gap')?'gap':'ok'}
+const total=(i,s,kind)=>AX.reduce((t,[k])=>{const[a,n]=axis(i,s,k);return t+(a===kind?n:0)},kind==='no'&&route(i,s)?.[0]==='no'?route(i,s)[1]:0);
 
 function hdim(x1,x2,y){return `<path class="dim" d="M${x1} ${y}H${x2}M${x1} ${y-5}v10M${x2} ${y-5}v10"/>`}
 function vdim(x,y1,y2){return `<path class="dim" d="M${x} ${y1}V${y2}M${x-5} ${y1}h10M${x-5} ${y2}h10"/>`}
@@ -295,7 +300,7 @@ function stepSpace(v){
   const t=TYPES[st.type];
   show(2,`<p class="kicker">Step 2 of 3</p><h2 tabindex="-1">How much space do you have?</h2><p class="sub">${t.label} · measure the opening in mm</p>
   <div class="space"><figure class="diag" id="diag" aria-hidden="true"></figure>
-    <div><div class="fields">${AX.map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="decimal" placeholder="e.g. ${t.ph[k]}" value="${v?v[k]:''}" aria-invalid="false" aria-describedby="err"><span>mm</span></span></label>`).join('')}</div>
+    <div><div class="fields">${(t.route?[...AX,['r','Narrowest door or hallway on the way in']]:AX).map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="decimal" placeholder="e.g. ${t.ph[k]}" value="${v?.[k]??''}" aria-invalid="false" aria-describedby="err"><span>mm</span></span></label>`).join('')}</div>
     <p class="err" id="err" role="alert"></p>
     <div class="std"><span>Haven't measured yet?</span>${t.std.map((x,n)=>`<button class="chip" data-std="${n}">${x.l}</button>`).join('')}</div></div></div>
   <p class="tip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B5CAD"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b>How to measure:</b> measure the opening at the top, middle and bottom and use the smallest number. For depth, go from the back wall to the front edge of the unit.</span></p>
@@ -321,7 +326,7 @@ function stepSpace(v){
   stage.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>fill(t.demo[b.dataset.demo],false));
   $('#back').onclick=stepType;
   $('#go').onclick=()=>{
-    if(flag(i=>!(val(i)>0),'Enter all three sizes in mm.'))return;
+    if(flag(i=>!(val(i)>0),'Enter every size in mm.'))return;
     if(flag(i=>val(i)<100,'These look like centimetres. <button type="button" id="tomm">Convert to mm</button>')){
       $('#tomm').onclick=()=>{inputs.forEach(i=>{if(val(i)<100)i.value=Math.round(val(i)*10)});err.textContent='';inputs.forEach(i=>i.setAttribute('aria-invalid','false'));draw();$('#go').focus()};
       return;
@@ -343,10 +348,16 @@ function dimRow(i,s,[k,l]){
   const chip=a==='no'?`${n} mm short`:a==='gap'?`${n} mm gap`:Array.isArray(r)?'In range':n?`${n} mm spare`:'Exact fit';
   return `<li class="${a}"><span>${l}</span><span>need ${rg(r)} · have ${s[k]}</span><b>${chip}</b></li>`;
 }
+function routeRow(i,s){
+  const r=route(i,s);if(!r)return '';
+  const[a,n,need]=r,chip=a==='ok'?(n?`${n} mm spare`:'Just fits'):a==='doors'?'Doors off':`${n} mm too narrow`;
+  return `<li class="${a==='doors'?'gap':a}"><span>Route</span><span>need ${need}+ · have ${s.r}</span><b>${chip}</b></li>`;
+}
 function row(i,s){
   const a=status(i,s);
   let tag=a==='ok'?'Fits':'Fits with trim kit';
-  if(a==='no'){const[[,n],l]=AX.map(([k,l])=>[axis(i,s,k),l]).filter(([[x]])=>x==='no').sort((x,y)=>y[0][1]-x[0][1])[0];tag=`Needs ${n} mm more ${l.toLowerCase()}`}
+  if(a==='no'){const[[,n],l]=AX.map(([k,l])=>[axis(i,s,k),l]).filter(([[x]])=>x==='no').sort((x,y)=>y[0][1]-x[0][1])[0]||[[]];tag=n?`Needs ${n} mm more ${l.toLowerCase()}`:'Too wide for your doorway'}
+  else if(route(i,s)?.[0]==='doors')tag='Fits, doors off to deliver';
   return `<li class="item">${thumb(TYPES[st.type].icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${need(i)}</span></div><span class="tag ${a}">${tag}</span></li>`;
 }
 function stepResult(){
@@ -361,7 +372,8 @@ function stepResult(){
   ${st.assumed?'<p class="assume"><b>Based on a standard niche, not your own measurements.</b> Measure your space before you order.</p>':''}
   <article class="hero"><figure class="diag" aria-hidden="true">${diagram(s,hero)}</figure>
     <div><p class="label">${{ok:'Best fit for your space',gap:'Fits with a trim kit',no:'Closest model'}[mode]}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Needs ${need(hero)}</p>
-    <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}</ul>
+    <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}${routeRow(hero,s)}</ul>
+    ${route(hero,s)?.[0]==='doors'?'<p class="trim">Only fits through your doorway with its doors taken off. The delivery team would remove and refit them.</p>':''}
     ${mode==='gap'?`<p class="trim">Leaves a gap of ${gaps}. Add a matching trim kit to close it.</p>`:''}
     ${t.tip?`<p class="trim note">${t.tip}</p>`:''}
     ${mode!=='no'?`<button class="cta" id="cart">${mode==='gap'?'Add with trim kit':'Add to basket'}</button>`:''}</div></article>
