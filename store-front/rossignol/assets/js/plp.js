@@ -73,7 +73,7 @@
   }
 
   function sorted(list) {
-    const by = { 'price-asc': (x, y) => x.price - y.price, 'price-desc': (x, y) => y.price - x.price, rating: (x, y) => y.rating * Math.min(1, y.reviews / 5) - x.rating * Math.min(1, x.reviews / 5) };
+    const by = { 'price-asc': (x, y) => x.price - y.price, 'price-desc': (x, y) => y.price - x.price, rating: (x, y) => (y.rating || 0) * Math.min(1, (y.reviews || 0) / 5) - (x.rating || 0) * Math.min(1, (x.reviews || 0) / 5) };
     return by[sort] ? list.slice().sort(by[sort]) : list;
   }
 
