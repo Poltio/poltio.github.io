@@ -37,7 +37,7 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 
 @media(max-width:560px){.types{grid-template-columns:1fr}}
 .type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px 12px;color:var(--navy);transition:border-color .2s,transform .2s,box-shadow .2s}
 .type:hover,.type:focus-visible{border-color:var(--navy);transform:translateY(-2px);box-shadow:0 8px 20px rgba(1,30,65,.10);outline:none}
-.type svg{width:84px;height:72px}
+.type svg{width:72px;height:62px}
 .type div{display:grid;gap:2px}
 .type b{font-size:16px}
 .type span{font-size:12px;color:var(--grey)}
@@ -64,6 +64,7 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 
 .demo{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:16px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:#8E98A6}
 .demo button{border:0;background:none;color:var(--blue);text-decoration:underline;font-size:12px;padding:0 4px}
 .assume{background:var(--gap-bg);color:#4F3C08;border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px}
+.note{background:#EEF3F9!important;color:var(--ink)!important}
 .trim{background:var(--gap-bg);color:#4F3C08;border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 12px}
 .err{color:var(--warn);font-size:13px;font-weight:600;margin:8px 0 0;min-height:1em}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--navy)}
@@ -145,7 +146,7 @@ footer{margin-top:28px;color:var(--grey);font-size:13px}
 <main>
   <p class="eyebrow">Poltio concept · Electrolux UK</p>
   <h1>Will it fit? Check before you buy.</h1>
-  <p class="lead">A dimension check inside the product finder. Shoppers enter the size of their space, see which built-in models fit, and get an alternative when none do, so fewer appliances come back because they don't fit.</p>
+  <p class="lead">A dimension check inside the product finder. Shoppers enter the size of their space, see which models fit, and get an alternative when none do, so fewer appliances come back because they don't fit.</p>
   <div class="layout">
     <section class="card" aria-label="Fit assistant">
       <div class="head">
@@ -192,7 +193,27 @@ const TYPES={
     std:[{l:'Standard 60 cm space',v:{h:820,w:600,d:570}},{l:'Slimline 45 cm space',v:{h:820,w:450,d:570}}],
     demo:{fit:{h:820,w:600,d:570},gap:{h:820,w:520,d:570},small:{h:800,w:600,d:540}},
     items:[{n:'Slimline integrated dishwasher',c:'45 cm',h:[820,880],w:[450,455],d:550},{n:'Integrated dishwasher',c:'13 place settings',h:[820,880],w:[600,605],d:550},{n:'Integrated dishwasher',c:'14 place settings',h:[820,880],w:[600,605],d:570}],
-    alts:[{n:'Countertop dishwasher',c:'6 place settings',note:'Sits on the worktop, no built-in space needed',icon:'dwc'}]}
+    alts:[{n:'Countertop dishwasher',c:'6 place settings',note:'Sits on the worktop, no built-in space needed',icon:'dwc'}]},
+  integratedFridge:{label:'Integrated fridge freezer',icon:'ifz',shop:'freestanding fridge freezers',hint:'Tall housing about 178 or 194 cm',
+    ph:{h:1780,w:560,d:550},
+    std:[{l:'Standard 178 cm housing',v:{h:1780,w:560,d:550}},{l:'Tall 194 cm housing',v:{h:1945,w:560,d:550}}],
+    demo:{fit:{h:1780,w:562,d:560},gap:{h:1850,w:562,d:560},small:{h:1700,w:560,d:540}},
+    items:[{n:'Integrated fridge freezer 70/30',c:'Low Frost',h:[1772,1790],w:[560,570],d:550},{n:'Integrated fridge freezer 50/50',c:'Frost Free',h:[1772,1790],w:[560,570],d:550},{n:'Integrated fridge freezer',c:'194 cm tall',h:[1940,1960],w:[560,570],d:550}],
+    alts:[{n:'Integrated under-counter fridge',c:'60 cm',note:'Fits under the worktop instead of a tall housing',icon:'uc'},{n:'Freestanding fridge freezer',c:'60 cm',note:'Stands on its own, no housing needed',icon:'ff'}]},
+  fridge:{label:'Freestanding fridge freezer',icon:'ff',shop:'under-counter fridges',hint:'Space for a 55 to 91 cm wide model',
+    route:true,tip:'Space sizes include the air gap the fridge needs. The route check leaves 5 cm to move it through.',
+    ph:{h:1900,w:620,d:700,r:700},
+    std:[{l:'Standard 60 cm space',v:{h:1900,w:650,d:700,r:700}},{l:'American-style 90 cm space',v:{h:1850,w:950,d:780,r:760}}],
+    demo:{fit:{h:1900,w:650,d:700,r:760},narrow:{h:1900,w:650,d:700,r:620},doors:{h:1850,w:950,d:780,r:700},small:{h:1700,w:540,d:600,r:760}},
+    items:[{n:'Fridge freezer',c:'55 cm wide',h:1780,w:570,d:650,path:545},{n:'Frost Free fridge freezer',c:'60 cm wide',h:1880,w:620,d:690,path:595},{n:'Frost Free fridge freezer',c:'70 cm wide',h:2030,w:720,d:700,path:650},{n:'American-style fridge freezer',c:'91 cm wide',h:1800,w:930,d:760,path:720,noDoors:600}],
+    alts:[{n:'Under-counter fridge',c:'60 cm',note:'Fits under an 85 cm worktop',icon:'uc'},{n:'Under-counter freezer',c:'60 cm',note:'Pair it with an under-counter fridge',icon:'uc'}]},
+  washer:{label:'Washing machine',icon:'wm',shop:'top-loading washing machines',hint:'Under-counter space 60 cm wide',
+    tip:'Depth includes about 5 cm behind the machine for the hoses.',
+    ph:{h:850,w:600,d:600},
+    std:[{l:'Standard under-counter space',v:{h:870,w:600,d:600}},{l:'Deep utility room space',v:{h:900,w:600,d:700}}],
+    demo:{fit:{h:870,w:600,d:600},small:{h:840,w:600,d:550}},
+    items:[{n:'Slim washing machine',c:'7 kg',h:850,w:600,d:520},{n:'Washing machine',c:'8 kg',h:850,w:600,d:600},{n:'Washing machine',c:'9 kg',h:850,w:600,d:640},{n:'Washing machine',c:'10 kg',h:850,w:600,d:690}],
+    alts:[{n:'Top-loading washing machine',c:'40 cm wide',note:'40 cm wide and loads from the top; stands on its own, away from the worktop',icon:'tl'}]}
 };
 const ICONS={
   mw:'<rect x="6" y="16" width="68" height="40" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="13" y="23" width="40" height="26" rx="3" fill="#011E41"/><rect x="17" y="27" width="20" height="18" rx="2" fill="#fff" opacity=".15"/><circle cx="64" cy="29" r="3.5" fill="#011E41"/><rect x="59" y="39" width="10" height="3" rx="1.5" fill="#011E41"/>',
@@ -200,12 +221,19 @@ const ICONS={
   ov:'<rect x="12" y="4" width="56" height="60" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="13.5" y="5.5" width="53" height="11" rx="3" fill="#011E41"/><circle cx="22" cy="11" r="2.5" fill="#fff"/><circle cx="58" cy="11" r="2.5" fill="#fff"/><rect x="34" y="9" width="12" height="4" rx="1" fill="#9FB4CF"/><rect x="18" y="23" width="44" height="34" rx="3" fill="#011E41"/><rect x="22" y="20" width="36" height="2.5" rx="1.25" fill="#011E41"/>',
   dw:'<rect x="16" y="3" width="48" height="62" rx="4" fill="#E9E3D9" stroke="#011E41" stroke-width="2.5"/><rect x="28" y="11" width="24" height="4" rx="2" fill="#011E41"/><path d="M16 59h48" stroke="#011E41" stroke-width="2" opacity=".35"/>',
   ck:'<rect x="12" y="10" width="56" height="56" rx="4" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="10" y="4" width="60" height="7" rx="2" fill="#011E41"/><circle cx="22" cy="17" r="2.5" fill="#011E41"/><circle cx="32" cy="17" r="2.5" fill="#011E41"/><circle cx="48" cy="17" r="2.5" fill="#011E41"/><circle cx="58" cy="17" r="2.5" fill="#011E41"/><rect x="18" y="26" width="44" height="32" rx="3" fill="#011E41"/>',
+  ff:'<rect x="22" y="2" width="36" height="64" rx="4" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><path d="M22 26h36" stroke="#011E41" stroke-width="2"/><rect x="50" y="10" width="3" height="10" rx="1.5" fill="#011E41"/><rect x="50" y="32" width="3" height="16" rx="1.5" fill="#011E41"/>',
+  ifz:'<rect x="22" y="2" width="36" height="64" rx="3" fill="#E9E3D9" stroke="#011E41" stroke-width="2.5"/><path d="M22 40h36" stroke="#011E41" stroke-width="2" opacity=".5"/><rect x="32" y="33" width="16" height="3" rx="1.5" fill="#011E41"/><rect x="32" y="44" width="16" height="3" rx="1.5" fill="#011E41"/>',
+  uc:'<rect x="18" y="14" width="44" height="50" rx="4" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="54" y="22" width="3" height="14" rx="1.5" fill="#011E41"/>',
+  wm:'<rect x="12" y="4" width="56" height="60" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><path d="M12 16h56" stroke="#011E41" stroke-width="2"/><rect x="17" y="8" width="14" height="4" rx="1" fill="#011E41"/><circle cx="58" cy="10" r="2.5" fill="#011E41"/><circle cx="40" cy="40" r="16" fill="#011E41"/><circle cx="40" cy="40" r="10" fill="#fff" opacity=".18"/>',
+  tl:'<rect x="24" y="6" width="32" height="58" rx="4" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="28" y="10" width="24" height="10" rx="2" fill="#011E41"/><circle cx="40" cy="42" r="2.5" fill="#011E41"/>',
   dwc:'<rect x="14" y="10" width="52" height="50" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="20" y="22" width="40" height="32" rx="3" fill="#011E41"/><rect x="22" y="15" width="16" height="3" rx="1.5" fill="#011E41"/><circle cx="56" cy="16.5" r="2.5" fill="#011E41"/>'
 };
 const $=s=>document.querySelector(s),stage=$('#stage');
 const thumb=k=>`<svg viewBox="0 0 80 68" aria-hidden="true">${ICONS[k]}</svg>`;
 const fmt=s=>`${s.h} × ${s.w} × ${s.d} mm`;
-const need=i=>`H ${i.h[0]}–${i.h[1]} · W ${i.w[0]}–${i.w[1]} · D ${i.d}+ mm`;
+const rg=r=>Array.isArray(r)?`${r[0]}–${r[1]}`:`${r}+`,lo=r=>Array.isArray(r)?r[0]:r;
+const need=i=>`H ${rg(i.h)} · W ${rg(i.w)} · D ${rg(i.d)} mm`;
+const DEMO={fit:'fits',gap:'fits with a gap',narrow:'narrow doorway',doors:'doors off',small:'too small'},CLEAR=50;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st={type:null,dims:null,assumed:false},first=true;
 
@@ -214,13 +242,18 @@ function axis(i,s,k){
   if(Array.isArray(r))return s[k]<r[0]?['no',r[0]-s[k]]:s[k]>r[1]?['gap',s[k]-r[1]]:['ok',0];
   return s[k]<r?['no',r-s[k]]:['ok',s[k]-r];
 }
-function status(i,s){const a=AX.map(([k])=>axis(i,s,k)[0]);return a.includes('no')?'no':a.includes('gap')?'gap':'ok'}
-const total=(i,s,kind)=>AX.reduce((t,[k])=>{const[a,n]=axis(i,s,k);return t+(a===kind?n:0)},0);
+function route(i,s){
+  if(!i.path||!(s.r>0))return null;
+  const need=i.path+CLEAR,alt=i.noDoors&&i.noDoors+CLEAR;
+  return s.r>=need?['ok',s.r-need,need]:alt&&s.r>=alt?['doors',0,need]:['no',(alt||need)-s.r,alt||need];
+}
+function status(i,s){const a=AX.map(([k])=>axis(i,s,k)[0]);return a.includes('no')||route(i,s)?.[0]==='no'?'no':a.includes('gap')?'gap':'ok'}
+const total=(i,s,kind)=>AX.reduce((t,[k])=>{const[a,n]=axis(i,s,k);return t+(a===kind?n:0)},kind==='no'&&route(i,s)?.[0]==='no'?route(i,s)[1]:0);
 
 function hdim(x1,x2,y){return `<path class="dim" d="M${x1} ${y}H${x2}M${x1} ${y-5}v10M${x2} ${y-5}v10"/>`}
 function vdim(x,y1,y2){return `<path class="dim" d="M${x} ${y1}V${y2}M${x-5} ${y1}h10M${x-5} ${y2}h10"/>`}
 function diagram(s,i,known={h:1,w:1,d:1}){
-  const b=i&&{h:i.h[0],w:i.w[0],d:i.d};
+  const b=i&&{h:lo(i.h),w:lo(i.w),d:lo(i.d)};
   const H=Math.max(s.h,b?b.h:0),W=Math.max(s.w,b?b.w:0),D=Math.max(s.d,b?b.d:0);
   const k=Math.min(180/H,300/(W+D)),top=36,base=top+H*k,fx=48,sx=fx+W*k+56,vw=sx+D*k+18,vh=base+42;
   const lab=key=>known[key]?s[key]:'?';
@@ -267,12 +300,12 @@ function stepSpace(v){
   const t=TYPES[st.type];
   show(2,`<p class="kicker">Step 2 of 3</p><h2 tabindex="-1">How much space do you have?</h2><p class="sub">${t.label} · measure the opening in mm</p>
   <div class="space"><figure class="diag" id="diag" aria-hidden="true"></figure>
-    <div><div class="fields">${AX.map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="decimal" placeholder="e.g. ${t.ph[k]}" value="${v?v[k]:''}" aria-invalid="false" aria-describedby="err"><span>mm</span></span></label>`).join('')}</div>
+    <div><div class="fields">${(t.route?[...AX,['r','Narrowest door or hallway on the way in']]:AX).map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="decimal" placeholder="e.g. ${t.ph[k]}" value="${v?.[k]??''}" aria-invalid="false" aria-describedby="err"><span>mm</span></span></label>`).join('')}</div>
     <p class="err" id="err" role="alert"></p>
     <div class="std"><span>Haven't measured yet?</span>${t.std.map((x,n)=>`<button class="chip" data-std="${n}">${x.l}</button>`).join('')}</div></div></div>
   <p class="tip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B5CAD"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b>How to measure:</b> measure the opening at the top, middle and bottom and use the smallest number. For depth, go from the back wall to the front edge of the unit.</span></p>
   <div class="actions"><button class="ghost" id="back">← Appliance</button><button class="cta" id="go">Check fit →</button></div>
-  <p class="demo">Demo only: <button data-demo="fit">fits</button><button data-demo="gap">fits with a gap</button><button data-demo="small">too small</button></p>`);
+  <p class="demo">Demo only: ${Object.keys(t.demo).map(k=>`<button data-demo="${k}">${DEMO[k]}</button>`).join('')}</p>`);
   panel(0,0);
   const inputs=[...stage.querySelectorAll('input')],err=$('#err');
   const val=i=>i.value.trim()===''?NaN:+i.value;
@@ -293,7 +326,7 @@ function stepSpace(v){
   stage.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>fill(t.demo[b.dataset.demo],false));
   $('#back').onclick=stepType;
   $('#go').onclick=()=>{
-    if(flag(i=>!(val(i)>0),'Enter all three sizes in mm.'))return;
+    if(flag(i=>!(val(i)>0),'Enter every size in mm.'))return;
     if(flag(i=>val(i)<100,'These look like centimetres. <button type="button" id="tomm">Convert to mm</button>')){
       $('#tomm').onclick=()=>{inputs.forEach(i=>{if(val(i)<100)i.value=Math.round(val(i)*10)});err.textContent='';inputs.forEach(i=>i.setAttribute('aria-invalid','false'));draw();$('#go').focus()};
       return;
@@ -313,31 +346,40 @@ function checking(){
 function dimRow(i,s,[k,l]){
   const r=i[k],[a,n]=axis(i,s,k);
   const chip=a==='no'?`${n} mm short`:a==='gap'?`${n} mm gap`:Array.isArray(r)?'In range':n?`${n} mm spare`:'Exact fit';
-  return `<li class="${a}"><span>${l}</span><span>need ${Array.isArray(r)?`${r[0]}–${r[1]}`:`${r}+`} · have ${s[k]}</span><b>${chip}</b></li>`;
+  return `<li class="${a}"><span>${l}</span><span>need ${rg(r)} · have ${s[k]}</span><b>${chip}</b></li>`;
+}
+function routeRow(i,s){
+  const r=route(i,s);if(!r)return '';
+  const[a,n,need]=r,chip=a==='ok'?(n?`${n} mm spare`:'Just fits'):a==='doors'?'Doors off':`${n} mm too narrow`;
+  return `<li class="${a==='doors'?'gap':a}"><span>Route</span><span>need ${need}+ · have ${s.r}</span><b>${chip}</b></li>`;
 }
 function row(i,s){
   const a=status(i,s);
   let tag=a==='ok'?'Fits':'Fits with trim kit';
-  if(a==='no'){const[[,n],l]=AX.map(([k,l])=>[axis(i,s,k),l]).filter(([[x]])=>x==='no').sort((x,y)=>y[0][1]-x[0][1])[0];tag=`Needs ${n} mm more ${l.toLowerCase()}`}
-  return `<li class="item">${thumb(TYPES[st.type].icon)}<div><b>${i.n} · ${i.c}</b><span>Niche ${need(i)}</span></div><span class="tag ${a}">${tag}</span></li>`;
+  if(a==='no'){const[[,n],l]=AX.map(([k,l])=>[axis(i,s,k),l]).filter(([[x]])=>x==='no').sort((x,y)=>y[0][1]-x[0][1])[0]||[[]];tag=n?`Needs ${n} mm more ${l.toLowerCase()}`:'Too wide for your doorway'}
+  else if(route(i,s)?.[0]==='doors')tag='Fits, doors off to deliver';
+  return `<li class="item">${thumb(TYPES[st.type].icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${need(i)}</span></div><span class="tag ${a}">${tag}</span></li>`;
 }
 function stepResult(){
   const t=TYPES[st.type],s=st.dims,by=a=>t.items.filter(i=>status(i,s)===a);
   const ok=by('ok'),gp=by('gap').sort((a,b)=>total(a,s,'gap')-total(b,s,'gap')),no=by('no').sort((a,b)=>total(a,s,'no')-total(b,s,'no'));
   const mode=ok.length?'ok':gp.length?'gap':'no',hero=ok.at(-1)||gp[0]||no[0];
   const others=[...ok.slice().reverse(),...gp,...no].filter(i=>i!==hero);
-  const title={ok:ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`,gap:'It fits, with a gap',no:'This space is too small for our built-in range'}[mode];
-  const sub={ok:`Here is the biggest one for ${fmt(s)}.`,gap:'Your space is bigger than these models need. A trim kit closes the gap so it still looks built in.',no:'The closest model is below, with options that need no niche at all.'}[mode];
+  const title={ok:ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`,gap:'It fits, with a gap',no:'This space is too small for this range'}[mode];
+  const doorOnly=mode==='no'&&AX.every(([k])=>axis(hero,s,k)[0]!=='no');
+  const sub={ok:`Here is the biggest one for ${fmt(s)}.`,gap:'Your space is bigger than these models need. A trim kit closes the gap so it still looks built in.',no:'The closest model is below, with another way to fit it.'}[mode];
   const gaps=AX.filter(([k])=>axis(hero,s,k)[0]==='gap').map(([k,l])=>`${axis(hero,s,k)[1]} mm in ${l.toLowerCase()}`).join(' and ');
-  show(3,`<div class="verdict ${mode}"><span class="vi" aria-hidden="true">${{ok:'✓',gap:'↔',no:'!'}[mode]}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${title}</h2><p>${sub}</p></div></div>
+  show(3,`<div class="verdict ${mode}"><span class="vi" aria-hidden="true">${{ok:'✓',gap:'↔',no:'!'}[mode]}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${doorOnly?'Too wide for your doorway':title}</h2><p>${doorOnly?`These fit your space but won't get through a ${s.r} mm door.`:sub}</p></div></div>
   ${st.assumed?'<p class="assume"><b>Based on a standard niche, not your own measurements.</b> Measure your space before you order.</p>':''}
   <article class="hero"><figure class="diag" aria-hidden="true">${diagram(s,hero)}</figure>
-    <div><p class="label">${{ok:'Best fit for your space',gap:'Fits with a trim kit',no:'Closest built-in model'}[mode]}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Niche ${need(hero)}</p>
-    <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}</ul>
+    <div><p class="label">${{ok:'Best fit for your space',gap:'Fits with a trim kit',no:'Closest model'}[mode]}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Needs ${need(hero)}</p>
+    <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}${routeRow(hero,s)}</ul>
+    ${route(hero,s)?.[0]==='doors'?'<p class="trim">Only fits through your doorway with its doors taken off. The delivery team would remove and refit them.</p>':''}
     ${mode==='gap'?`<p class="trim">Leaves a gap of ${gaps}. Add a matching trim kit to close it.</p>`:''}
+    ${t.tip?`<p class="trim note">${t.tip}</p>`:''}
     ${mode!=='no'?`<button class="cta" id="cart">${mode==='gap'?'Add with trim kit':'Add to basket'}</button>`:''}</div></article>
-  ${mode==='no'?`<section class="alts"><p class="label">Fits without a niche</p><h3>Keep the kitchen, change the appliance</h3><div class="altgrid">${t.alts.map(a=>`<div class="alt">${thumb(a.icon)}<div><b>${a.n} · ${a.c}</b><span>${a.note}</span></div></div>`).join('')}</div><button class="cta" id="shop">Shop ${t.shop} →</button></section>`:''}
-  ${others.length?`<h4>${mode==='no'?'Other built-in models':'Other models'}</h4><ul class="list">${others.map(i=>row(i,s)).join('')}</ul>`:''}
+  ${mode==='no'?`<section class="alts"><p class="label">Another way to fit it</p><h3>Keep the kitchen, change the appliance</h3><div class="altgrid">${t.alts.map(a=>`<div class="alt">${thumb(a.icon)}<div><b>${a.n} · ${a.c}</b><span>${a.note}</span></div></div>`).join('')}</div><button class="cta" id="shop">Shop ${t.shop} →</button></section>`:''}
+  ${others.length?`<h4>Other models</h4><ul class="list">${others.map(i=>row(i,s)).join('')}</ul>`:''}
   <div class="actions"><button class="ghost" id="again">← Change measurements</button><button class="ghost" id="restart">Start over</button></div>`);
   panel(4,-1,mode==='no');
   $('#cart')?.addEventListener('click',()=>toast('Mockup: added to basket'));
