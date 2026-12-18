@@ -35,7 +35,7 @@
     acc: [T('The details that matter', 'I dettagli che contano'), T('Gloves, beanies and bags', 'Guanti, berretti e borse')],
     ski: [T('The mountain is calling', 'La montagna chiama'), T('Your terrain. Your turns. Discover your next pair of skis.', 'Il tuo terreno. Le tue curve. Scopri i tuoi prossimi sci.')],
   };
-  const popular = p => (p.rating || 4) * Math.log(2 + p.reviews) + (p.badge === 'new' ? 0.5 : 0);
+  const popular = p => (p.rating || 4) * Math.log(2 + (p.reviews || 0)) + (p.badge === 'new' ? 0.5 : 0);
   function heroStart() {
     const want = ['ski', 'jacket', 'skiboot', 'helmet'];
     return want.map(c => P.filter(p => p.category === c).sort((x, y) => popular(y) - popular(x))[0]).filter(Boolean);
