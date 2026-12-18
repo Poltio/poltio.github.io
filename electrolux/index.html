@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Electrolux UK · Dimension Fit Assistant · Poltio concept</title>
 <style>
-:root{--navy:#011E41;--blue:#0B5CAD;--sand:#F4F0EA;--wood:#E9E3D9;--ink:#1B2A3D;--grey:#5F6B7A;--line:#D9DEE5;--ok:#2B7A57;--ok-bg:#E1EFE7;--warn:#B4561B;--warn-bg:#F8E7D8}
+:root{--navy:#011E41;--blue:#0B5CAD;--sand:#F4F0EA;--wood:#E9E3D9;--ink:#1B2A3D;--grey:#5F6B7A;--line:#D9DEE5;--ok:#2B7A57;--ok-bg:#E1EFE7;--warn:#B4561B;--warn-bg:#F8E7D8;--gap:#7A5B0C;--gap-bg:#F6EDCF}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--sand)}
 button{font:inherit;cursor:pointer}
@@ -57,8 +57,15 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 
 .field:has([aria-invalid=true]){border-color:var(--warn)}
 .field input{flex:1;min-width:0;border:0;outline:0;font:700 20px system-ui,sans-serif;color:var(--navy);padding:10px 0;background:none}
 .field span{color:var(--grey);font-weight:600}
+.field input::placeholder{color:#AEB7C2;font-weight:600}
+.err button{border:0;background:none;color:var(--blue);font-weight:700;text-decoration:underline;padding:0 0 0 4px;font-size:13px}
+.std{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--grey)}
+.std span{width:100%;font-weight:600}
+.demo{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:16px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:#8E98A6}
+.demo button{border:0;background:none;color:var(--blue);text-decoration:underline;font-size:12px;padding:0 4px}
+.assume{background:var(--gap-bg);color:#4F3C08;border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 14px}
+.trim{background:var(--gap-bg);color:#4F3C08;border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 12px}
 .err{color:var(--warn);font-size:13px;font-weight:600;margin:8px 0 0;min-height:1em}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--grey)}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--navy)}
 .chip:hover,.chip:focus-visible{border-color:var(--navy);outline:none}
 .tip{display:flex;gap:10px;background:#EEF3F9;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink);margin:18px 0 0}
@@ -77,9 +84,9 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 
 @keyframes scan{from{top:-22px}to{top:100%}}
 
 .verdict{display:flex;gap:14px;align-items:center;border-radius:14px;padding:14px 16px;margin-bottom:16px}
-.verdict.ok{background:var(--ok-bg)}.verdict.no{background:var(--warn-bg)}
+.verdict.ok{background:var(--ok-bg)}.verdict.no{background:var(--warn-bg)}.verdict.gap{background:var(--gap-bg)}
 .vi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) .15s both}
-.ok .vi{background:var(--ok)}.no .vi{background:var(--warn)}
+.ok .vi{background:var(--ok)}.no .vi{background:var(--warn)}.gap .vi{background:#B8891E}
 @keyframes pop{from{transform:scale(0)}}
 .verdict h2{font-size:20px!important;margin:0!important}
 .verdict p{margin:0;font-size:14px;color:var(--grey)}
@@ -93,7 +100,7 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 
 .dims li>span:first-child{font-weight:700;color:var(--navy)}
 .dims li>span:nth-child(2){color:var(--grey);font-size:12px;white-space:nowrap}
 .dims b{font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap}
-.dims .ok b{background:var(--ok-bg);color:var(--ok)}.dims .no b{background:var(--warn-bg);color:var(--warn)}
+.dims .ok b{background:var(--ok-bg);color:var(--ok)}.dims .no b{background:var(--warn-bg);color:var(--warn)}.dims .gap b{background:var(--gap-bg);color:var(--gap)}
 .alts{margin-top:16px;background:var(--navy);color:#fff;border-radius:14px;padding:16px}
 .alts .label{color:#9FB4CF}
 .alts h3{margin:0 0 12px;font-size:17px}
@@ -111,7 +118,7 @@ h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey
 .item b{display:block;font-size:14px;color:var(--navy)}
 .item span{font-size:12px;color:var(--grey)}
 .tag{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.no{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.no{background:var(--warn-bg);color:var(--warn)}.tag.gap{background:var(--gap-bg);color:var(--gap)}
 
 .panel{background:var(--navy);color:#fff;border-radius:18px;padding:22px}
 .panel h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB4CF;margin:0 0 4px}
@@ -129,7 +136,7 @@ h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey
 .punch.hl{transform:scale(1.03);box-shadow:0 0 0 4px #fff,0 0 0 7px #8A6B4F}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;transition:all .25s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:480px){.stage{padding:18px 16px}.dims li{grid-template-columns:50px 1fr auto}.dims li>span:nth-child(2){white-space:normal}.item svg{display:none}}
+@media(max-width:480px){.stage{padding:18px 16px}.dims li{grid-template-columns:50px 1fr auto}.dims li>span:nth-child(2){white-space:normal}.item svg{display:none}.item{flex-wrap:wrap;gap:6px}.item div{flex-basis:100%}}
 footer{margin-top:28px;color:var(--grey);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
@@ -158,27 +165,33 @@ footer{margin-top:28px;color:var(--grey);font-size:13px}
           <li>Suggest alternatives</li>
         </ul>
       </div>
-      <div class="punch" id="punch">“No fit” becomes product discovery.<small id="hint">Try the tight space to see it.</small></div>
+      <div class="punch" id="punch">“No fit” becomes product discovery.<small id="hint">Try the "too small" demo to see it.</small></div>
     </aside>
   </div>
-  <footer>Clickable mockup. Products and sizes are made up. Sizes are in mm and checked with a 5 mm tolerance.</footer>
+  <footer>Clickable mockup. Products and niche ranges are made up; real ranges come from each model's installation drawing (height and width as min–max, depth as a minimum).</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const TOL=5,NAVY='#011E41',WARN='#C8652A';
-const AX=[['h','Height','tall'],['w','Width','wide'],['d','Depth','deep']];
+const NAVY='#011E41',WARN='#C8652A',GAP='#C79A2B';
+const AX=[['h','Height'],['w','Width'],['d','Depth']];
 const TYPES={
-  microwave:{label:'Built-in microwave',icon:'mw',shop:'countertop microwaves',
-    presets:{fit:{h:390,w:565,d:305},tight:{h:350,w:560,d:280}},
-    items:[{n:'Compact built-in microwave',c:'25 L',h:320,w:560,d:300,icon:'mw'},{n:'Built-in microwave with grill',c:'28 L',h:360,w:560,d:310,icon:'mw'},{n:'Built-in combi microwave',c:'38 L',h:380,w:560,d:300,icon:'mw'},{n:'Built-in combi microwave',c:'43 L',h:450,w:560,d:320,icon:'mw'}],
+  microwave:{label:'Built-in microwave',icon:'mw',shop:'countertop microwaves',hint:'Niche 38 or 45 cm high',
+    ph:{h:380,w:560,d:550},
+    std:[{l:'Standard 38 cm niche',v:{h:380,w:560,d:550}},{l:'Standard 45 cm niche',v:{h:450,w:560,d:550}}],
+    demo:{fit:{h:381,w:562,d:550},gap:{h:420,w:562,d:550},small:{h:350,w:560,d:280}},
+    items:[{n:'Built-in microwave',c:'25 L',h:[380,382],w:[560,568],d:300},{n:'Built-in microwave with grill',c:'28 L',h:[380,382],w:[560,568],d:320},{n:'Built-in combi microwave',c:'38 L',h:[450,455],w:[560,568],d:500},{n:'Built-in combi microwave',c:'43 L',h:[450,455],w:[560,568],d:550}],
     alts:[{n:'Countertop microwave',c:'23 L',note:'Sits on the worktop, no niche needed',icon:'mwc'},{n:'Countertop combi microwave',c:'28 L',note:'Grill and convection, no niche needed',icon:'mwc'}]},
-  oven:{label:'Built-in oven',icon:'ov',shop:'freestanding cookers',
-    presets:{fit:{h:600,w:560,d:560},tight:{h:440,w:560,d:530}},
-    items:[{n:'Compact built-in oven',c:'45 cm',h:455,w:560,d:550,icon:'ov'},{n:'Built-in single oven',c:'72 L',h:590,w:560,d:550,icon:'ov'},{n:'Built-in steam oven',c:'70 L',h:590,w:560,d:570,icon:'ov'}],
+  oven:{label:'Built-in oven',icon:'ov',shop:'freestanding cookers',hint:'Housing 60 or 45 cm high',
+    ph:{h:600,w:560,d:550},
+    std:[{l:'Standard 60 cm housing',v:{h:600,w:560,d:550}},{l:'Compact 45 cm housing',v:{h:450,w:560,d:550}}],
+    demo:{fit:{h:600,w:562,d:560},gap:{h:520,w:562,d:560},small:{h:440,w:560,d:530}},
+    items:[{n:'Compact built-in oven',c:'45 cm',h:[450,455],w:[560,568],d:550},{n:'Built-in single oven',c:'72 L',h:[590,600],w:[560,568],d:550},{n:'Built-in steam oven',c:'70 L',h:[590,600],w:[560,568],d:570}],
     alts:[{n:'Freestanding electric cooker',c:'60 cm',note:'Stands on its own, no housing unit needed',icon:'ck'},{n:'Freestanding electric cooker',c:'50 cm',note:'Narrower, for smaller kitchens',icon:'ck'}]},
-  dishwasher:{label:'Integrated dishwasher',icon:'dw',shop:'countertop dishwashers',
-    presets:{fit:{h:820,w:600,d:570},tight:{h:800,w:600,d:540}},
-    items:[{n:'Slimline integrated dishwasher',c:'45 cm',h:820,w:446,d:550,icon:'dw'},{n:'Integrated dishwasher',c:'13 place settings',h:818,w:596,d:550,icon:'dw'},{n:'Integrated dishwasher',c:'14 place settings',h:818,w:596,d:570,icon:'dw'}],
+  dishwasher:{label:'Integrated dishwasher',icon:'dw',shop:'countertop dishwashers',hint:'Under-counter space 45 or 60 cm wide',
+    ph:{h:820,w:600,d:570},
+    std:[{l:'Standard 60 cm space',v:{h:820,w:600,d:570}},{l:'Slimline 45 cm space',v:{h:820,w:450,d:570}}],
+    demo:{fit:{h:820,w:600,d:570},gap:{h:820,w:520,d:570},small:{h:800,w:600,d:540}},
+    items:[{n:'Slimline integrated dishwasher',c:'45 cm',h:[820,880],w:[450,455],d:550},{n:'Integrated dishwasher',c:'13 place settings',h:[820,880],w:[600,605],d:550},{n:'Integrated dishwasher',c:'14 place settings',h:[820,880],w:[600,605],d:570}],
     alts:[{n:'Countertop dishwasher',c:'6 place settings',note:'Sits on the worktop, no built-in space needed',icon:'dwc'}]}
 };
 const ICONS={
@@ -192,29 +205,39 @@ const ICONS={
 const $=s=>document.querySelector(s),stage=$('#stage');
 const thumb=k=>`<svg viewBox="0 0 80 68" aria-hidden="true">${ICONS[k]}</svg>`;
 const fmt=s=>`${s.h} × ${s.w} × ${s.d} mm`;
-const fits=(i,s)=>AX.every(([k])=>i[k]<=s[k]+TOL);
-const gap=(i,s)=>AX.reduce((t,[k])=>t+Math.max(0,i[k]-s[k]-TOL),0);
+const need=i=>`H ${i.h[0]}–${i.h[1]} · W ${i.w[0]}–${i.w[1]} · D ${i.d}+ mm`;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let st={type:null,dims:null},first=true;
+let st={type:null,dims:null,assumed:false},first=true;
+
+function axis(i,s,k){
+  const r=i[k];
+  if(Array.isArray(r))return s[k]<r[0]?['no',r[0]-s[k]]:s[k]>r[1]?['gap',s[k]-r[1]]:['ok',0];
+  return s[k]<r?['no',r-s[k]]:['ok',s[k]-r];
+}
+function status(i,s){const a=AX.map(([k])=>axis(i,s,k)[0]);return a.includes('no')?'no':a.includes('gap')?'gap':'ok'}
+const total=(i,s,kind)=>AX.reduce((t,[k])=>{const[a,n]=axis(i,s,k);return t+(a===kind?n:0)},0);
 
 function hdim(x1,x2,y){return `<path class="dim" d="M${x1} ${y}H${x2}M${x1} ${y-5}v10M${x2} ${y-5}v10"/>`}
 function vdim(x,y1,y2){return `<path class="dim" d="M${x} ${y1}V${y2}M${x-5} ${y1}h10M${x-5} ${y2}h10"/>`}
-function diagram(s,i){
-  const H=Math.max(s.h,i?i.h:0),W=Math.max(s.w,i?i.w:0),D=Math.max(s.d,i?i.d:0);
+function diagram(s,i,known={h:1,w:1,d:1}){
+  const b=i&&{h:i.h[0],w:i.w[0],d:i.d};
+  const H=Math.max(s.h,b?b.h:0),W=Math.max(s.w,b?b.w:0),D=Math.max(s.d,b?b.d:0);
   const k=Math.min(180/H,300/(W+D)),top=36,base=top+H*k,fx=48,sx=fx+W*k+56,vw=sx+D*k+18,vh=base+42;
+  const lab=key=>known[key]?s[key]:'?';
   const view=(x,a,label)=>{
-    const nw=s[a]*k,nh=s.h*k;
+    const nw=s[a]*k,nh=s.h*k,st=i?[axis(i,s,'h')[0],axis(i,s,a)[0]]:[];
     let g=`<rect x="${x-9}" y="${base-nh-9}" width="${nw+18}" height="${nh+18}" rx="5" fill="#E2D9CB"/><rect x="${x}" y="${base-nh}" width="${nw}" height="${nh}" fill="#fff"/>`;
-    if(i){
-      const ok=i[a]<=s[a]+TOL&&i.h<=s.h+TOL,iw=i[a]*k,ih=i.h*k;
-      g+=`<rect x="${x}" y="${base-ih}" width="${iw}" height="${ih}" rx="3" fill="${ok?NAVY:WARN}" fill-opacity="${ok?.92:.82}"/>`;
-      if(a==='w')g+=`<rect x="${x+iw*.1}" y="${base-ih*.84}" width="${iw*.6}" height="${ih*.64}" rx="3" fill="#fff" fill-opacity=".16"/>`;
+    if(b){
+      const bad=st.includes('no'),bw=b[a]*k,bh=b.h*k;
+      g+=`<rect x="${x}" y="${base-bh}" width="${bw}" height="${bh}" rx="3" fill="${bad?WARN:NAVY}" fill-opacity="${bad?.82:.92}"/>`;
+      if(a==='w')g+=`<rect x="${x+bw*.1}" y="${base-bh*.84}" width="${bw*.6}" height="${bh*.64}" rx="3" fill="#fff" fill-opacity=".16"/>`;
     }
-    g+=`<rect x="${x}" y="${base-nh}" width="${nw}" height="${nh}" fill="none" stroke="${NAVY}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-    g+=hdim(x,x+nw,base+20)+`<text class="dt" x="${x+nw/2}" y="${base+38}">${a==='w'?'W':'D'} ${s[a]}</text>`;
+    const gap=st.includes('gap');
+    g+=`<rect x="${x}" y="${base-nh}" width="${nw}" height="${nh}" fill="none" stroke="${gap?GAP:NAVY}" stroke-width="${gap?2.5:1.5}" stroke-dasharray="6 4"/>`;
+    g+=hdim(x,x+nw,base+20)+`<text class="dt" x="${x+nw/2}" y="${base+38}">${a.toUpperCase()} ${lab(a)}</text>`;
     return g+`<text class="vl" x="${x+nw/2}" y="${top-16}">${label}</text>`;
   };
-  return `<svg viewBox="0 0 ${vw} ${vh}">${view(fx,'w','FRONT')}${view(sx,'d','SIDE')}${vdim(fx-24,base-s.h*k,base)}<text class="dt" transform="translate(${fx-32} ${base-s.h*k/2}) rotate(-90)">H ${s.h}</text></svg>`;
+  return `<svg viewBox="0 0 ${vw} ${vh}">${view(fx,'w','FRONT')}${view(sx,'d','SIDE')}${vdim(fx-24,base-s.h*k,base)}<text class="dt" transform="translate(${fx-32} ${base-s.h*k/2}) rotate(-90)">H ${lab('h')}</text></svg>`;
 }
 
 function show(step,html){
@@ -226,17 +249,17 @@ function show(step,html){
 function panel(done,now,noFit=false){
   document.querySelectorAll('#steps li').forEach((li,n)=>{li.className=n<done?'done':n===now?'now':''});
   $('#punch').classList.toggle('hl',noFit);
-  $('#hint').textContent=noFit?'Here the shopper gets a countertop option instead of a dead end.':'Try the tight space to see it.';
+  $('#hint').textContent=noFit?'Here the shopper gets a countertop option instead of a dead end.':'Try the "too small" demo to see it.';
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),2200)}
 
 function stepType(){
   show(1,`<p class="kicker">Step 1 of 3</p><h2 tabindex="-1">What are you fitting?</h2><p class="sub">We check every model against the space in your kitchen.</p>
-  <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button class="type" data-t="${k}">${thumb(t.icon)}<div><b>${t.label}</b><span>Typical space ${fmt(t.presets.fit)}</span></div></button>`).join('')}</div>`);
+  <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button class="type" data-t="${k}">${thumb(t.icon)}<div><b>${t.label}</b><span>${t.hint}</span></div></button>`).join('')}</div>`);
   panel(0,-1);
   stage.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
-    if(st.type!==b.dataset.t)st.dims=null;
-    st.type=b.dataset.t;stepSpace(st.dims||TYPES[st.type].presets.fit);
+    if(st.type!==b.dataset.t){st.dims=null;st.assumed=false}
+    st.type=b.dataset.t;stepSpace(st.dims);
   });
 }
 
@@ -244,23 +267,39 @@ function stepSpace(v){
   const t=TYPES[st.type];
   show(2,`<p class="kicker">Step 2 of 3</p><h2 tabindex="-1">How much space do you have?</h2><p class="sub">${t.label} · measure the opening in mm</p>
   <div class="space"><figure class="diag" id="diag" aria-hidden="true"></figure>
-    <div><div class="fields">${AX.map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="numeric" min="100" max="2000" value="${v[k]}" aria-invalid="false"><span>mm</span></span></label>`).join('')}</div>
+    <div><div class="fields">${AX.map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="decimal" placeholder="e.g. ${t.ph[k]}" value="${v?v[k]:''}" aria-invalid="false" aria-describedby="err"><span>mm</span></span></label>`).join('')}</div>
     <p class="err" id="err" role="alert"></p>
-    <div class="chips">Try: <button class="chip" data-p="fit">Standard space</button><button class="chip" data-p="tight">Tight space</button></div></div></div>
-  <p class="tip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B5CAD"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b>How to measure:</b> measure inside the opening at its narrowest point. For depth, go from the back wall to the front edge of the unit.</span></p>
-  <div class="actions"><button class="ghost" id="back">← Appliance</button><button class="cta" id="go">Check fit →</button></div>`);
+    <div class="std"><span>Haven't measured yet?</span>${t.std.map((x,n)=>`<button class="chip" data-std="${n}">${x.l}</button>`).join('')}</div></div></div>
+  <p class="tip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B5CAD"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b>How to measure:</b> measure the opening at the top, middle and bottom and use the smallest number. For depth, go from the back wall to the front edge of the unit.</span></p>
+  <div class="actions"><button class="ghost" id="back">← Appliance</button><button class="cta" id="go">Check fit →</button></div>
+  <p class="demo">Demo only: <button data-demo="fit">fits</button><button data-demo="gap">fits with a gap</button><button data-demo="small">too small</button></p>`);
   panel(0,0);
-  const inputs=[...stage.querySelectorAll('input')];
-  const read=()=>Object.fromEntries(inputs.map(i=>[i.id,+i.value]));
-  const bad=i=>!(+i.value>=100&&+i.value<=2000);
-  const draw=()=>{if(!inputs.some(bad))$('#diag').innerHTML=diagram(read())};
-  inputs.forEach(i=>i.oninput=()=>{i.setAttribute('aria-invalid','false');$('#err').textContent='';draw()});
-  stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=t.presets[b.dataset.p];inputs.forEach(i=>{i.value=p[i.id];i.setAttribute('aria-invalid','false')});$('#err').textContent='';draw()});
+  const inputs=[...stage.querySelectorAll('input')],err=$('#err');
+  const val=i=>i.value.trim()===''?NaN:+i.value;
+  const fill=(p,assumed)=>{inputs.forEach(i=>{i.value=p[i.id];i.setAttribute('aria-invalid','false')});err.textContent='';st.assumed=assumed;draw()};
+  const draw=()=>{
+    const s={},known={};
+    inputs.forEach(i=>{const n=val(i),ok=n>=100&&n<=2000;s[i.id]=ok?n:t.ph[i.id];known[i.id]=ok});
+    $('#diag').innerHTML=diagram(s,null,known);
+  };
+  const flag=(test,msg)=>{
+    const bad=inputs.filter(test);
+    inputs.forEach(i=>i.setAttribute('aria-invalid',bad.includes(i)));
+    if(bad.length){err.innerHTML=msg;bad[0].focus()}
+    return bad.length>0;
+  };
+  inputs.forEach(i=>i.oninput=()=>{i.setAttribute('aria-invalid','false');err.textContent='';st.assumed=false;draw()});
+  stage.querySelectorAll('[data-std]').forEach(b=>b.onclick=()=>fill(t.std[b.dataset.std].v,true));
+  stage.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>fill(t.demo[b.dataset.demo],false));
   $('#back').onclick=stepType;
   $('#go').onclick=()=>{
-    inputs.forEach(i=>i.setAttribute('aria-invalid',bad(i)));
-    if(inputs.some(bad)){$('#err').textContent='Enter each size in mm, between 100 and 2000.';inputs.find(bad).focus();return}
-    st.dims=read();checking();
+    if(flag(i=>!(val(i)>0),'Enter all three sizes in mm.'))return;
+    if(flag(i=>val(i)<100,'These look like centimetres. <button type="button" id="tomm">Convert to mm</button>')){
+      $('#tomm').onclick=()=>{inputs.forEach(i=>{if(val(i)<100)i.value=Math.round(val(i)*10)});err.textContent='';inputs.forEach(i=>i.setAttribute('aria-invalid','false'));draw();$('#go').focus()};
+      return;
+    }
+    if(flag(i=>val(i)>2000,'That looks too big for a kitchen niche. Check the size in mm.'))return;
+    st.dims=Object.fromEntries(inputs.map(i=>[i.id,val(i)]));checking();
   };
   draw();
 }
@@ -272,34 +311,39 @@ function checking(){
 }
 
 function dimRow(i,s,[k,l]){
-  const diff=s[k]-i[k],ok=diff>=-TOL;
-  return `<li class="${ok?'ok':'no'}"><span>${l}</span><span>needs ${i[k]} of ${s[k]} mm</span><b>${diff===0?'Exact fit':diff>0?`${diff} mm spare`:ok?'Within tolerance':`${-diff} mm short`}</b></li>`;
+  const r=i[k],[a,n]=axis(i,s,k);
+  const chip=a==='no'?`${n} mm short`:a==='gap'?`${n} mm gap`:Array.isArray(r)?'In range':n?`${n} mm spare`:'Exact fit';
+  return `<li class="${a}"><span>${l}</span><span>need ${Array.isArray(r)?`${r[0]}–${r[1]}`:`${r}+`} · have ${s[k]}</span><b>${chip}</b></li>`;
 }
 function row(i,s){
-  if(fits(i,s))return `<li class="item">${thumb(i.icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${fmt(i)}</span></div><span class="tag ok">Fits</span></li>`;
-  const [k,,word]=AX.reduce((a,x)=>i[x[0]]-s[x[0]]>i[a[0]]-s[a[0]]?x:a);
-  return `<li class="item">${thumb(i.icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${fmt(i)}</span></div><span class="tag no">${i[k]-s[k]} mm too ${word}</span></li>`;
+  const a=status(i,s);
+  let tag=a==='ok'?'Fits':'Fits with trim kit';
+  if(a==='no'){const[[,n],l]=AX.map(([k,l])=>[axis(i,s,k),l]).filter(([[x]])=>x==='no').sort((x,y)=>y[0][1]-x[0][1])[0];tag=`Needs ${n} mm more ${l.toLowerCase()}`}
+  return `<li class="item">${thumb(TYPES[st.type].icon)}<div><b>${i.n} · ${i.c}</b><span>Niche ${need(i)}</span></div><span class="tag ${a}">${tag}</span></li>`;
 }
 function stepResult(){
-  const t=TYPES[st.type],s=st.dims;
-  const ok=t.items.filter(i=>fits(i,s)),rest=t.items.filter(i=>!fits(i,s)).sort((a,b)=>gap(a,s)-gap(b,s));
-  const good=ok.length>0,hero=good?ok[ok.length-1]:rest[0];
-  const others=good?[...ok.slice(0,-1).reverse(),...rest]:rest.slice(1);
-  const title=!good?'This space is too small for our built-in range':ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`;
-  const sub=good?`Here is the biggest one that fits ${fmt(s)}.`:`The closest model is shown below, with options that need no niche at all.`;
-  show(3,`<div class="verdict ${good?'ok':'no'}"><span class="vi" aria-hidden="true">${good?'✓':'!'}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${title}</h2><p>${sub}</p></div></div>
+  const t=TYPES[st.type],s=st.dims,by=a=>t.items.filter(i=>status(i,s)===a);
+  const ok=by('ok'),gp=by('gap').sort((a,b)=>total(a,s,'gap')-total(b,s,'gap')),no=by('no').sort((a,b)=>total(a,s,'no')-total(b,s,'no'));
+  const mode=ok.length?'ok':gp.length?'gap':'no',hero=ok.at(-1)||gp[0]||no[0];
+  const others=[...ok.slice().reverse(),...gp,...no].filter(i=>i!==hero);
+  const title={ok:ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`,gap:'It fits, with a gap',no:'This space is too small for our built-in range'}[mode];
+  const sub={ok:`Here is the biggest one for ${fmt(s)}.`,gap:'Your space is bigger than these models need. A trim kit closes the gap so it still looks built in.',no:'The closest model is below, with options that need no niche at all.'}[mode];
+  const gaps=AX.filter(([k])=>axis(hero,s,k)[0]==='gap').map(([k,l])=>`${axis(hero,s,k)[1]} mm in ${l.toLowerCase()}`).join(' and ');
+  show(3,`<div class="verdict ${mode}"><span class="vi" aria-hidden="true">${{ok:'✓',gap:'↔',no:'!'}[mode]}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${title}</h2><p>${sub}</p></div></div>
+  ${st.assumed?'<p class="assume"><b>Based on a standard niche, not your own measurements.</b> Measure your space before you order.</p>':''}
   <article class="hero"><figure class="diag" aria-hidden="true">${diagram(s,hero)}</figure>
-    <div><p class="label">${good?'Best fit for your space':'Closest built-in model'}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Needs ${fmt(hero)}</p>
+    <div><p class="label">${{ok:'Best fit for your space',gap:'Fits with a trim kit',no:'Closest built-in model'}[mode]}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Niche ${need(hero)}</p>
     <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}</ul>
-    ${good?'<button class="cta" id="cart">Add to basket</button>':''}</div></article>
-  ${good?'':`<section class="alts"><p class="label">Fits without a niche</p><h3>Keep the kitchen, change the appliance</h3><div class="altgrid">${t.alts.map(a=>`<div class="alt">${thumb(a.icon)}<div><b>${a.n} · ${a.c}</b><span>${a.note}</span></div></div>`).join('')}</div><button class="cta" id="shop">Shop ${t.shop} →</button></section>`}
-  ${others.length?`<h4>${good?'Other models':'Other built-in models'}</h4><ul class="list">${others.map(i=>row(i,s)).join('')}</ul>`:''}
+    ${mode==='gap'?`<p class="trim">Leaves a gap of ${gaps}. Add a matching trim kit to close it.</p>`:''}
+    ${mode!=='no'?`<button class="cta" id="cart">${mode==='gap'?'Add with trim kit':'Add to basket'}</button>`:''}</div></article>
+  ${mode==='no'?`<section class="alts"><p class="label">Fits without a niche</p><h3>Keep the kitchen, change the appliance</h3><div class="altgrid">${t.alts.map(a=>`<div class="alt">${thumb(a.icon)}<div><b>${a.n} · ${a.c}</b><span>${a.note}</span></div></div>`).join('')}</div><button class="cta" id="shop">Shop ${t.shop} →</button></section>`:''}
+  ${others.length?`<h4>${mode==='no'?'Other built-in models':'Other models'}</h4><ul class="list">${others.map(i=>row(i,s)).join('')}</ul>`:''}
   <div class="actions"><button class="ghost" id="again">← Change measurements</button><button class="ghost" id="restart">Start over</button></div>`);
-  panel(4,-1,!good);
+  panel(4,-1,mode==='no');
   $('#cart')?.addEventListener('click',()=>toast('Mockup: added to basket'));
   $('#shop')?.addEventListener('click',()=>toast(`Mockup: opens ${t.shop}`));
   $('#again').onclick=()=>stepSpace(s);
-  $('#restart').onclick=()=>{st={type:null,dims:null};stepType()};
+  $('#restart').onclick=()=>{st={type:null,dims:null,assumed:false};stepType()};
 }
 stepType();
 </script>
