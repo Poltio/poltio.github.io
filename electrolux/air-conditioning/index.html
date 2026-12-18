@@ -267,7 +267,7 @@ function calc(){
   const extra={kitchen:['Cooking heat',4000],office:['Computers and screens',1000],loft:['Heat under the roof',r100(base*.15)]}[a.room];
   if(extra)parts.push(extra);
   if(a.people>2)parts.push([`${a.people-2} more ${a.people-2>1?'people':'person'}`,(a.people-2)*600]);
-  return {m2,parts,need:parts.reduce((t,p)=>t+p[1],0)};
+  return {parts,need:parts.reduce((t,p)=>t+p[1],0)};
 }
 function match(need){
   const heat=a.heat==='yes',casement=a.window!=='sliding';
@@ -280,7 +280,8 @@ function match(need){
 }
 function pair(need){
   const heat=a.heat==='yes',ok=MODELS.filter(m=>!heat||m.heat);
-  return ok.find(m=>m.btu*2>=need)||ok[ok.length-1];
+  const fits=m=>m.btu*2>=need&&(a.window==='sliding'||m.kit==='premium');
+  return ok.find(m=>fits(m)&&(heat||!m.heat))||ok.find(fits)||ok.find(m=>m.btu*2>=need)||ok[ok.length-1];
 }
 
 function scene({units=0,cool=false}={}){
@@ -329,11 +330,11 @@ function panel(done,now,plan=false){
   $('#hint').textContent=plan?"Instead of a dead end, the shopper gets a plan: two units, or a fixed system for big spaces.":'Try the "big loft" demo to see what happens when one unit isn\'t enough.';
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),2200)}
-const opt=(attr,val,on,ic,l,d,vb)=>`<button class="opt" data-${attr}="${val}" aria-pressed="${on}">${icon(ic,vb)}<div><b>${l}</b>${d?`<span>${d}</span>`:''}</div></button>`;
+const opt=(attr,val,on,ic,l,d)=>`<button class="opt" data-${attr}="${val}" aria-pressed="${on}">${icon(ic)}<div><b>${l}</b>${d?`<span>${d}</span>`:''}</div></button>`;
 const demoRow=()=>`<p class="demo">Demo only: ${Object.entries(DEMOS).map(([k,d])=>`<button data-demo="${k}">${d.label}</button>`).join('')}</p>`;
 function bindDemo(){stage.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{a={...fresh(),...DEMOS[b.dataset.demo].a};checking()})}
-function nav(prev,next,ready=true,label='Continue →'){return `<div class="actions">${prev?`<button class="ghost" id="back">← Back</button>`:'<span></span>'}<button class="cta" id="next" ${ready?'':'disabled'}>${label}</button></div>`}
-function bindNav(prev,next){if(prev)$('#back').onclick=prev;$('#next').onclick=next}
+function nav(prev,ready=true,label='Continue →'){return `<div class="actions">${prev?`<button class="ghost" id="back">← Back</button>`:'<span></span>'}<button class="cta" id="next" ${ready?'':'disabled'}>${label}</button></div>`}
+function bindNav(prev,next){$('#back').onclick=prev;$('#next').onclick=next}
 
 function stepRoom(){
   show(1,`<p class="kicker">Step 1 of 4</p><h2 tabindex="-1">Which room do you want to cool?</h2><p class="sub">Each room heats up differently. We'll take that into account.</p>
@@ -353,7 +354,7 @@ function stepSize(){
       <label class="range">Length<input type="range" id="L" min="2" max="10" step="0.1" value="${a.L}"><output id="Lo">${a.L} m</output></label>
       <label class="range">Width<input type="range" id="W" min="2" max="8" step="0.1" value="${a.W}"><output id="Wo">${a.W} m</output></label></div>
     <div class="block"><p class="q">Ceiling</p><div class="seg"><button data-ceil="std" aria-pressed="${a.ceiling==='std'}">Standard</button><button data-ceil="high" aria-pressed="${a.ceiling==='high'}">High or vaulted</button></div></div>
-  </div></div>${nav(1,1,!!a.size)}`);
+  </div></div>${nav(1,!!a.size)}`);
   panel(0,0);
   const draw=()=>{$('#scene').innerHTML=scene();$('#Lo').textContent=a.L+' m';$('#Wo').textContent=a.W+' m';$('#next').disabled=!a.size};
   stage.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{const s=SIZES.find(x=>x.k===b.dataset.size);a.size=s.k;a.L=s.L;a.W=s.W;$('#L').value=s.L;$('#W').value=s.W;stage.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
@@ -367,7 +368,7 @@ function stepHeat(){
   <div class="split"><figure class="scene" id="scene" aria-hidden="true"></figure><div>
     <div class="block"><p class="q">How sunny is it?</p><div class="opts row">${SUN.map((s,n)=>opt('sun',n,a.sun===n,s.icon,s.l,s.d)).join('')}</div></div>
     <div class="block"><p class="q">How many people are usually in it?</p><div class="stepper"><button id="minus" aria-label="Fewer people">−</button><output id="ppl"></output><button id="plus" aria-label="More people">+</button></div></div>
-  </div></div>${nav(1,1,a.sun!==null)}`);
+  </div></div>${nav(1,a.sun!==null)}`);
   panel(1,1);
   const draw=()=>{$('#scene').innerHTML=scene();$('#ppl').textContent=`${a.people} ${a.people>1?'people':'person'}`;$('#minus').disabled=a.people<=1;$('#plus').disabled=a.people>=6;$('#next').disabled=a.sun===null};
   stage.querySelectorAll('[data-sun]').forEach(b=>b.onclick=()=>{a.sun=+b.dataset.sun;stage.querySelectorAll('[data-sun]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
@@ -381,8 +382,8 @@ function stepNeeds(){
   <div class="split"><figure class="scene" id="scene" aria-hidden="true"></figure><div>
     <div class="block"><p class="q">What kind of window will the hose go through?</p><div class="opts row">${WIN.map(w=>opt('win',w.k,a.window===w.k,w.icon,w.l,w.d)).join('')}</div></div>
     <div class="block"><p class="q">Do you want it to heat as well?</p><div class="seg"><button data-heat="no" aria-pressed="${a.heat==='no'}">Cooling only</button><button data-heat="yes" aria-pressed="${a.heat==='yes'}">Cool and heat</button></div></div>
-    <div class="block"><label class="switch"><input type="checkbox" id="quiet" ${a.quiet?'checked':''}>I'll run it while I sleep</label>${a.room==='bedroom'?'<p class="qh" style="margin:6px 0 0">Turned on because it\'s a bedroom.</p>':''}</div>
-  </div></div>${nav(1,1,!!(a.window&&a.heat),'Find my air conditioner →')}`);
+    <div class="block"><label class="switch"><input type="checkbox" id="quiet" ${a.quiet?'checked':''}>I'll run it while I sleep</label>${a.room==='bedroom'&&a.quietAuto?'<p class="qh" style="margin:6px 0 0">Turned on because it\'s a bedroom.</p>':''}</div>
+  </div></div>${nav(1,!!(a.window&&a.heat),'Find my air conditioner →')}`);
   panel(2,2);
   const draw=()=>{$('#scene').innerHTML=scene({units:a.window?1:0});$('#next').disabled=!(a.window&&a.heat)};
   stage.querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>{a.window=b.dataset.win;stage.querySelectorAll('[data-win]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
