@@ -51,9 +51,9 @@
   /* The category in view: the page's own, or on the home page the product picked there ("Sci"). */
   function inView() {
     if (page) return page;
-    const C = root.CATALOG, d = C && C.DEPTS.find(x => x.key === answers.type);
+    const C = root.CATALOG, d = C && C.DEPTS && C.DEPTS.find(x => x.key === answers.type);
     if (!d || d.key === 'help') return null;
-    return answers.sub && d.cats.includes(answers.sub) ? answers.sub : d.cats.length === 1 ? d.cats[0] : null;
+    return answers.sub && d.cats && d.cats.includes(answers.sub) ? answers.sub : d.cats && d.cats.length === 1 ? d.cats[0] : null;
   }
   // cat: a category key, null for "no category" (*), undefined for the category in view.
   const slot = (k, cat) => (SHARED().includes(k) ? k : k + '@' + ((cat === undefined ? inView() : cat) || '*'));
