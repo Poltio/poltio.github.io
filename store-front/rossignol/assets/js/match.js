@@ -41,7 +41,7 @@
 
   function fits(p, key, value) {
     if (key === 'budget') return ((cat().BUDGET_OK || {})[value] || []).includes(p.tier);
-    if (key === 'priorities') return relevant(p, values({ v: value }, 'v')).every(v => p.tags.priorities.includes(v));
+    if (key === 'priorities') return relevant(p, values({ v: value }, 'v')).every(v => p.tags && p.tags.priorities && p.tags.priorities.includes(v));
     const have = (p.tags || {})[key] || [];
     if (!have.length) return true; // a ski bag has no level to miss
     return values({ v: value }, 'v').some(v => have.includes(v));
