@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Electrolux UK · Dimension Fit Assistant · Poltio concept</title>
+<style>
+:root{--navy:#011E41;--blue:#0B5CAD;--sand:#F4F0EA;--wood:#E9E3D9;--ink:#1B2A3D;--grey:#5F6B7A;--line:#D9DEE5;--ok:#2B7A57;--ok-bg:#E1EFE7;--warn:#B4561B;--warn-bg:#F8E7D8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--sand)}
+button{font:inherit;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:32px 16px 56px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;color:var(--navy);margin:6px 0 8px}
+.lead{color:var(--grey);max-width:640px;margin:0 0 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:880px){.layout{grid-template-columns:1fr}}
+
+.card{background:#fff;border-radius:18px;box-shadow:0 12px 36px rgba(1,30,65,.10);overflow:hidden}
+.head{display:flex;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.02em;color:var(--navy);font-size:15px;white-space:nowrap}
+.prog{display:flex;gap:6px;flex:1;margin:0;padding:0;list-style:none}
+.prog li{flex:1;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9AA5B3}
+.prog li:before{content:"";display:block;height:4px;border-radius:9px;background:var(--line);margin-bottom:5px;transition:background .3s}
+.prog li.on{color:var(--navy)}
+.prog li.on:before{background:var(--navy)}
+.stage{padding:22px 24px 24px;min-height:380px}
+.stage>*{animation:in .35s ease both}
+.stage>*:nth-child(2){animation-delay:.04s}.stage>*:nth-child(3){animation-delay:.08s}.stage>*:nth-child(n+4){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:0 0 4px}
+.stage h2{font-size:24px;line-height:1.2;color:var(--navy);margin:0 0 4px;outline:none}
+.sub{color:var(--grey);font-size:15px;margin:0 0 18px}
+
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:560px){.types{grid-template-columns:1fr}}
+.type{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px 12px;color:var(--navy);transition:border-color .2s,transform .2s,box-shadow .2s}
+.type:hover,.type:focus-visible{border-color:var(--navy);transform:translateY(-2px);box-shadow:0 8px 20px rgba(1,30,65,.10);outline:none}
+.type svg{width:84px;height:72px}
+.type div{display:grid;gap:2px}
+.type b{font-size:16px}
+.type span{font-size:12px;color:var(--grey)}
+@media(max-width:560px){.type{flex-direction:row;text-align:left;padding:12px}.type svg{width:56px;height:48px;flex:none}}
+
+.space{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:640px){.space{grid-template-columns:1fr}}
+.diag{margin:0;background:var(--sand);border-radius:14px;padding:10px}
+.diag svg{display:block;width:100%;height:auto}
+.diag .dim{stroke:#7C8796;stroke-width:1.2}
+.diag .dt{font:700 13px system-ui,sans-serif;fill:var(--navy);text-anchor:middle}
+.diag .vl{font:700 11px system-ui,sans-serif;letter-spacing:.1em;fill:#8E98A6;text-anchor:middle}
+.fields{display:grid;gap:12px}
+.fl{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--grey)}
+.field{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;transition:border-color .2s}
+.field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(11,92,173,.15)}
+.field:has([aria-invalid=true]){border-color:var(--warn)}
+.field input{flex:1;min-width:0;border:0;outline:0;font:700 20px system-ui,sans-serif;color:var(--navy);padding:10px 0;background:none}
+.field span{color:var(--grey);font-weight:600}
+.err{color:var(--warn);font-size:13px;font-weight:600;margin:8px 0 0;min-height:1em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--grey)}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--navy)}
+.chip:hover,.chip:focus-visible{border-color:var(--navy);outline:none}
+.tip{display:flex;gap:10px;background:#EEF3F9;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink);margin:18px 0 0}
+.tip svg{flex:none;width:20px;height:20px;margin-top:1px}
+
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.cta{border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;padding:13px 26px;transition:background .2s}
+.cta:hover,.cta:focus-visible{background:var(--blue);outline:2px solid var(--blue);outline-offset:2px}
+.ghost{border:0;background:none;color:var(--grey);font-weight:600;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.ghost:hover,.ghost:focus-visible{color:var(--navy)}
+
+.checking{display:grid;place-items:center;align-content:center;text-align:center;gap:14px;min-height:330px}
+.checking h2{font-size:18px!important;max-width:340px}
+.scan{width:120px;height:100px;position:relative;border:2px dashed var(--navy);border-radius:6px;background:var(--sand);overflow:hidden}
+.scan:after{content:"";position:absolute;left:0;right:0;height:22px;background:linear-gradient(rgba(11,92,173,0),rgba(11,92,173,.35));animation:scan 1s ease-in-out infinite alternate}
+@keyframes scan{from{top:-22px}to{top:100%}}
+
+.verdict{display:flex;gap:14px;align-items:center;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.verdict.ok{background:var(--ok-bg)}.verdict.no{background:var(--warn-bg)}
+.vi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) .15s both}
+.ok .vi{background:var(--ok)}.no .vi{background:var(--warn)}
+@keyframes pop{from{transform:scale(0)}}
+.verdict h2{font-size:20px!important;margin:0!important}
+.verdict p{margin:0;font-size:14px;color:var(--grey)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px}
+@media(max-width:640px){.hero{grid-template-columns:1fr}}
+.label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);margin:0 0 2px}
+.hero h3{font-size:18px;color:var(--navy);margin:0}
+.need{font-size:13px;color:var(--grey);margin:2px 0 10px}
+.dims{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.dims li{display:grid;grid-template-columns:56px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.dims li>span:first-child{font-weight:700;color:var(--navy)}
+.dims li>span:nth-child(2){color:var(--grey);font-size:12px;white-space:nowrap}
+.dims b{font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.dims .ok b{background:var(--ok-bg);color:var(--ok)}.dims .no b{background:var(--warn-bg);color:var(--warn)}
+.alts{margin-top:16px;background:var(--navy);color:#fff;border-radius:14px;padding:16px}
+.alts .label{color:#9FB4CF}
+.alts h3{margin:0 0 12px;font-size:17px}
+.altgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.alt{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.alt svg{flex:none;width:56px;height:48px;background:#fff;border-radius:8px;padding:4px}
+.alt b{display:block;font-size:14px}.alt span{font-size:12px;color:#C9D6E6}
+.alts .cta{background:#fff;color:var(--navy)}
+.alts .cta:hover,.alts .cta:focus-visible{background:#DCE7F4;outline-color:#fff}
+h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin:20px 0 8px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.item svg{flex:none;width:48px;height:42px}
+.item div{flex:1;min-width:0}
+.item b{display:block;font-size:14px;color:var(--navy)}
+.item span{font-size:12px;color:var(--grey)}
+.tag{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.no{background:var(--warn-bg);color:var(--warn)}
+
+.panel{background:var(--navy);color:#fff;border-radius:18px;padding:22px}
+.panel h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9FB4CF;margin:0 0 4px}
+.panel>p{font-weight:700;font-size:17px;line-height:1.3;margin:0 0 18px}
+.panel ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.panel li{display:flex;gap:12px;align-items:center;color:#9FB4CF;transition:color .3s}
+.panel li:before{content:"";flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #3B587C;display:grid;place-items:center;font-weight:800;font-size:13px;transition:all .3s}
+.panel li.now{color:#fff}
+.panel li.now:before{border-color:#fff;animation:ring 1.4s ease-out infinite}
+.panel li.done{color:#fff}
+.panel li.done:before{content:"✓";background:#9FB4CF;border-color:#9FB4CF;color:var(--navy)}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}
+.punch{margin-top:16px;background:#8A6B4F;color:#fff;border-radius:18px;padding:22px;font-weight:700;font-size:17px;line-height:1.3;transition:transform .3s,box-shadow .3s}
+.punch small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:6px}
+.punch.hl{transform:scale(1.03);box-shadow:0 0 0 4px #fff,0 0 0 7px #8A6B4F}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--navy);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:480px){.stage{padding:18px 16px}.dims li{grid-template-columns:50px 1fr auto}.dims li>span:nth-child(2){white-space:normal}.item svg{display:none}}
+footer{margin-top:28px;color:var(--grey);font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Poltio concept · Electrolux UK</p>
+  <h1>Will it fit? Check before you buy.</h1>
+  <p class="lead">A dimension check inside the product finder. Shoppers enter the size of their space, see which built-in models fit, and get an alternative when none do, so fewer appliances come back because they don't fit.</p>
+  <div class="layout">
+    <section class="card" aria-label="Fit assistant">
+      <div class="head">
+        <span class="brand">ELECTROLUX</span>
+        <ol class="prog" aria-hidden="true"><li>Appliance</li><li>Space</li><li>Result</li></ol>
+      </div>
+      <div class="stage" id="stage" aria-live="polite"></div>
+    </section>
+    <aside>
+      <div class="panel">
+        <h2>Guided selling</h2>
+        <p>Poltio, orchestrated via Dynamic Yield</p>
+        <ul id="steps">
+          <li>Capture available space</li>
+          <li>Assess compatibility</li>
+          <li>Give a fit / no-fit result</li>
+          <li>Suggest alternatives</li>
+        </ul>
+      </div>
+      <div class="punch" id="punch">“No fit” becomes product discovery.<small id="hint">Try the tight space to see it.</small></div>
+    </aside>
+  </div>
+  <footer>Clickable mockup. Products and sizes are made up. Sizes are in mm and checked with a 5 mm tolerance.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const TOL=5,NAVY='#011E41',WARN='#C8652A';
+const AX=[['h','Height','tall'],['w','Width','wide'],['d','Depth','deep']];
+const TYPES={
+  microwave:{label:'Built-in microwave',icon:'mw',shop:'countertop microwaves',
+    presets:{fit:{h:390,w:565,d:305},tight:{h:350,w:560,d:280}},
+    items:[{n:'Compact built-in microwave',c:'25 L',h:320,w:560,d:300,icon:'mw'},{n:'Built-in microwave with grill',c:'28 L',h:360,w:560,d:310,icon:'mw'},{n:'Built-in combi microwave',c:'38 L',h:380,w:560,d:300,icon:'mw'},{n:'Built-in combi microwave',c:'43 L',h:450,w:560,d:320,icon:'mw'}],
+    alts:[{n:'Countertop microwave',c:'23 L',note:'Sits on the worktop, no niche needed',icon:'mwc'},{n:'Countertop combi microwave',c:'28 L',note:'Grill and convection, no niche needed',icon:'mwc'}]},
+  oven:{label:'Built-in oven',icon:'ov',shop:'freestanding cookers',
+    presets:{fit:{h:600,w:560,d:560},tight:{h:440,w:560,d:530}},
+    items:[{n:'Compact built-in oven',c:'45 cm',h:455,w:560,d:550,icon:'ov'},{n:'Built-in single oven',c:'72 L',h:590,w:560,d:550,icon:'ov'},{n:'Built-in steam oven',c:'70 L',h:590,w:560,d:570,icon:'ov'}],
+    alts:[{n:'Freestanding electric cooker',c:'60 cm',note:'Stands on its own, no housing unit needed',icon:'ck'},{n:'Freestanding electric cooker',c:'50 cm',note:'Narrower, for smaller kitchens',icon:'ck'}]},
+  dishwasher:{label:'Integrated dishwasher',icon:'dw',shop:'countertop dishwashers',
+    presets:{fit:{h:820,w:600,d:570},tight:{h:800,w:600,d:540}},
+    items:[{n:'Slimline integrated dishwasher',c:'45 cm',h:820,w:446,d:550,icon:'dw'},{n:'Integrated dishwasher',c:'13 place settings',h:818,w:596,d:550,icon:'dw'},{n:'Integrated dishwasher',c:'14 place settings',h:818,w:596,d:570,icon:'dw'}],
+    alts:[{n:'Countertop dishwasher',c:'6 place settings',note:'Sits on the worktop, no built-in space needed',icon:'dwc'}]}
+};
+const ICONS={
+  mw:'<rect x="6" y="16" width="68" height="40" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="13" y="23" width="40" height="26" rx="3" fill="#011E41"/><rect x="17" y="27" width="20" height="18" rx="2" fill="#fff" opacity=".15"/><circle cx="64" cy="29" r="3.5" fill="#011E41"/><rect x="59" y="39" width="10" height="3" rx="1.5" fill="#011E41"/>',
+  mwc:'<rect x="6" y="14" width="68" height="40" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="13" y="21" width="40" height="26" rx="3" fill="#011E41"/><circle cx="64" cy="27" r="3.5" fill="#011E41"/><rect x="59" y="37" width="10" height="3" rx="1.5" fill="#011E41"/><rect x="12" y="55" width="8" height="5" rx="1" fill="#011E41"/><rect x="60" y="55" width="8" height="5" rx="1" fill="#011E41"/>',
+  ov:'<rect x="12" y="4" width="56" height="60" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="13.5" y="5.5" width="53" height="11" rx="3" fill="#011E41"/><circle cx="22" cy="11" r="2.5" fill="#fff"/><circle cx="58" cy="11" r="2.5" fill="#fff"/><rect x="34" y="9" width="12" height="4" rx="1" fill="#9FB4CF"/><rect x="18" y="23" width="44" height="34" rx="3" fill="#011E41"/><rect x="22" y="20" width="36" height="2.5" rx="1.25" fill="#011E41"/>',
+  dw:'<rect x="16" y="3" width="48" height="62" rx="4" fill="#E9E3D9" stroke="#011E41" stroke-width="2.5"/><rect x="28" y="11" width="24" height="4" rx="2" fill="#011E41"/><path d="M16 59h48" stroke="#011E41" stroke-width="2" opacity=".35"/>',
+  ck:'<rect x="12" y="10" width="56" height="56" rx="4" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="10" y="4" width="60" height="7" rx="2" fill="#011E41"/><circle cx="22" cy="17" r="2.5" fill="#011E41"/><circle cx="32" cy="17" r="2.5" fill="#011E41"/><circle cx="48" cy="17" r="2.5" fill="#011E41"/><circle cx="58" cy="17" r="2.5" fill="#011E41"/><rect x="18" y="26" width="44" height="32" rx="3" fill="#011E41"/>',
+  dwc:'<rect x="14" y="10" width="52" height="50" rx="5" fill="#E6EAF0" stroke="#011E41" stroke-width="2.5"/><rect x="20" y="22" width="40" height="32" rx="3" fill="#011E41"/><rect x="22" y="15" width="16" height="3" rx="1.5" fill="#011E41"/><circle cx="56" cy="16.5" r="2.5" fill="#011E41"/>'
+};
+const $=s=>document.querySelector(s),stage=$('#stage');
+const thumb=k=>`<svg viewBox="0 0 80 68" aria-hidden="true">${ICONS[k]}</svg>`;
+const fmt=s=>`${s.h} × ${s.w} × ${s.d} mm`;
+const fits=(i,s)=>AX.every(([k])=>i[k]<=s[k]+TOL);
+const gap=(i,s)=>AX.reduce((t,[k])=>t+Math.max(0,i[k]-s[k]-TOL),0);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={type:null,dims:null},first=true;
+
+function hdim(x1,x2,y){return `<path class="dim" d="M${x1} ${y}H${x2}M${x1} ${y-5}v10M${x2} ${y-5}v10"/>`}
+function vdim(x,y1,y2){return `<path class="dim" d="M${x} ${y1}V${y2}M${x-5} ${y1}h10M${x-5} ${y2}h10"/>`}
+function diagram(s,i){
+  const H=Math.max(s.h,i?i.h:0),W=Math.max(s.w,i?i.w:0),D=Math.max(s.d,i?i.d:0);
+  const k=Math.min(180/H,300/(W+D)),top=36,base=top+H*k,fx=48,sx=fx+W*k+56,vw=sx+D*k+18,vh=base+42;
+  const view=(x,a,label)=>{
+    const nw=s[a]*k,nh=s.h*k;
+    let g=`<rect x="${x-9}" y="${base-nh-9}" width="${nw+18}" height="${nh+18}" rx="5" fill="#E2D9CB"/><rect x="${x}" y="${base-nh}" width="${nw}" height="${nh}" fill="#fff"/>`;
+    if(i){
+      const ok=i[a]<=s[a]+TOL&&i.h<=s.h+TOL,iw=i[a]*k,ih=i.h*k;
+      g+=`<rect x="${x}" y="${base-ih}" width="${iw}" height="${ih}" rx="3" fill="${ok?NAVY:WARN}" fill-opacity="${ok?.92:.82}"/>`;
+      if(a==='w')g+=`<rect x="${x+iw*.1}" y="${base-ih*.84}" width="${iw*.6}" height="${ih*.64}" rx="3" fill="#fff" fill-opacity=".16"/>`;
+    }
+    g+=`<rect x="${x}" y="${base-nh}" width="${nw}" height="${nh}" fill="none" stroke="${NAVY}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    g+=hdim(x,x+nw,base+20)+`<text class="dt" x="${x+nw/2}" y="${base+38}">${a==='w'?'W':'D'} ${s[a]}</text>`;
+    return g+`<text class="vl" x="${x+nw/2}" y="${top-16}">${label}</text>`;
+  };
+  return `<svg viewBox="0 0 ${vw} ${vh}">${view(fx,'w','FRONT')}${view(sx,'d','SIDE')}${vdim(fx-24,base-s.h*k,base)}<text class="dt" transform="translate(${fx-32} ${base-s.h*k/2}) rotate(-90)">H ${s.h}</text></svg>`;
+}
+
+function show(step,html){
+  stage.innerHTML=html;
+  document.querySelectorAll('.prog li').forEach((li,n)=>li.classList.toggle('on',n<step));
+  if(!first)stage.querySelector('h2')?.focus({preventScroll:true});
+  first=false;
+}
+function panel(done,now,noFit=false){
+  document.querySelectorAll('#steps li').forEach((li,n)=>{li.className=n<done?'done':n===now?'now':''});
+  $('#punch').classList.toggle('hl',noFit);
+  $('#hint').textContent=noFit?'Here the shopper gets a countertop option instead of a dead end.':'Try the tight space to see it.';
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+function stepType(){
+  show(1,`<p class="kicker">Step 1 of 3</p><h2 tabindex="-1">What are you fitting?</h2><p class="sub">We check every model against the space in your kitchen.</p>
+  <div class="types">${Object.entries(TYPES).map(([k,t])=>`<button class="type" data-t="${k}">${thumb(t.icon)}<div><b>${t.label}</b><span>Typical space ${fmt(t.presets.fit)}</span></div></button>`).join('')}</div>`);
+  panel(0,-1);
+  stage.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+    if(st.type!==b.dataset.t)st.dims=null;
+    st.type=b.dataset.t;stepSpace(st.dims||TYPES[st.type].presets.fit);
+  });
+}
+
+function stepSpace(v){
+  const t=TYPES[st.type];
+  show(2,`<p class="kicker">Step 2 of 3</p><h2 tabindex="-1">How much space do you have?</h2><p class="sub">${t.label} · measure the opening in mm</p>
+  <div class="space"><figure class="diag" id="diag" aria-hidden="true"></figure>
+    <div><div class="fields">${AX.map(([k,l])=>`<label class="fl" for="${k}">${l}<span class="field"><input id="${k}" type="number" inputmode="numeric" min="100" max="2000" value="${v[k]}" aria-invalid="false"><span>mm</span></span></label>`).join('')}</div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="chips">Try: <button class="chip" data-p="fit">Standard space</button><button class="chip" data-p="tight">Tight space</button></div></div></div>
+  <p class="tip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0B5CAD"/><path d="M10 9v5M10 6v.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span><b>How to measure:</b> measure inside the opening at its narrowest point. For depth, go from the back wall to the front edge of the unit.</span></p>
+  <div class="actions"><button class="ghost" id="back">← Appliance</button><button class="cta" id="go">Check fit →</button></div>`);
+  panel(0,0);
+  const inputs=[...stage.querySelectorAll('input')];
+  const read=()=>Object.fromEntries(inputs.map(i=>[i.id,+i.value]));
+  const bad=i=>!(+i.value>=100&&+i.value<=2000);
+  const draw=()=>{if(!inputs.some(bad))$('#diag').innerHTML=diagram(read())};
+  inputs.forEach(i=>i.oninput=()=>{i.setAttribute('aria-invalid','false');$('#err').textContent='';draw()});
+  stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=t.presets[b.dataset.p];inputs.forEach(i=>{i.value=p[i.id];i.setAttribute('aria-invalid','false')});$('#err').textContent='';draw()});
+  $('#back').onclick=stepType;
+  $('#go').onclick=()=>{
+    inputs.forEach(i=>i.setAttribute('aria-invalid',bad(i)));
+    if(inputs.some(bad)){$('#err').textContent='Enter each size in mm, between 100 and 2000.';inputs.find(bad).focus();return}
+    st.dims=read();checking();
+  };
+  draw();
+}
+
+function checking(){
+  show(3,`<div class="checking"><div class="scan" aria-hidden="true"></div><h2 tabindex="-1">Checking ${TYPES[st.type].items.length} models against ${fmt(st.dims)}…</h2></div>`);
+  panel(1,1);
+  setTimeout(stepResult,reduced?0:1100);
+}
+
+function dimRow(i,s,[k,l]){
+  const diff=s[k]-i[k],ok=diff>=-TOL;
+  return `<li class="${ok?'ok':'no'}"><span>${l}</span><span>needs ${i[k]} of ${s[k]} mm</span><b>${diff===0?'Exact fit':diff>0?`${diff} mm spare`:ok?'Within tolerance':`${-diff} mm short`}</b></li>`;
+}
+function row(i,s){
+  if(fits(i,s))return `<li class="item">${thumb(i.icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${fmt(i)}</span></div><span class="tag ok">Fits</span></li>`;
+  const [k,,word]=AX.reduce((a,x)=>i[x[0]]-s[x[0]]>i[a[0]]-s[a[0]]?x:a);
+  return `<li class="item">${thumb(i.icon)}<div><b>${i.n} · ${i.c}</b><span>Needs ${fmt(i)}</span></div><span class="tag no">${i[k]-s[k]} mm too ${word}</span></li>`;
+}
+function stepResult(){
+  const t=TYPES[st.type],s=st.dims;
+  const ok=t.items.filter(i=>fits(i,s)),rest=t.items.filter(i=>!fits(i,s)).sort((a,b)=>gap(a,s)-gap(b,s));
+  const good=ok.length>0,hero=good?ok[ok.length-1]:rest[0];
+  const others=good?[...ok.slice(0,-1).reverse(),...rest]:rest.slice(1);
+  const title=!good?'This space is too small for our built-in range':ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`;
+  const sub=good?`Here is the biggest one that fits ${fmt(s)}.`:`The closest model is shown below, with options that need no niche at all.`;
+  show(3,`<div class="verdict ${good?'ok':'no'}"><span class="vi" aria-hidden="true">${good?'✓':'!'}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${title}</h2><p>${sub}</p></div></div>
+  <article class="hero"><figure class="diag" aria-hidden="true">${diagram(s,hero)}</figure>
+    <div><p class="label">${good?'Best fit for your space':'Closest built-in model'}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Needs ${fmt(hero)}</p>
+    <ul class="dims">${AX.map(a=>dimRow(hero,s,a)).join('')}</ul>
+    ${good?'<button class="cta" id="cart">Add to basket</button>':''}</div></article>
+  ${good?'':`<section class="alts"><p class="label">Fits without a niche</p><h3>Keep the kitchen, change the appliance</h3><div class="altgrid">${t.alts.map(a=>`<div class="alt">${thumb(a.icon)}<div><b>${a.n} · ${a.c}</b><span>${a.note}</span></div></div>`).join('')}</div><button class="cta" id="shop">Shop ${t.shop} →</button></section>`}
+  ${others.length?`<h4>${good?'Other models':'Other built-in models'}</h4><ul class="list">${others.map(i=>row(i,s)).join('')}</ul>`:''}
+  <div class="actions"><button class="ghost" id="again">← Change measurements</button><button class="ghost" id="restart">Start over</button></div>`);
+  panel(4,-1,!good);
+  $('#cart')?.addEventListener('click',()=>toast('Mockup: added to basket'));
+  $('#shop')?.addEventListener('click',()=>toast(`Mockup: opens ${t.shop}`));
+  $('#again').onclick=()=>stepSpace(s);
+  $('#restart').onclick=()=>{st={type:null,dims:null};stepType()};
+}
+stepType();
+</script>
+</body>
+</html>
