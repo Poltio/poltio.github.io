@@ -366,9 +366,10 @@ function stepResult(){
   const mode=ok.length?'ok':gp.length?'gap':'no',hero=ok.at(-1)||gp[0]||no[0];
   const others=[...ok.slice().reverse(),...gp,...no].filter(i=>i!==hero);
   const title={ok:ok.length===t.items.length?'Every model fits your space':`${ok.length} of ${t.items.length} models fit your space`,gap:'It fits, with a gap',no:'This space is too small for this range'}[mode];
+  const doorOnly=mode==='no'&&AX.every(([k])=>axis(hero,s,k)[0]!=='no');
   const sub={ok:`Here is the biggest one for ${fmt(s)}.`,gap:'Your space is bigger than these models need. A trim kit closes the gap so it still looks built in.',no:'The closest model is below, with another way to fit it.'}[mode];
   const gaps=AX.filter(([k])=>axis(hero,s,k)[0]==='gap').map(([k,l])=>`${axis(hero,s,k)[1]} mm in ${l.toLowerCase()}`).join(' and ');
-  show(3,`<div class="verdict ${mode}"><span class="vi" aria-hidden="true">${{ok:'✓',gap:'↔',no:'!'}[mode]}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${title}</h2><p>${sub}</p></div></div>
+  show(3,`<div class="verdict ${mode}"><span class="vi" aria-hidden="true">${{ok:'✓',gap:'↔',no:'!'}[mode]}</span><div><p class="kicker">Step 3 of 3</p><h2 tabindex="-1">${doorOnly?'Too wide for your doorway':title}</h2><p>${doorOnly?`These fit your space but won't get through a ${s.r} mm door.`:sub}</p></div></div>
   ${st.assumed?'<p class="assume"><b>Based on a standard niche, not your own measurements.</b> Measure your space before you order.</p>':''}
   <article class="hero"><figure class="diag" aria-hidden="true">${diagram(s,hero)}</figure>
     <div><p class="label">${{ok:'Best fit for your space',gap:'Fits with a trim kit',no:'Closest model'}[mode]}</p><h3>${hero.n} · ${hero.c}</h3><p class="need">Needs ${need(hero)}</p>
