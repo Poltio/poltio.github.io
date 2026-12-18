@@ -25,7 +25,7 @@
   // Only offer answers some product in this category can meet (no "powder" among race skis).
   const offered = q => q.answers.filter(x => ['budget'].includes(q.key)
     || (q.key === 'priorities' ? CATALOG.PRIORITY_FOR[cat.key].includes(x.key) && P.some(p => p.tags.priorities.includes(x.key)) : P.some(p => (p.tags[q.key] || []).includes(x.key))));
-  const Q = KEYS.map(k => CATALOG.questions.find(q => q.key === k)).map(q => withBand({ ...q, answers: offered(q) })).filter(q => q.answers.length > 1);
+  const Q = KEYS.map(k => CATALOG.questions.find(q => q.key === k)).filter(Boolean).map(q => withBand({ ...q, answers: offered(q) })).filter(q => q.answers && q.answers.length > 1);
 
   document.title = `${cat.plural} | Rossignol | ${T('Poltio concept demo', 'Demo concettuale Poltio')}`;
   $('[data-crumb]').textContent = cat.plural;
