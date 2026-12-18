@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it" data-it-title="Rossignol · Demo concettuale Poltio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Rossignol · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+  <link rel="preconnect" href="https://www.rossignol.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/plp.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/rossignol.css">
+</head>
+<body>
+  <div id="shell-top"></div>
+  <main class="wrap plp">
+    <nav class="crumbs" aria-label="Breadcrumb" data-it-aria="Percorso"><a href="index.html">Home</a> › <span data-crumb-group></span> › <span data-crumb></span></nav>
+    <div class="plp__head">
+      <div>
+        <h1 data-headline></h1>
+        <p class="plp__room" data-room></p>
+        <p class="plp__count" data-count></p>
+      </div>
+      <label class="sort"><span class="visually-hidden" data-it="Ordina">Sort</span>
+        <select data-sort>
+          <option value="best" data-it="Ordina per: più adatti a te">Sort by: best for you</option>
+          <option value="rating" data-it="Più recensiti">Most reviewed</option>
+          <option value="price-asc" data-it="Prezzo: dal più basso">Price: low to high</option>
+          <option value="price-desc" data-it="Prezzo: dal più alto">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips-row hide-desktop" data-chips aria-label="Your answers used as filters" data-it-aria="Le tue risposte usate come filtri"></div>
+    <div class="plp__layout">
+      <aside class="rail-q hide-mobile" data-rail aria-label="Filter by answering" data-it-aria="Filtra rispondendo"></aside>
+      <div class="grid" data-grid></div>
+    </div>
+  </main>
+  <dialog class="sheet" id="dlg-q" aria-label="Question" data-it-aria="Domanda">
+    <div class="sheet__head"><h2 data-it="Restringi la scelta">Narrow it down</h2><button class="icon-btn" data-close aria-label="Close" data-it-aria="Chiudi">×</button></div>
+    <div class="sheet__body" data-q-slot></div>
+  </dialog>
+  <button class="assist" data-assist aria-label="Open the Rossignol shopping assistant" data-it-aria="Apri l’assistente Rossignol"><span class="ak-mark" aria-hidden="true"></span><span><b data-assist-title>PERSONAL SHOPPER</b><small data-it="Quale fa per te? Chiedi a Rossignol">Which one suits you? Ask Rossignol</small></span></button>
+  <div id="shell-bottom"></div>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/plp.js"></script>
+</body>
+</html>

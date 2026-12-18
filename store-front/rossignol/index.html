@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it" data-it-title="Rossignol Italia · Sci, scarponi, snowboard, abbigliamento · Demo concettuale Poltio">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Rossignol · Skis, boots, snowboards, clothing · Poltio concept demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+  <link rel="preconnect" href="https://www.rossignol.com" crossorigin>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/ask.css">
+  <link rel="stylesheet" href="assets/css/rossignol.css">
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Find the right gear for you" data-it-aria="Trova l’attrezzatura giusta per te">
+      <div class="h-hero__img" data-hero-img></div>
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="ak-mark" aria-hidden="true"></span><span data-it="Novità · Ricerca con l’AI">New · AI search</span></p>
+        <h2 id="ask-title" class="display" data-it="&lt;span&gt;Chiedi a&lt;/span&gt; &lt;b&gt;Rossignol&lt;/b&gt;"><span>Ask</span> <b>Rossignol</b></h2>
+        <p data-it="Racconta con parole tue cosa cerchi: per chi è, il tuo livello, dove scii, il budget. Chiedi a Rossignol ti capisce, ti chiede solo ciò che manca e sceglie tra tutti i prodotti spiegandoti perché. Ogni risposta arricchisce il tuo profilo e il negozio continua ad adattarsi a te.">Tell us in your own words what you are looking for: who it is for, your level, where you ski, your budget. Ask Rossignol understands, asks only what is missing and picks from every product, telling you why. Every answer also enriches your profile, and the store keeps adapting to you.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home" data-it="Cosa cerchi?">What are you looking for?</label>
+          <input id="ask-home" placeholder="E.g. all-mountain skis for an intermediate, under €700" data-it-placeholder="Es. sci all-mountain per un intermedio, sotto 700 €"><button class="btn" data-it="Chiedi">Ask</button></form>
+        <p class="ask__label" data-it="Prova con">Try</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Piste skis, I am an intermediate skier" data-it-ask="Sci da pista, sono un intermedio" data-it="Sci da pista, sono un intermedio">Piste skis, I am an intermediate skier</button>
+          <button type="button" data-ak-ask="Comfortable ski boots for wide feet, flex 100" data-it-ask="Scarponi comodi per piede largo, flex 100" data-it="Scarponi comodi per piede largo, flex 100">Comfortable ski boots for wide feet, flex 100</button>
+          <button type="button" data-ak-ask="Warm waterproof ski jacket for her" data-it-ask="Giacca da sci calda e impermeabile per lei" data-it="Giacca da sci calda e impermeabile per lei">Warm waterproof ski jacket for her</button>
+          <button type="button" data-ak-ask="Skating cross-country skis for a beginner" data-it-ask="Sci da fondo skating per principiante" data-it="Sci da fondo skating per principiante">Skating cross-country skis for a beginner</button>
+          <button type="button" data-ak-ask="Snowboard for the park" data-it-ask="Tavola da snowboard per il park" data-it="Tavola da snowboard per il park">Snowboard for the park</button>
+          <button type="button" data-ak-ask="Helmet with a visor and MIPS" data-it-ask="Casco con visiera e MIPS" data-it="Casco con visiera e MIPS">Helmet with a visor and MIPS</button>
+          <button type="button" data-ak-ask="Enduro e-bike under €5000" data-it-ask="E-bike da enduro sotto 5000 €" data-it="E-bike da enduro sotto 5000 €">Enduro e-bike under €5000</button>
+          <button type="button" data-ak-ask="Warm mittens for my daughter" data-it-ask="Muffole calde per mia figlia" data-it="Muffole calde per mia figlia">Warm mittens for my daughter</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="routine wrap" aria-labelledby="plan-title">
+      <header class="h-head">
+        <h2 id="plan-title" class="display" data-it="&lt;span&gt;Scelti&lt;/span&gt; &lt;b&gt;per te&lt;/b&gt;"><span>Picked</span> <b>for you</b></h2>
+        <p class="h-head__sub" data-plan-sub></p>
+      </header>
+      <ol class="routine__steps" data-plan></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center" data-it="&lt;span&gt;Acquista per&lt;/span&gt; &lt;b&gt;categoria&lt;/b&gt;"><span>Shop by</span> <b>category</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="deals wrap" aria-labelledby="deals-title">
+      <header class="h-head">
+        <h2 id="deals-title" class="display" data-it="&lt;span&gt;Novità e&lt;/span&gt; &lt;b&gt;offerte per te&lt;/b&gt;"><span>New in and</span> <b>offers for you</b></h2>
+        <p class="h-head__sub" data-deals-sub></p>
+      </header>
+      <div class="deals__rail" data-deals></div>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
