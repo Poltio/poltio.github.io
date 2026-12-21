@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="https://bf64fa64.cdn.akinoncloud.com/static_omnishop/atelier-v468/img/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/rebul.css">
+  <link rel="preconnect" href="https://d3b8d9-atelier.akinoncloudcdn.com">
+  <title>Atelier Rebul · Poltio konsept demosu</title>
+</head>
+<body class="home">
+  <div id="shell-top"></div>
+  <main>
+    <section class="h-hero" aria-label="Size özel Atelier Rebul">
+      <div class="h-hero__panel" data-panel aria-live="polite"></div>
+      <figure class="h-hero__fig"><img class="h-hero__img" data-hero-img alt="" fetchpriority="high"><figcaption class="h-hero__cap" data-hero-cap></figcaption></figure>
+    </section>
+
+    <div class="wrap"><div class="showall" data-home-showall hidden></div></div>
+
+    <section class="shelf wrap" aria-labelledby="shelf-title">
+      <header class="h-head h-head--row"><h2 id="shelf-title" class="display" data-shelf-title></h2><p class="h-head__sub" data-shelf-sub></p></header>
+      <div class="shelf__row" data-shelf></div>
+    </section>
+
+    <section class="ask wrap" aria-labelledby="ask-title">
+      <div class="ask__copy">
+        <p class="ask__eyebrow"><span class="kbadge">Yeni · Yapay zekâ ile arama</span></p>
+        <h2 id="ask-title" class="display">Atelier Rebul'e <b>sorun</b></h2>
+        <p>Aradığınızı kendi cümlelerinizle anlatın: kimin için, sevdiğiniz notalar, bir an, bir yer, bir bütçe. Atelier Rebul'e Sor ne demek istediğinizi anlar, yalnızca eksik olanı sorar ve tüm kokular arasından nedenini söyleyerek seçer. Her yanıt profilinize eklenir; mağaza size göre değişmeye devam eder.</p>
+      </div>
+      <div class="ask__try">
+        <form class="ask__form" data-ak-home autocomplete="off"><label class="visually-hidden" for="ask-home">Ne aradığınızı anlatın</label>
+          <input id="ask-home" placeholder="Otel lobisi gibi kokan, iz bırakan bir parfüm"><button class="btn">Sor</button></form>
+        <p class="ask__label">Bir örnek deneyin</p>
+        <div class="ask__examples">
+          <button type="button" data-ak-ask="Otel lobisi gibi kokan, iz bırakan bir parfüm">Otel lobisi gibi kokan, iz bırakan bir parfüm</button>
+          <button type="button" data-ak-ask="Anneme doğum günü hediyesi, çiçeksi bir parfüm">Anneme doğum günü hediyesi, çiçeksi bir parfüm</button>
+          <button type="button" data-ak-ask="Evim için sıcak, baharatlı bir koku">Evim için sıcak, baharatlı bir koku</button>
+          <button type="button" data-ak-ask="Babama 5.000 TL altı hediye seti">Babama 5.000 TL altı hediye seti</button>
+          <button type="button" data-ak-ask="Bisous">“Bisous”</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="routine wrap" aria-labelledby="routine-title">
+      <header class="h-head">
+        <h2 id="routine-title" class="display" data-routine-title></h2>
+        <p class="h-head__sub" data-routine-sub></p>
+      </header>
+      <ol class="routine__steps" data-routine></ol>
+    </section>
+
+    <section class="help wrap" aria-labelledby="help-title">
+      <h2 id="help-title" class="display display--center">Size nasıl <b>yardımcı olabiliriz?</b></h2>
+      <div class="help__tiles" data-help></div>
+    </section>
+
+    <section class="editorial wrap" aria-label="Atelier Rebul">
+      <a class="ed" href="plp.html?cat=hediye"><img src="https://d3b8d9-atelier.akinoncloudcdn.com/cms/2026/11/05/84aba6a9-dd4a-4d76-a1af-d937a52b338f.jpg" alt="Hediye Sanatı" loading="lazy">
+        <span class="ed__tx"><b>Hediye Sanatı</b><span>Atelier Rebul'de hediye bir sanattır. Her set, özenle hazırlanmış bir hediye paketiyle gelir.</span><span class="ed__cta">Keşfet</span></span></a>
+      <a class="ed" href="plp.html?cat=parfum"><img src="https://d3b8d9-atelier.akinoncloudcdn.com/cms/2026/11/05/d0304799-bb11-4ade-bb46-1f3faad17aa0.jpg" alt="Aynı Gün Teslimat" loading="lazy">
+        <span class="ed__tx"><b>Aynı Gün Teslimat</b><span>Siparişleriniz İstanbul'da aynı gün size ve sevdiklerinize ulaşır.</span><span class="ed__cta">Keşfet</span></span></a>
+    </section>
+  </main>
+  <div id="shell-bottom"></div>
+
+  <script src="../../ai-search/rebul/catalog.js"></script>
+  <script src="../../ai-search/rebul/flow.js"></script>
+  <script src="../../ai-search/rebul/phrases.js"></script>
+  <script src="data/catalog.js"></script>
+  <script src="assets/js/match.js"></script>
+  <script src="assets/js/profile.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/question.js"></script>
+  <script src="assets/js/shell.js"></script>
+  <script src="assets/js/aisearch.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>
