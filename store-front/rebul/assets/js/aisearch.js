@@ -31,7 +31,7 @@
     'fam:fruity': /meyve|armut|şeftali|elma|çilek|kiraz|erik/, 'fam:citrus': /turunç|narenciye|limon|mandalin|bergamot|portakal|greyfurt/,
     'char:soft': /pudra|nazik|yumuşak|\bsoft|romantik/, 'char:clean': /sabun|temiz|ferah|fresh|risksiz|deniz/, 'char:warm': /sıcak|sarıcı|vanilya/,
     'char:deep': /derin|sofistike|karakterli|gizemli/, 'char:bold': /güçlü|iddialı|etkileyici|yoğun/,
-    'yay:skin': /tenime yakın|ten uyumlu|tende kalsın|belli belirsiz/, 'yay:mid': /çok öne çıkmasın|abartılı olmasın/, 'yay:loud': /ortamda fark|herkes fark|iz bırak/,
+    'yay:skin': /tenime yakın|ten uyumlu|tende kalsın|belli belirsiz|hafif/, 'yay:mid': /çok öne çıkmasın|abartılı olmasın|(?:güçlü|ağır|yoğun|keskin|baskın) (?:olmayan|olmasın|değil)/, 'yay:loud': /ortamda fark|herkes fark|iz bırak/,
     'kal:long': /kalıcı|uzun süre|bütün gün|tüm gün/, 'kal:light': /tazele/,
     'summer:tropical': /tropikal|gurme|hindistan|coco|fıstık|guava/, 'summer:fruity': /yaz.{0,20}meyve/,
     'style:classic': /klasik|risksiz/, 'style:bold': /iddialı hediye|etkileyici hediye/,
@@ -85,7 +85,8 @@
       const [k, v] = key.split(':'), m = rx.exec(t);
       if (!m) return;
       if (k === 'type') { if (!cat) cat = v; return; }
-      if (k === 'fam' && NOT.test(t.slice(m.index + m[0].length).trimStart())) { exclFam = v; return; }
+      // "güçlü olmayan", "çiçeksi olmasın": a negated word never counts as asked for; for a family it excludes it.
+      if (NOT.test(t.slice(m.index + m[0].length).trimStart())) { if (k === 'fam') exclFam = v; return; }
       if (!a[k]) a[k] = v;
     });
     const bin = t.match(/(?<![a-z\d])(\d+(?:[.,]\d)?)\s*bin/);
