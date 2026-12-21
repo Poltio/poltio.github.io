@@ -28,7 +28,14 @@
     hediye: { title: 'Hediye bulucu', line: 'Kime aldığınızı söyleyin, seti biz seçelim.', photo: 'gift' },
   };
 
-  let idx = null, advanceKey = null, finishing = false, finishTimer = null;
+  let idx = null, advanceKey = null, finishing = false, finishTimer = null, restart = false;
+  /* "Asistandan çık": the hero goes back to Rebul's own campaign for this visit. */
+  const OFF = 'rebul.assistOff';
+  const isOff = () => { try { return sessionStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
+  const setOff = v => { try { v ? sessionStorage.setItem(OFF, '1') : sessionStorage.removeItem(OFF); } catch (e) {} };
+  /* ?hero=<https image, gif or mp4/webm URL>: a presenter can show any campaign media behind the panel. */
+  const HERO = (h => h && /^https:\/\//.test(h) ? h : null)(new URLSearchParams(location.search).get('hero'));
+  const isVid = u => /\.(mp4|webm)(\?|$)/i.test(u);
   const profileId = () => State.isIncognito() + '|' + State.isOnboarded();
   let lastProfile = profileId();
   const ctx = () => ({ a: State.getAnswers(), log: State.getLog(), show: State.getShowAll() });
@@ -38,14 +45,17 @@
   /* ---------- hero: Atelier Rebul's dark campaign band, split: the Poltio panel left, a photo picked for the profile right ---------- */
   function setHeroPhoto(a) {
     const d = State.isOnboarded() ? Profile.discover(a, State.getLog(), State.getShowAll()) : null;
-    const key = gift(a) ? 'gift' : d && d.cat === 'ev' ? 'home' : d && d.cat === 'mist' ? 'mist' : 'perfume';
-    const img = $('[data-hero-img]');
+    const key = gift(a) ? 'gift' : (d ? d.cat === 'ev' : a.type === 'ev') ? 'home' : d && d.cat === 'mist' ? 'mist' : 'perfume';
+    const img = $('[data-hero-img]'), vid = $('[data-hero-vid]');
+    const src = HERO && !(reduce && isVid(HERO)) ? HERO : PHOTO[key][0];
     $('.h-hero').classList.toggle('is-personal', State.isOnboarded());
-    $('[data-hero-cap]').textContent = PHOTO[key][1];
-    if (img.dataset.key === key) return;
-    img.dataset.key = key;
+    $('[data-hero-cap]').textContent = HERO ? '' : PHOTO[key][1];
+    img.hidden = isVid(src); vid.hidden = !isVid(src);
+    if (img.dataset.key === src) return;
+    img.dataset.key = src;
+    if (isVid(src)) { vid.src = src; return; }
     img.classList.remove('is-in'); void img.offsetWidth; img.classList.add('is-in');
-    img.src = PHOTO[key][0];
+    img.src = src;
   }
 
   function swap(html, after) {
@@ -56,29 +66,31 @@
     if (after) after(panel);
   }
 
+  // The first step asks two things side by side: for whom (Kendime / Hediye) and what (Parfüm / Ev kokusu, mum, banyo).
+  const done = (q, a) => a[q.key] && (q.key !== 'who' || a.type);
+  const COUNT = ['Bir', 'İki', 'Üç', 'Dört', 'Beş'];
   function renderOnboarding() {
     const { a } = ctx();
-    const qs = Profile.onboardingQuestions(a);
-    if (advanceKey !== null) {
-      const from = qs.findIndex(q => q.key === advanceKey);
-      idx = qs.findIndex((q, i) => i > from && !a[q.key]);
-      advanceKey = null;
-      if (idx === -1) return finish();
-    }
-    if (idx === null) { idx = qs.findIndex(q => !a[q.key]); if (idx === -1) return finish(); }
+    const qs = Profile.onboardingQuestions(a).filter(q => q.key !== 'type');
+    if (advanceKey !== null) { idx = qs.findIndex(q => q.key === advanceKey) + 1; advanceKey = null; }
+    if (idx === null) { idx = qs.findIndex(q => !done(q, a)); if (idx === -1) return finish(); }
     if (idx >= qs.length) return finish();
     const q = qs[idx];
     swap(`<p class="panel__eyebrow">İmza Kokunu Bul</p>
       <h1 class="display panel__title">${gift(a) ? 'Ona özel <b>kokuyu</b> birlikte bulalım' : "'O' özel <b>kokuyu</b> birlikte keşfedelim"}</h1>
-      <p class="panel__lede">Dört kısa soru; tüm mağaza size göre yeniden dizilsin.</p>
-      <div class="panel__progress" role="list">${qs.map((x, i) => `<button type="button" role="listitem" class="${a[x.key] ? 'is-done' : ''}" data-go="${i}" aria-label="Soru ${i + 1}: ${esc(x.short)}${a[x.key] ? ', yanıtlandı' : ''}"${i === idx ? ' aria-current="step"' : ''}></button>`).join('')}</div>
-      <div data-q></div>`, panel => {
+      <p class="panel__lede">${COUNT[qs.length - 1]} kısa soru; tüm mağaza size göre yeniden dizilsin.</p>
+      <div class="panel__progress" role="list">${qs.map((x, i) => `<button type="button" role="listitem" class="${done(x, a) ? 'is-done' : ''}" data-go="${i}" aria-label="Soru ${i + 1}: ${esc(x.short)}${done(x, a) ? ', yanıtlandı' : ''}"${i === idx ? ' aria-current="step"' : ''}></button>`).join('')}</div>
+      <div data-q></div>${q.key === 'who' ? '<div data-q2></div>' : ''}
+      <div class="panel__foot">${idx ? '<button type="button" class="link-btn" data-back0>← Başa dön</button>' : ''}<button type="button" class="link-btn" data-assist="off">Asistandan çık</button></div>`, panel => {
       panel.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { idx = +b.dataset.go; renderOnboarding(); }));
-      Question.render(panel.querySelector('[data-q]'), q, a[q.key], v => { advanceKey = q.key; State.setAnswer(q.key, v, 'onboarding'); },
-        { variant: 'panel', onSkip: () => {
-          const next = qs.findIndex((x, i) => i > idx && !a[x.key]);
-          if (next === -1) finish(); else { idx = next; renderOnboarding(); }
-        } });
+      const skip = () => { idx++; renderOnboarding(); };
+      if (q.key !== 'who') return Question.render(panel.querySelector('[data-q]'), q, a[q.key], v => { advanceKey = q.key; State.setAnswer(q.key, v, 'onboarding'); }, { variant: 'panel', onSkip: skip });
+      // Both picks finish the step; a step already answered (after "Başa dön") waits for "Devam" so either pick can change.
+      const was = done(q, a);
+      const pick = (k, other) => v => { if (!was && a[other]) advanceKey = 'who'; State.setAnswer(k, v, 'onboarding'); };
+      Question.render(panel.querySelector('[data-q]'), q, a.who, pick('who', 'type'), { variant: 'panel' });
+      Question.render(panel.querySelector('[data-q2]'), Q('type'), a.type, pick('type', 'who'), { variant: 'panel', onSkip: skip });
+      if (was) { const b = panel.querySelector('[data-q2] [data-skip]'); b.textContent = 'Devam →'; }
     });
   }
 
@@ -110,11 +122,19 @@
         ${why.length ? `<span class="pick__why">Çünkü: ${esc(why.slice(0, 3).join(', ').toLocaleLowerCase('tr-TR'))}</span>` : ''}
         <span class="pick__price">${Ui.priceHtml(p)}</span></span></a>` : ''}
       <div class="panel__next" data-q></div>
-      <button class="link-btn panel__edit" data-open="profile">Koku profilim</button>`, panel => {
+      <div class="panel__foot"><button class="link-btn panel__edit" data-open="profile">Koku profilim</button><button type="button" class="link-btn" data-back0>Başa dön</button><button type="button" class="link-btn" data-assist="off">Asistandan çık</button></div>`, panel => {
       const slot = panel.querySelector('[data-q]');
       if (next) Question.render(slot, next, null, v => State.setAnswer(next.key, v, 'home'), { variant: 'panel', sub: 'Daha iyi seçelim' });
       else slot.innerHTML = `<p class="panel__lede">Sormamız gerekenler bu kadar. Siz gezdikçe öğrenmeye devam edeceğiz.</p>`;
     });
+  }
+
+  /* After "Asistandan çık": Rebul's own campaign, with one way back to the assistant. */
+  function renderPlain() {
+    swap(`<p class="panel__eyebrow">Atelier Rebul</p>
+      <h1 class="display panel__title">İstanbul'un <b>modern kokusu</b></h1>
+      <p class="panel__lede">1895'ten bu yana Pera'da doğan formüller; tenden evinize.</p>
+      <div class="panel__cta"><a class="btn btn--light" href="plp.html?cat=parfum">Keşfet</a><button type="button" class="link-btn" data-assist="on">İmza kokunu bul →</button></div>`);
   }
 
   /* ---------- shelf: the store's product-card row ---------- */
@@ -177,7 +197,7 @@
           <p class="step__line">${esc(line)}</p>
           <h3 class="step__title"><a href="pdp.html?id=${encodeURIComponent(pick.id)}">${esc(pick.name)}</a></h3>
           <p class="step__why">${why.length
-            ? `<b>Neden sizin:</b> ${esc(lc(why.join(', ')))}.${i && anchor && pick.line === anchor.line ? ` ${esc(anchor.line)} kokusunun ${esc(lc(pick.set ? 'hediye seti' : pick.form))} hali.` : ''}`
+            ? `<b>Seçiminiz:</b> ${esc(lc(why.join(', ')))}.${i && anchor && pick.line === anchor.line ? ` ${esc(anchor.line)} kokusunun ${esc(lc(pick.set ? 'hediye seti' : pick.form))} hali.` : ''}`
             : `${esc(pick.blurb || pick.notes || pick.form)}`}</p>
           <p class="step__meta"><span class="step__price">${Ui.priceHtml(pick)}</span></p>
           <div class="step__cta">
@@ -215,6 +235,10 @@
     const el = $('[data-home-showall]');
     const { a, show } = ctx();
     el.hidden = !(show && a.g && a.g !== 'any');
+    const r = $('[data-reminder]');
+    const x = State.getPeople().map(p => ({ ...p, d: Ui.daysTo(p.date) })).filter(p => p.d != null && p.d <= 30).sort((p, q) => p.d - q.d)[0];
+    r.hidden = !x;
+    if (x) r.innerHTML = `<span><b>${esc(x.name)}</b> için özel gün ${x.d ? `${x.d} gün sonra` : 'bugün'} · ${esc(Ui.dayMonth(x.date))}</span><button class="btn btn--ghost" data-ak-ask="${esc(Shell.askFor(x))}">Hediye seç</button>`;
     if (!el.hidden) el.innerHTML = `<span><b>Tüm kokular</b> gösteriliyor · profiliniz ${esc(Profile.label(a))} olarak ayarlı</span><button class="btn btn--ghost" data-showall-off>Bana özel olanlara dön</button>`;
   }
 
@@ -226,12 +250,15 @@
     const { a } = ctx();
     setHeroPhoto(a);
     renderShowAll();
-    if (State.isOnboarded()) renderPersonal(); else renderOnboarding();
+    if (isOff()) renderPlain(); else if (State.isOnboarded()) renderPersonal(); else renderOnboarding();
     renderShelf(); renderRoutine(); renderHelp();
   }
 
   document.addEventListener('click', e => {
     if (e.target.closest('[data-showall-off]')) State.setShowAll(false);
+    const assist = e.target.closest('[data-assist]');
+    if (assist) { setOff(assist.dataset.assist === 'off'); clearTimeout(finishTimer); finishing = false; renderAll(); }
+    if (e.target.closest('[data-back0]')) { if (State.isOnboarded()) { restart = true; State.setOnboarded(false); } else { idx = 0; renderAll(); } }
     const add = e.target.closest('[data-add]');
     if (add) {
       const p = byId(add.dataset.add);
@@ -243,7 +270,7 @@
   State.onChange(() => {
     if (profileId() !== lastProfile) {
       lastProfile = profileId();
-      clearTimeout(finishTimer); finishing = false; idx = null; advanceKey = null;
+      clearTimeout(finishTimer); finishing = false; idx = restart ? 0 : null; advanceKey = null; restart = false;
     }
     if (!Object.keys(State.getAnswers()).length) idx = null;
     if (!finishing) renderAll();

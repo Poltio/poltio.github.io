@@ -218,7 +218,7 @@
       const rq = refine && S.cat && missing().map(Q).find(x => low(x.short) === refine[1]);
       if (rq) return nextFor(rq);
       if (text === 'Benzer seçenekler') return results();
-      if (text === 'Bu soruyu geç') { if (S.current) S.skipped.push(S.current); return next(); }
+      if (text === 'Soruyu atla') { if (S.current) S.skipped.push(S.current); return next(); }
       if (/^(baştan başla|sıfırla|yeni arama)/.test(lower)) { S = fresh(); renderChips(); return bot(bb => say(bb, 'Baştan başlayalım. Ne arıyorsunuz?')); }
       if (/^(sonuçları göster|hemen göster)/.test(lower)) return results();
       if (/daha uygun|daha ucuz/.test(lower) && S.cat && !/\d/.test(lower)) { const top = topList(); S.budget = Math.max(500, Math.floor(((top[0] ? top[0].price : 3000) - 1) / 100) * 100); renderChips(); return results(); }
@@ -227,7 +227,7 @@
       if (r.budget) S.budget = r.budget;
       if (r.exclFam) S.exclFam = r.exclFam;
       if (r.size) S.size = r.size;
-      const learned = Object.entries(r.a).filter(([k]) => Q(k));
+      const learned = Object.entries(r.a).map(([k, v]) => [S.cat === 'ev' && { fam: 'efam', char: 'echar' }[k] || k, v]).filter(([k]) => Q(k)); // the home has its own profile
       learned.forEach(([k, v]) => { State.setAnswer(k, v, 'search'); S.said.push(k); }); // every search adds to the profile
       renderChips();
 
@@ -259,7 +259,7 @@
         setQR(['Baştan başla']);
         return;
       }
-      const got = learned.filter(([k]) => relevantKeys().includes(k) && r.a[k] !== 'any').map(([k, v]) => label(k, v).toLocaleLowerCase('tr-TR'))
+      const got = learned.filter(([k, v]) => relevantKeys().includes(k) && v !== 'any').map(([k, v]) => label(k, v).toLocaleLowerCase('tr-TR'))
         .concat(r.budget ? [label('budget', S.budget)] : [], r.exclFam ? [label('excl', r.exclFam).toLocaleLowerCase('tr-TR')] : []);
       if (got.length) await bot(bb => say(bb, `Anladım: ${CAT_WORD[S.cat]}, ${got.join(', ')}.`));
       await next();
@@ -304,7 +304,7 @@
       });
       bb.append(d);
     });
-    setQR(['Bu soruyu geç', 'Sonuçları göster', 'Baştan başla']);
+    setQR(['Soruyu atla', 'Sonuçları göster', 'Baştan başla']);
   }
 
   function topList() {

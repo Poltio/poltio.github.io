@@ -2,7 +2,7 @@
 (function (root) {
   const { esc, ICON } = root.Ui;
   const C = () => root.CATALOG;
-  const LOGO = 'https://bf64fa64.cdn.akinoncloud.com/static_omnishop/atelier-v468/img/logo-new-2.png';
+  const LOGO = 'https://bf64fa64.cdn.akinoncloud.com/static_omnishop/atelier-v469/img/logo-new-2.png';
 
   const WHERE = { onboarding: 'ana sayfada', home: 'ana sayfada', search: 'aramada', pdp: 'ürün sayfasında', profile: 'profilinizde' };
   let currentCat = null, lastCount = null;
@@ -110,22 +110,27 @@
         <span><b>${ICON.mask} Gizli mod</b><small>${inc ? 'Açık. Bu geçici bir profil; kapatınca kendi profilinize dönersiniz.' : 'Mağazayı yeni bir müşteri gibi görün. Profiliniz saklanır.'}</small></span>
         <input type="checkbox" role="switch" data-incog-switch ${inc ? 'checked' : ''}>
       </label>
-      <p class="q__sub" style="margin:0 0 6px">Her soru, filtre ve arama profilinize eklenir ve tüm mağaza ona göre değişir. Dilediğiniz an değiştirin.</p>` +
+      <div class="ptabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-ptab="${k}" aria-selected="${k === ptab}">${t}</button>`).join('')}</div>` +
+      (ptab === 'people' ? people() : `<p class="q__sub" style="margin:0 0 6px">${ptab === 'ev' ? 'Evinizin kokusu, parfümünüzden ayrı bir profil. Mumlar ve oda kokuları buna göre dizilir.' : 'Her soru, filtre ve arama profilinize eklenir ve tüm mağaza ona göre değişir. Dilediğiniz an değiştirin.'}</p>` +
       groups(a).map(([title, qs]) => `<h3 class="profile-group">${esc(title)}</h3>` + qs.map(q => {
         const ans = q.answers.find(x => x.key === a[q.key]);
         const src = ans ? source(q.key) : '';
         return `<div class="profile-row" data-row="${q.key}">
           <div class="profile-row__top">
             <div><div class="eyebrow">${esc(q.short)}</div><div class="profile-row__value${ans ? '' : ' is-empty'}">${ans ? esc(ans.title) : 'Yanıtlanmadı'}${src ? ` <small class="profile-row__src">${esc(src)} öğrenildi</small>` : ''}</div></div>
-            <div class="profile-row__actions"><button class="link-btn" data-edit="${q.key}">${ans ? 'Değiştir' : 'Yanıtla'}</button>${ans ? `<button class="link-btn" data-clear="${q.key}">Sil</button>` : ''}</div>
+            <div class="profile-row__actions"><button class="link-btn" data-edit="${q.key}">${ans ? 'Değiştir' : 'Ekle'}</button>${ans ? `<button class="link-btn" data-clear="${q.key}">Sil</button>` : ''}</div>
           </div><div data-edit-slot></div></div>`;
-      }).join('')).join('') +
+      }).join('')).join('')) +
       `<div style="margin-top:20px;display:grid;gap:10px"><a class="btn btn--accent btn--block" href="index.html">Mağazamı gör</a><button class="btn btn--ghost btn--block" data-reset>Baştan başla</button></div>`;
     body.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
       const q = C().questions.find(x => x.key === b.dataset.edit);
       const slot = b.closest('.profile-row').querySelector('[data-edit-slot]');
       Question.render(slot, q, a[q.key], v => State.setAnswer(q.key, v, 'profile'), { variant: 'inline' });
     }));
+    body.querySelectorAll('[data-ptab]').forEach(b => b.addEventListener('click', () => { ptab = b.dataset.ptab; renderProfile(); }));
+    body.querySelectorAll('[data-person-del]').forEach(b => b.addEventListener('click', () => State.removePerson(+b.dataset.personDel)));
+    const pf = body.querySelector('[data-person-form]');
+    if (pf) pf.addEventListener('submit', e => { e.preventDefault(); State.addPerson(Object.fromEntries(new FormData(pf))); });
     body.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => State.clearAnswer(b.dataset.clear)));
     body.querySelector('[data-reset]').addEventListener('click', () => { State.resetAll(); location.href = 'index.html'; });
     body.querySelector('[data-incog-switch]').addEventListener('change', e => setIncognito(e.target.checked));
@@ -159,10 +164,43 @@
   }
 
   /* "Hakkınızda" (store-wide), then one group per department. */
+  /* Profile tabs: the perfume profile, the home's own profile, and the people the shopper buys gifts for. */
+  let ptab = 'parfum';
+  const TABS = [['parfum', 'Parfüm'], ['ev', 'Ev kokusu'], ['people', 'Hediye listem']];
   function groups(a) {
     const byKey = k => C().questions.find(q => q.key === k);
-    const about = Profile.onboardingQuestions(a);
-    return [['Hakkınızda', about], ...Profile.navCategories(a).filter(c => c.questions.length).map(c => [c.plural, c.questions.map(byKey)])];
+    if (ptab === 'ev') return [['Ev kokunuz', C().categories.find(c => c.key === 'ev').questions.map(byKey)]];
+    return [['Hakkınızda', ['who', 'type', 'g'].map(byKey)], ['Koku tercihiniz', ['fam', 'char'].map(byKey)],
+      ...Profile.navCategories(a).filter(c => c.key !== 'ev' && c.questions.length).map(c => [c.plural, c.questions.map(byKey)])];
+  }
+
+  /* A saved person becomes an Atelier Rebul'e Sor question: "Annem için kadın çiçeksi hediye". */
+  function askFor(x) {
+    const fam = x.fam && (C().questions.find(q => q.key === 'fam').answers.find(a => a.key === x.fam) || {}).title;
+    return `${x.name} için ${x.g ? { w: 'kadın', m: 'erkek' }[x.g] + ' ' : ''}${fam ? fam.toLocaleLowerCase('tr-TR') + ' ' : ''}hediye`;
+  }
+
+  function people() {
+    const Q = k => C().questions.find(q => q.key === k);
+    const opts = k => Q(k).answers.filter(x => x.key !== 'any').map(x => `<option value="${x.key}">${esc(x.title)}</option>`).join('');
+    const title = (k, v) => (Q(k).answers.find(x => x.key === v) || {}).title || '';
+    const list = State.getPeople().map((x, i) => ({ ...x, i, d: Ui.daysTo(x.date) })).sort((x, y) => (x.d ?? 999) - (y.d ?? 999));
+    return `<p class="q__sub" style="margin:0 0 6px">Düzenli hediye aldığınız kişileri ve sevdikleri kokuları kaydedin; özel günleri yaklaşınca hatırlatalım.</p>` +
+      list.map(x => {
+        const taste = [x.g && { w: 'Kadın', m: 'Erkek' }[x.g], x.fam && title('fam', x.fam)].filter(Boolean).join(' · ');
+        return `<div class="profile-row"><div class="profile-row__top">
+          <div><div class="eyebrow">${x.d == null ? 'Özel gün yok' : `${esc(Ui.dayMonth(x.date))} · ${x.d ? `${x.d} gün sonra` : 'bugün'}`}</div>
+          <div class="profile-row__value">${esc(x.name)}${taste ? ` <small class="profile-row__src">${esc(taste)}</small>` : ''}</div></div>
+          <div class="profile-row__actions"><button class="link-btn" data-ak-ask="${esc(askFor(x))}">Hediye seç</button><button class="link-btn" data-person-del="${x.i}">Sil</button></div>
+        </div></div>`;
+      }).join('') +
+      `<form class="person-form" data-person-form>
+        <label>Kim?<input name="name" required maxlength="40" placeholder="Annem, eşim…"></label>
+        <label>Özel gün<input name="date" type="date"></label>
+        <label>Kadın / erkek<select name="g"><option value="">Bilmiyorum</option>${opts('g')}</select></label>
+        <label>Sevdiği kokular<select name="fam"><option value="">Bilmiyorum</option>${opts('fam')}</select></label>
+        <button class="btn btn--block">Listeme ekle</button>
+      </form>`;
   }
 
   function setIncognito(on) {
@@ -208,13 +246,17 @@
         const d = document.getElementById('dlg-' + open.dataset.open);
         if (open.dataset.open === 'profile') renderProfile();
         if (open.dataset.open === 'account') { renderAccount(); const pd = document.getElementById('dlg-profile'); if (pd.open) pd.close(); }
-        d.showModal();
+        // Desktop: the profile opens beside the page, not over it, so every edit shows in the store at once.
+        const side = open.dataset.open === 'profile' && matchMedia('(min-width: 900px)').matches;
+        d.classList.toggle('sheet--side', side);
+        if (!d.open) side ? d.show() : d.showModal();
       }
       if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
       if (e.target.closest('[data-incog="off"]')) setIncognito(false);
       if (e.target.tagName === 'DIALOG') e.target.close(); // backdrop click
       if (e.target.closest('[data-side-tab]')) root.AskRebul.open('', 'side');
     });
+    document.addEventListener('keydown', e => { const d = document.getElementById('dlg-profile'); if (e.key === 'Escape' && d.open && !d.matches(':modal')) d.close(); });
     // The search box is the AI search: free text opens the Atelier Rebul'e Sor conversation.
     const bar = document.querySelector('[data-ak-form]');
     bar.addEventListener('submit', e => { e.preventDefault(); const i = bar.querySelector('input'); if (!i.value.trim()) return; root.AskRebul.open(i.value.trim(), 'drop'); i.value = ''; i.blur(); });
@@ -233,5 +275,5 @@
     update();
   }
 
-  root.Shell = { mount, update };
+  root.Shell = { mount, update, askFor };
 })(window);

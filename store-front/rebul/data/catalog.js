@@ -13,16 +13,20 @@
      with its own title each: `gift` holds the gift path's title, swapped in by sync(). `any` is the content's
      "Emin değilim" answer: no preference, so every product fits it. */
   const questions = [
-    { key: 'who', scope: 'store', short: 'Kimin için', title: 'Kimin için koku seçiyorsunuz?', type: 'image', answers: [
+    { key: 'who', short: 'Kimin için', title: 'Kimin için koku seçiyorsunuz?', type: 'image', answers: [
       { key: 'self', title: 'Kendime', hint: 'İmza kokumu arıyorum', visual: img(257583, 'who:self') },
       { key: 'gift', title: 'Hediye için', hint: 'Sevdiğim birine', visual: img(257583, 'who:gift') },
     ] },
-    { key: 'g', scope: 'store', short: 'Kadın / erkek', title: 'Hangi kokuları tercih edersiniz?', gift: 'Hediye kime?', type: 'chips', answers: [
+    { key: 'type', short: 'Ne arıyorsunuz', title: 'Ne arıyorsunuz?', type: 'image', answers: [
+      { key: 'parfum', title: 'Parfüm', visual: img(257584, 'type:parfum') },
+      { key: 'ev', title: 'Ev kokusu, mum, banyo', visual: img(257584, 'type:ev') },
+    ] },
+    { key: 'g', short: 'Kadın / erkek', title: 'Hangi kokuları tercih edersiniz?', gift: 'Hediye kime?', type: 'chips', answers: [
       { key: 'w', title: 'Kadın', hint: 'Kadın ve unisex kokular' },
       { key: 'm', title: 'Erkek', hint: 'Erkek ve unisex kokular' },
       { key: 'any', title: 'Fark etmez', hint: 'Hepsini göster' },
     ] },
-    { key: 'fam', scope: 'store', short: 'Koku ailesi', title: 'Sevdiğiniz kokular genelde hangi aileye aittir?', gift: 'Sevdiği kokular hangi aileye yakın?', type: 'image', answers: [
+    { key: 'fam', short: 'Koku ailesi', title: 'Sevdiğiniz kokular genelde hangi aileye aittir?', gift: 'Sevdiği kokular hangi aileye yakın?', type: 'image', answers: [
       { key: 'woody', title: 'Odunsu', visual: img(257585, 'fam:woody') },
       { key: 'floral', title: 'Çiçeksi', visual: img(257585, 'fam:floral') },
       { key: 'spicy', title: 'Baharatlı', visual: img(257585, 'fam:spicy') },
@@ -30,7 +34,7 @@
       { key: 'citrus', title: 'Turunçgil', visual: img(257585, 'fam:citrus') },
       { key: 'any', title: 'Emin değilim', visual: img(257585, 'skip:fam') },
     ] },
-    { key: 'char', scope: 'store', short: 'Karakter', title: 'Bu koku hangi karakterde olmalı?', gift: flowQ(257592).title, type: 'chips', answers: [
+    { key: 'char', short: 'Karakter', title: 'Bu koku hangi karakterde olmalı?', gift: flowQ(257592).title, type: 'chips', answers: [
       { key: 'soft', title: 'Nazik, pudramsı' }, { key: 'clean', title: 'Sabunsu, ferah' }, { key: 'warm', title: 'Sıcak, baharatlı' },
       { key: 'deep', title: 'Derin, sofistike' }, { key: 'bold', title: 'Güçlü, iddialı' }, { key: 'any', title: 'Emin değilim' },
     ] },
@@ -55,12 +59,16 @@
       { key: 'floral', title: 'Çiçeksi' }, { key: 'fruity', title: 'Meyveli, narenciye' }, { key: 'tropical', title: 'Tropikal, gurme' },
     ] },
   ];
+  /* The home's own profile: same answers and filters as the perfume's, asked separately (the live content asks them on both paths). */
+  const copy = (k, key, title, gift) => ({ ...questions.find(q => q.key === k), key, title, gift });
+  questions.push(copy('fam', 'efam', 'Evinizde hangi kokular olsun?', 'Evinde hangi kokuları sever?'),
+    copy('char', 'echar', 'Ev kokunuz hangi karakterde olmalı?', 'Evindeki koku hangi karakterde olmalı?'));
   questions.forEach(q => { q.self = q.title; });
 
   /* The real nav's four shopping departments, each a list page. `applies`: profile questions that also filter it. */
   const categories = [
     { key: 'parfum', title: 'Parfüm', plural: 'Parfümler', nav: 'Parfüm', applies: ['g', 'fam', 'char'], questions: ['yay', 'kal', 'use'] },
-    { key: 'ev', title: 'Ev kokusu', plural: 'Ev kokuları', nav: 'Ev Dekorasyonu', applies: ['fam', 'char'], questions: [] },
+    { key: 'ev', title: 'Ev kokusu', plural: 'Ev kokuları', nav: 'Ev Dekorasyonu', applies: [], questions: ['efam', 'echar'] },
     { key: 'mist', title: 'Saç & vücut misti', plural: 'Saç & vücut mistleri', nav: 'Banyo ve Vücut', applies: ['g'], questions: ['summer'] },
     { key: 'hediye', title: 'Hediye seti', plural: 'Hediye setleri', nav: 'Hediyeler', applies: ['g', 'fam', 'char'], questions: ['style', 'use'] },
   ];
@@ -69,7 +77,7 @@
      A filter matches when any listed field holds any listed value, as a substring. */
   // Two of the content's filters barely split the range (every perfume is "Yüksek" on kalıcılık, one is "Orta" on yayılım),
   // so they read as thresholds here: "gün boyu" takes Orta and up, "dengeli" takes the site's Dengeli too.
-  const FILTERS = { ...FLOW.filters, kal: { light: { kal: ['Hafif', 'Orta', 'Yüksek'] }, day: { kal: ['Orta', 'Yüksek'] }, long: { kal: ['Yüksek'] } },
+  const FILTERS = { ...FLOW.filters, efam: FLOW.filters.fam, echar: FLOW.filters.char, kal: { light: { kal: ['Hafif', 'Orta', 'Yüksek'] }, day: { kal: ['Orta', 'Yüksek'] }, long: { kal: ['Yüksek'] } },
     yay: { ...FLOW.filters.yay, skin: { yay: ['Ten uyumlu'] }, mid: { yay: ['Orta', 'Yumuşak', 'Dengeli'] } } };
   const matches = (p, f) => Object.entries(f).some(([field, vals]) => vals.some(v => [].concat(p[field]).some(x => typeof x === 'string' ? low(x).includes(low(v)) : x === v)));
   const tagsOf = p => Object.fromEntries(questions.filter(q => FILTERS[q.key]).map(q => [q.key,
