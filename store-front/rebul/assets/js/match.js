@@ -7,6 +7,8 @@
     g: v => ({ w: 'Kadın kokusu', m: 'Erkek kokusu', any: 'Kadın ve erkek' }[v]),
     fam: v => v === 'any' ? 'Her koku ailesi' : title('fam', v),
     char: v => v === 'any' ? 'Her karakter' : title('char', v),
+    efam: v => v === 'any' ? 'Her koku ailesi' : title('fam', v),
+    echar: v => v === 'any' ? 'Her karakter' : title('char', v),
     yay: v => title('yay', v) + ' yayılım',
     kal: v => title('kal', v) + ' kalıcılık',
     use: v => title('use', v),

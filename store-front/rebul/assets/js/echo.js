@@ -15,8 +15,8 @@
   /* What the product actually is, in the site's own words, for each question. */
   function value(p, k) {
     if (k === 'g') return { w: 'Kadın kokusu', m: 'Erkek kokusu', u: 'Unisex' }[p.g];
-    if (k === 'fam') return list(p.fam);
-    if (k === 'char') return list(p.char);
+    if (k === 'fam' || k === 'efam') return list(p.fam);
+    if (k === 'char' || k === 'echar') return list(p.char);
     if (k === 'yay') return p.yay ? p.yay + ' yayılım' : 'Yayılım bilgisi yok';
     if (k === 'kal') return p.kal ? p.kal + ' kalıcılık' : 'Kalıcılık bilgisi yok';
     if (k === 'use') return p.use || '—';

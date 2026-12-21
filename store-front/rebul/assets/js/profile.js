@@ -10,8 +10,10 @@
     return p.g === 'u' || p.g === a.g;
   }
 
+  /* "Ev kokusu, mum, banyo" puts the home and bath departments first (after gift sets, for a gift). */
   function navCategories(a) {
-    const order = NAV[(a && a.who) || 'self'];
+    const lead = a && a.type === 'ev' ? ['ev', 'mist'] : [];
+    const order = [...new Set([...(a && a.who === 'gift' ? ['hediye'] : []), ...lead, ...NAV[(a && a.who) || 'self']])];
     return order.map(k => C().categories.find(c => c.key === k));
   }
 
@@ -53,7 +55,9 @@
     return ordered.map(c => best(c.key, a, showAll)).filter(Boolean);
   }
 
-  const onboardingQuestions = () => C().questions.filter(q => q.scope === 'store');
+  /* Who and what first (one step on the home), then the taste questions of that profile. */
+  const TASTE = { parfum: ['g', 'fam', 'char'], ev: ['efam', 'echar'] };
+  const onboardingQuestions = a => ['who', 'type', ...TASTE[(a && a.type) || 'parfum']].map(k => C().questions.find(q => q.key === k));
 
   /* Next most useful unanswered question: onboarding first, then the hinted department, then the rest of the nav. */
   function nextQuestion(a, catHint) {

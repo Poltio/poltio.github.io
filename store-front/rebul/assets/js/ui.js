@@ -61,5 +61,13 @@
     toastTimer = setTimeout(() => t.remove(), 3500);
   }
 
-  root.Ui = { esc, price, priceHtml, byId, ICON, packshot, stars, swatches, card, toast };
+  /* Days until the next yearly return of a "YYYY-MM-DD" date (0 = today), or null. */
+  function daysTo(iso) {
+    const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(iso || ''); if (!m) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const d = new Date(t.getFullYear(), m[1] - 1, +m[2]); if (d < t) d.setFullYear(d.getFullYear() + 1);
+    return Math.round((d - t) / 864e5);
+  }
+  const dayMonth = iso => new Date(iso + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  root.Ui = { daysTo, dayMonth, esc, price, priceHtml, byId, ICON, packshot, stars, swatches, card, toast };
 })(window);

@@ -20,7 +20,7 @@
       <h3 class="q__title" id="q-${q.key}-${variant}">${esc(q.title)}</h3>
       ${opts.sub ? `<p class="q__sub">${esc(opts.sub)}</p>` : ''}
       <div class="q__answers q__answers--${q.type}">${answers}</div>
-      ${opts.onSkip ? `<div class="q__foot"><span></span><button type="button" class="link-btn" data-skip>Şimdilik geç →</button></div>` : ''}
+      ${opts.onSkip ? `<div class="q__foot"><span></span><button type="button" class="link-btn" data-skip>Soruyu atla →</button></div>` : ''}
     </div>`;
     container.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => onAnswer(b.dataset.ans)));
     const skip = container.querySelector('[data-skip]');

@@ -4,11 +4,11 @@
   const MODE = 'rebul.incognito';
   const keys = inc => {
     const p = inc ? 'rebul.incog.' : 'rebul.';
-    return { answers: p + 'answers', cart: p + 'cart', log: p + 'log', onboarded: p + 'onboarded', account: p + 'account' };
+    return { answers: p + 'answers', cart: p + 'cart', log: p + 'log', onboarded: p + 'onboarded', account: p + 'account', people: p + 'people' };
   };
   let K = keys(false);
   const SHOW_ALL = 'rebul.showAll';
-  let store, session, account = null, onboarded = false, valid = {}, known = null, incognito = false, answers = {}, cart = [], log = [], subs = [];
+  let store, session, account = null, people = [], onboarded = false, valid = {}, known = null, incognito = false, answers = {}, cart = [], log = [], subs = [];
 
   function safeStorage(s) {
     const mem = {};
@@ -34,6 +34,8 @@
     onboarded = store.get(K.onboarded) === '1';
     const acc = read(K.account, null);
     account = acc && typeof acc.name === 'string' ? { name: acc.name.slice(0, 40) } : null;
+    const pp = read(K.people, []);
+    people = (Array.isArray(pp) ? pp : []).filter(x => x && typeof x.name === 'string');
   }
   // Question titles follow the path the shopper is on (for themselves or a gift), before anything re-renders.
   const sync = () => { if (root.CATALOG && root.CATALOG.sync) root.CATALOG.sync(answers); };
@@ -44,6 +46,7 @@
     store.set(K.log, JSON.stringify(log));
     store.set(K.onboarded, onboarded ? '1' : '0');
     store.set(K.account, JSON.stringify(account));
+    store.set(K.people, JSON.stringify(people));
     sync();
     subs.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
   }
@@ -68,7 +71,7 @@
       on = !!on;
       if (on === incognito) return;
       const inc = keys(true);
-      [inc.answers, inc.cart, inc.log, inc.onboarded, inc.account].forEach(k => store.set(k, 'null')); // every incognito session starts fresh
+      [inc.answers, inc.cart, inc.log, inc.onboarded, inc.account, inc.people].forEach(k => store.set(k, 'null')); // every incognito session starts fresh
       session.set(SHOW_ALL, '0');
       incognito = on;
       store.set(MODE, on ? '1' : '0');
@@ -85,7 +88,7 @@
       save();
     },
     clearAnswer(k) { if (k in answers) { delete answers[k]; save(); } },
-    resetAll() { answers = {}; cart = []; log = []; onboarded = false; account = null; session.set(SHOW_ALL, '0'); save(); },
+    resetAll() { answers = {}; cart = []; log = []; onboarded = false; account = null; people = []; session.set(SHOW_ALL, '0'); save(); },
     /* Demo account: only a first name is kept, so the store can greet the shopper. Nothing is sent anywhere. */
     getAccount: () => (account ? { ...account } : null),
     createAccount(name) {
@@ -96,6 +99,10 @@
       save();
       return true;
     },
+    /* Gift list: people the shopper buys for, with what they like and a yearly special day ("YYYY-MM-DD"). */
+    getPeople: () => people.map(x => ({ ...x })),
+    addPerson(x) { const name = String(x.name || '').trim().slice(0, 40); if (!name) return; people.push({ name, date: x.date || '', g: x.g || '', fam: x.fam || '' }); save(); },
+    removePerson(i) { people.splice(i, 1); save(); },
     isOnboarded: () => onboarded,
     setOnboarded(v) { onboarded = !!v; save(); },
     getShowAll: () => session.get(SHOW_ALL) === '1',
