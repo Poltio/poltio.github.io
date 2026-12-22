@@ -17,7 +17,7 @@
 .plp__layout { display: grid; gap: 28px; margin-top: 4px; }
 @media (min-width: 1024px) { .plp__layout { grid-template-columns: 240px 1fr; margin-top: 20px; } }
 
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 12px; align-content: start; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 12px; align-content: start; grid-auto-flow: row dense; }
 @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 28px 18px; } }
 .grid__divider { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
 .grid__divider::before, .grid__divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
