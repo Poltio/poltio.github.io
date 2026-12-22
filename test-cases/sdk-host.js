@@ -2,7 +2,10 @@
   var DEFAULT = 'https://sdk-stage.poltio.com';
   var PREVIEW = /^https:\/\/[a-z0-9-]+---sdk-stage-734jdjokhq-ew\.a\.run\.app$/;
   var host = DEFAULT;
-  var requested = new URLSearchParams(location.search).get('sdk');
+  var params = new URLSearchParams(location.search);
+  var requested = params.get('sdk');
+  // Forwarded as is; the SDK validates it.
+  var widget = params.get('poltio_widget');
   if (requested) {
     try {
       var origin = new URL(requested).origin;
@@ -10,14 +13,15 @@
     } catch (e) {}
   }
   window.POLTIO_SDK_HOST = host;
-  if (host === DEFAULT) return;
+  if (host === DEFAULT && !widget) return;
 
   function keepSdk(e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.origin !== location.origin) return;
     if (a.getAttribute('href').charAt(0) === '#') return;
     var u = new URL(a.href);
-    u.searchParams.set('sdk', host);
+    if (host !== DEFAULT) u.searchParams.set('sdk', host);
+    if (widget) u.searchParams.set('poltio_widget', widget);
     a.href = u.href;
   }
   document.addEventListener('click', keepSdk, true);
