@@ -71,7 +71,7 @@ h1, h2, h3 { font-weight: 500; }
 .rb-nav a:hover, .rb-nav button:hover { box-shadow: inset 0 -1px #fff; }
 .for-you { padding: 2px 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 9px; font-weight: 600; vertical-align: 2px; text-transform: none; }
 .menu-list button { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; cursor: pointer; }
-.menu-list button, .menu-list a { display: flex; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--caps); font-size: 13px; text-transform: uppercase; color: var(--ink); }
+.menu-list button, .menu-list a { display: flex; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--caps); font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
 .menu-list .for-you { margin-left: 8px; }
 .incog-bar { background: #1d1d1d; }
 @media (max-width: 1023px) {
@@ -163,7 +163,7 @@ dialog.sheet { border-radius: 0; }
 .ak-mark::after { content: ""; position: absolute; inset: 7px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* Home: "Atelier Rebul'e sorun", a deep burgundy band */
-.ask { display: grid; gap: 28px; margin-top: 80px; padding: 44px clamp(20px, 4vw, 56px); background: linear-gradient(120deg, var(--wine), var(--wine-2)); color: #fff; }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 80px; padding: 44px clamp(20px, 4vw, 56px); background: linear-gradient(120deg, var(--wine), var(--wine-2)); color: #fff; }
 .ask .kbadge { background: rgba(255,255,255,.14); }
 .ask__eyebrow { margin: 0 0 14px; }
 .ask__copy p:last-child { max-width: 52ch; margin-top: 16px; font-size: 14px; color: rgba(255,255,255,.85); }
@@ -191,10 +191,10 @@ html.ak-open { overflow: hidden; }
 .ak__head small { color: rgba(255,255,255,.7); font-size: 12px; }
 .ak__head > div { flex: 1; }
 .ak__classic { border: 0; background: none; color: #fff; font-family: var(--caps); font-size: 12px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
-.ak__understood { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--accent-soft); overflow-x: auto; }
+.ak__understood { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--accent-soft); overflow-x: auto; scrollbar-width: none; }
 .ak__understood > span { flex: none; font-family: var(--caps); font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--accent); }
 .ak__chips { display: flex; gap: 6px; }
-.ak__chip { flex: none; height: 28px; border: 1px solid #d7c3c7; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; padding: 0 10px; white-space: nowrap; }
+.ak__chip { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; border: 1px solid #d7c3c7; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 12px; padding: 0 10px; white-space: nowrap; }
 .ak__chip span { color: var(--muted); margin-left: 2px; }
 .ak__chip--cat { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
 .ak__thread { flex: 1; overflow-y: auto; padding: 18px 16px; }
@@ -234,7 +234,7 @@ html.ak-open { overflow: hidden; }
 .ak__acct.is-saved p { display: flex; gap: 10px; align-items: center; margin: 0; }
 .ak__acct.is-saved svg { flex: none; width: 18px; height: 18px; color: var(--accent); }
 .ak__foot { padding: 10px 16px 14px; border-top: 1px solid var(--line); }
-.ak__qr { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+.ak__qr { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
 .ak__qr:empty { display: none; }
 .ak__qr button { flex: none; white-space: nowrap; min-height: 34px; padding: 0 12px; border: 1px solid #ccc; background: #fff; font: inherit; font-size: 13px; }
 .ak__qr button:hover { border-color: var(--ink); }
@@ -476,10 +476,10 @@ html.ak-open { overflow: hidden; }
 
 /* Profile: perfume / home / gift-list tabs; on desktop the sheet sits beside the page, not over it. */
 .ptabs { display: flex; gap: 0; margin: 4px 0 14px; border-bottom: 1px solid var(--line); }
-.ptabs button { flex: 1; padding: 12px 4px; border: 0; border-bottom: 2px solid transparent; background: none; font-family: var(--caps); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+.ptabs button { flex: 1; padding: 12px 4px; border: 0; border-bottom: 2px solid transparent; background: none; font-family: var(--caps); font-size: 12px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; text-transform: uppercase; color: var(--muted); cursor: pointer; }
 .ptabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.person-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.person-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .person-form label { display: grid; gap: 6px; font-family: var(--caps); font-size: 11px; font-weight: 600; text-transform: uppercase; }
-.person-form input, .person-form select { height: 42px; padding: 0 10px; border: 1px solid #c8c8c8; border-radius: 0; background: #fff; font: inherit; font-size: 15px; text-transform: none; color: var(--ink); }
+.person-form input, .person-form select { width: 100%; min-width: 0; height: 42px; padding: 0 10px; border: 1px solid #c8c8c8; border-radius: 0; background: #fff; font: inherit; font-size: 15px; text-transform: none; color: var(--ink); }
 .person-form .btn { grid-column: 1 / -1; }
 dialog.sheet--side { position: fixed; inset: 0 0 0 auto; z-index: 60; margin: 0; width: 420px; max-width: 100vw; height: 100vh; max-height: 100vh; overflow: auto; box-shadow: -12px 0 40px rgba(0,0,0,.18); }
