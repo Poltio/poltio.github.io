@@ -75,8 +75,8 @@
       .concat([['like', 'Sevdiği kokular'], ['dislike', 'Sevmediği kokular']].map(([k, t]) => [t, Object.keys(B().NOTES).filter(n => !notes.has(n)).map(n => [n, B().label(k, n)]), k]))
       .filter(([, opts]) => opts.length);
     if (!groups.length) return '';
-    return `<form class="mem__add" data-madd="${esc(who)}"><label class="visually-hidden" for="madd-${esc(who)}">Tercih ekle</label>
-      <select id="madd-${esc(who)}" required><option value="">Tercih ekle…</option>${groups.map(([t, opts, k]) => `<optgroup label="${esc(t)}">${opts.map(([v, l]) => `<option value="${k}|${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>
+    return `<form class="mem__add" data-madd="${esc(who)}">
+      <select aria-label="Tercih ekle" required><option value="">Tercih ekle…</option>${groups.map(([t, opts, k]) => `<optgroup label="${esc(t)}">${opts.map(([v, l]) => `<option value="${k}|${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>
       <button class="btn btn--ghost">Ekle</button></form>`;
   }
   function renderMemory() {
