@@ -44,9 +44,18 @@ console.log(B.moistGap({}).q.title,"|",B.moistGap({skin:"kuru",concern:"nem"}).q
 let pf=B.perfume({gender:'kadin'},{like:[],dislike:['ciceksi']});console.log('perf',pr(pf).slice(0,4),pf.out.map(o=>o.p.name.slice(0,30)+': '+o.reason));
 assert(pf.list.every(i=>!/çiçek/i.test(i.p.ana_nota+i.p.koku_detay)));
 console.log(B.factFromAnswer('Cildini gün içinde en çok nasıl hissediyorsun?','Kuru ve gergin'),B.factFromAnswer('Son olarak, yaş aralığını bizimle paylaşır mısın?','25 - 34'),B.factFromAnswer('Cilt bakımına yönelik endişen?','Kuruluk, nemsizlik'));
+// "serum" reaches the serum shelf (not the moisturisers), with the same rules; hair serums and serum foundation stay keyword searches.
+assert.strictEqual(r('Cildim için serum arıyorum').kind,'serum'); assert.strictEqual(r('kuru cildim için nemlendirici').slots.skin,'kuru'); assert.strictEqual(r('yağlı cildim için serum').slots.skin,'yagli'); assert.strictEqual(r('saç serumu').intent,'keyword'); assert.strictEqual(r('serum fondöten').intent,'keyword');
+m=B.moist({skin:'yagli',concern:'yag'},'','serum');console.log('serum yağlı',pr(m));assert(m.list.length&&m.list.every(i=>C.isSerum(i.p)));
+m=B.moist({skin:'kuru',concern:'yas',age:20},'','serum');assert(m.list.every(i=>!B.ageGate(20).includes(i.p.primary_routine_code)));
 const fq=g.FLOWS.find(f=>f.id===B.RUTIN).questions.find(q=>q.id===261385);console.log(B.matchAnswer(fq,'genelde kuru ve gergin hissediyorum').title);
 console.log('ok');
 }
+// Prompt suggestions follow the search log: the most searched need comes first, and a need searched more often moves up.
+{ const k={};vm.createContext(k);k.window=k;vm.runInContext(fs.readFileSync(D+'/assets/js/memory.js','utf8'),k);const M=k.Memory;M.init();
+  const before=M.popular(6);console.log('popular',before);assert.strictEqual(before.length,6);assert(/nemlendirici/i.test(before[0]));
+  for(let i=0;i<9;i++)M.log({q:'anneme çiçeksi parfüm',mode:'ai',intent:'perfume',n:3});
+  assert.strictEqual(M.popular(1)[0],'Anneme çiçeksi parfüm'); }
 // Every field a live flow filters on must survive the build, or that answer silently matches nothing.
 { const have=new Set();g.FEED.forEach(p=>Object.keys(p).forEach(k=>have.add(k)));
   const miss=new Set();g.FLOWS.forEach(fl=>fl.questions.forEach(q=>q.answers.forEach(a=>a.filter&&F.parse(a.filter).forEach(c=>have.has(c.field)||miss.add(c.field)))));

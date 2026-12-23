@@ -1,7 +1,8 @@
 /* What the store remembers. One profile for the shopper ("self") and one per person they shop for: a search for "annem"
    writes to Annem's profile and never touches the shopper's own. Every fact keeps where and when it was learned.
    Consent decides where it lives: "remember" (this device, `days` long), "session" (until the tab closes) or "off".
-   The query log (for Search Analytics) keeps only the text, intent and result count; no profile, no identity. */
+   The query log (for Search Analytics) keeps only the text, intent, result count and the products shown, plus product page
+   views and cart adds; no profile, no identity. */
 (function (root) {
   const P = 'yr.';
   const DAY = 864e5, STALE = 30; // a fact older than this is used, but confirmed first
@@ -12,6 +13,14 @@
   const put = (s, k, v) => { if (!s) { mem[k] = v; return; } try { s.setItem(P + k, JSON.stringify(v)); } catch (e) { mem[k] = v; } };
   const local = () => area('remember');
   const fresh = () => ({ self: { facts: {}, like: [], dislike: [] }, people: {}, flows: {} });
+  const SAMPLE = [
+    ['Nemlendirici arıyorum', 'ai', 'moist', 3], ['kuru cildim için gece kremi', 'ai', 'moist', 2], ['20 yaşındayım kırışıklık kremi', 'ai', 'moist', 1],
+    ['yağlı his bırakmayan hafif krem', 'ai', 'moist', 3], ['hydra water', 'classic', 'keyword', 9], ['ruj', 'classic', 'keyword', 37],
+    ['Şu an hangi kampanyalar var?', 'ai', 'campaign', 4], ['2 alana 1 bedava var mı', 'ai', 'campaign', 4], ['doğum günü indirimim var mı', 'ai', 'personal', 1],
+    ['anneme çiçeksi parfüm', 'ai', 'perfume', 3], ['vanilyalı ama tatlı olmayan parfüm', 'ai', 'perfume', 3], ['güneş kremi spf 50 bebek', 'ai', 'keyword', 0],
+    ['retinol serum', 'classic', 'keyword', 0], ['niacinamide', 'classic', 'keyword', 0], ['Hassas ciltte kullanılır mı?', 'pdp', 'pdp', 1],
+    ['Bu krem gözenek tıkar mı', 'pdp', 'pdp', 0], ['erkek için nemlendirici', 'ai', 'moist', 2], ['yağlı ciltler için serum', 'ai', 'serum', 1], ['kargo ücretsiz mi', 'ai', 'campaign', 4],
+  ];
 
   function load() {
     const settings = get(local(), 'settings') || {};
@@ -85,7 +94,7 @@
       save();
     },
     getCart: () => cart.map(x => ({ ...x })),
-    add(id) { const l = cart.find(x => x.id === id); if (l) l.qty++; else cart.push({ id, qty: 1 }); save(); },
+    add(id) { const l = cart.find(x => x.id === id); if (l) l.qty++; else cart.push({ id, qty: 1 }); Memory.track({ ev: 'cart', id }); save(); },
     setQty(id, q) { cart = cart.map(x => x.id === id ? { ...x, qty: q } : x).filter(x => x.qty > 0); save(); },
     account: () => account && { ...account },
     login(name, bmonth) { account = { name: String(name).slice(0, 40), bmonth: +bmonth || null }; save(); },
@@ -93,6 +102,24 @@
     /* Search Analytics: every query the shopper types, anonymous. */
     log(e) { const l = get(local(), 'queries') || []; l.push({ ...e, at: Date.now() }); put(local(), 'queries', l.slice(-500)); },
     queries: () => get(local(), 'queries') || [],
+    /* A labelled sample of what shoppers search, shown on Search Analytics next to this browser's own searches. */
+    sampleQueries: () => SAMPLE.map(([q, mode, intent, n], i) => ({ q, mode, intent, n, at: Date.now() - (i + 2) * 3 * 36e5, sample: true })),
+    /* Prompt suggestions from the most searched needs: needs ranked by how often they were searched (AI searches that found
+       something), then their most typed sentences, taken in turns so every top need shows up. */
+    popular(n) {
+      const groups = {};
+      [...Memory.queries(), ...Memory.sampleQueries()].filter(x => x.mode === 'ai' && x.n && !x.person).forEach(x => {
+        const g = groups[x.intent] = groups[x.intent] || { c: 0, qs: {} }, q = x.q.trim();
+        g.c++; g.qs[q] = (g.qs[q] || 0) + 1;
+      });
+      const lists = Object.values(groups).sort((a, b) => b.c - a.c).map(g => Object.entries(g.qs).sort((a, b) => b[1] - a[1]).map(([q]) => q));
+      const out = [];
+      for (let i = 0; out.length < n && lists.some(l => l[i]); i++) lists.forEach(l => { if (l[i] && out.length < n) out.push(l[i]); });
+      return out.map(q => q[0].toLocaleUpperCase('tr-TR') + q.slice(1));
+    },
+    /* What the shopper did after a search (product page, cart), so Search Analytics can show the journey. */
+    track(e) { const l = get(local(), 'events') || []; l.push({ ...e, at: Date.now() }); put(local(), 'events', l.slice(-500)); },
+    events: () => get(local(), 'events') || [],
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Memory;
   else root.Memory = Memory;

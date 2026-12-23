@@ -5,7 +5,7 @@
 
   function header() {
     return `<div class="demo-bar">Poltio konsept demosu · Yves Rocher ürün feed’i ve Guided Selling içerikleriyle · Yves Rocher mağazası değildir, ödeme kapalıdır ·
-        <a href="index.html#senaryolar">Sunum senaryoları</a> · <a href="analytics.html">Arama analitiği</a></div>
+        <a href="index.html#senaryolar">Sunum senaryoları</a></div>
     <div class="ticker" aria-label="Kampanya"><button type="button" data-ak-ask="Şu an hangi kampanyalar var?">Yılbaşı fırsatı: seçili ürünlerde %40 · Cilt bakımında 2+ alımda %25 <u>Kampanyaları gör</u></button></div>
     <header class="site-header yr-header">
       <div class="wrap site-header__bar">
@@ -66,6 +66,19 @@
       <div><span class="eyebrow">${esc(r.label)}</span><b>${esc(r.value)}</b><small>${SRC_TXT(r.f)}${M().stale(r.f) ? ' · <em>teyit bekliyor</em>' : ''}</small></div>
       <div class="mem__acts">${M().stale(r.f) ? `<button class="link-btn" data-mconfirm="${esc(who)}|${r.key}">Hâlâ geçerli</button>` : ''}<button class="link-btn" data-mclear="${esc(who)}|${r.key}">Sil</button></div></div>`).join('');
   }
+  /* Adding a preference by hand, as in the Rebul profile: only what this profile does not know yet. */
+  const AGES = { '18-24': 21, '25-34': 28, '35-44': 38, '45+': 50 };
+  function addForm(who) {
+    const pr = M().profile(who), S = B().SLOTS, notes = new Set([...pr.like, ...pr.dislike].map(n => n.n));
+    const groups = ['skin', 'concern', 'age', 'timing', 'gender', 'intensity'].filter(k => !pr.facts[k])
+      .map(k => [S[k].label, k === 'age' ? Object.entries(AGES).map(([t, v]) => [v, `${t} yaş`]) : Object.entries(S[k].v)].concat([k]))
+      .concat([['like', 'Sevdiği kokular'], ['dislike', 'Sevmediği kokular']].map(([k, t]) => [t, Object.keys(B().NOTES).filter(n => !notes.has(n)).map(n => [n, B().label(k, n)]), k]))
+      .filter(([, opts]) => opts.length);
+    if (!groups.length) return '';
+    return `<form class="mem__add" data-madd="${esc(who)}">
+      <select aria-label="Tercih ekle" required><option value="">Tercih ekle…</option>${groups.map(([t, opts, k]) => `<optgroup label="${esc(t)}">${opts.map(([v, l]) => `<option value="${k}|${esc(v)}">${esc(l)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <button class="btn btn--ghost">Ekle</button></form>`;
+  }
   function renderMemory() {
     const body = document.querySelector('[data-memory-body]');
     const c = M().consent();
@@ -77,8 +90,8 @@
           `<label><input type="radio" name="consent" value="${v}"${v === c ? ' checked' : ''}><span><b>${t}</b><small>${s}</small></span></label>`).join('')}
         <label class="mem__days">Saklama süresi <select data-mdays${c !== 'remember' ? ' disabled' : ''}>${[30, 90, 365].map(d => `<option value="${d}"${d === M().days() ? ' selected' : ''}>${d} gün</option>`).join('')}</select></label>
       </fieldset>
-      <h3 class="profile-group">Benim için</h3>${rows('self')}
-      ${M().people().map(n => `<h3 class="profile-group">${esc(n)} için <button class="link-btn" data-mforget="${esc(n)}">Profili sil</button></h3>${rows(n)}`).join('')}
+      <h3 class="profile-group">Benim için</h3>${rows('self')}${addForm('self')}
+      ${M().people().map(n => `<h3 class="profile-group">${esc(n)} için <button class="link-btn" data-mforget="${esc(n)}">Profili sil</button></h3>${rows(n)}${addForm(n)}`).join('')}
       ${played.length ? `<h3 class="profile-group">Çözdüğünüz testler</h3><ul class="mem__flows">${played.map(f => `<li>${esc(root.Finder.NAME[f.id] || f.title)} · ${Object.keys(flows[f.id]).length} yanıt</li>`).join('')}</ul>` : ''}
       <div class="mem__foot"><button class="btn btn--ghost btn--block" data-mforget-all>Tüm tercihlerimi unut</button>
         <p class="acct__note">Konsept demo: tercihler yalnızca bu tarayıcıda tutulur, hiçbir yere gönderilmez.</p></div>`;
@@ -88,6 +101,12 @@
     body.querySelectorAll('[data-mconfirm]').forEach(b => b.addEventListener('click', () => { const [w, k] = b.dataset.mconfirm.split('|'); M().confirm(w, k); }));
     body.querySelectorAll('[data-mforget]').forEach(b => b.addEventListener('click', () => M().forget(b.dataset.mforget)));
     body.querySelector('[data-mforget-all]').addEventListener('click', () => M().forgetAll());
+    body.querySelectorAll('[data-madd]').forEach(f => f.addEventListener('submit', e => {
+      e.preventDefault();
+      const who = f.dataset.madd, [k, v] = f.querySelector('select').value.split('|'), src = 'Tercihlerim’den eklendi';
+      if (k === 'like' || k === 'dislike') M().note(who, k, v, src); else M().set(who, k, k === 'age' ? +v : v, src);
+      root.Ui.toast('Tercih eklendi · bir sonraki aramada kullanılacak');
+    }));
   }
 
   /* Demo login: a name and a birth month, so personal (birthday) campaigns can show. */

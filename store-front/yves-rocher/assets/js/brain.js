@@ -10,7 +10,7 @@
   /* ---------- Slots: what we can know about a shopper, with the words that reveal it ---------- */
   const SLOTS = {
     skin: { label: 'Cilt tipi', v: { kuru: 'Kuru', yagli: 'Yağlı', karma: 'Karma', normal: 'Normal', hassas: 'Hassas' },
-      text: { hassas: /hassas (bir )?cilt|cildim (çok )?hassas|kolay kızar/, kuru: /kuru (bir )?cilt|cildim (çok )?kuru|kuru ve gergin|cildim geriliyor/, yagli: /yağlı (bir )?cilt|cildim (çok )?yağlı/, karma: /karma (bir )?cilt|cildim karma|t bölge/, normal: /normal (bir )?cilt|cildim normal/ },
+      text: { hassas: /hassas (bir )?cil[td]|cildim (çok )?hassas|kolay kızar/, kuru: /kuru (bir )?cil[td]|cildim (çok )?kuru|kuru ve gergin|cildim geriliyor/, yagli: /yağlı (bir )?cil[td]|cildim (çok )?yağlı/, karma: /karma (bir )?cil[td]|cildim karma|t bölge/, normal: /normal (bir )?cil[td]|cildim normal/ },
       ans: { hassas: /hassas|kızaran/, karma: /karma|t bölge/, kuru: /^kuru/, yagli: /^yağlı/, normal: /^normal/ } },
     concern: { label: 'İhtiyaç', v: { yag: 'Yağlanma & akne', nem: 'Kuruluk & nemsizlik', hassas: 'Hassasiyet & kızarıklık', isilti: 'Mat & yorgun görünüm', leke: 'Leke & ton eşitsizliği', yas: 'Yaşlanma belirtileri', temel: 'Temel rutin' },
       text: { yas: /kırışık|ince çizgi|yaşlanma|sarkma|sıkılık|anti.?age|olgun cilt/, leke: /leke|ton eşitsiz/, yag: /akne|sivilce|yağlanma|parlama|gözenek|siyah nokta|sebum/, hassas: /kızarık|hassasiyet|yatıştır/, isilti: /mat görün|yorgun|ışıltı|canlılık|donuk/, nem: /nemsiz|kuruluk|kurulu|susuz|nem ihtiyac|nem kayb/ },
@@ -60,6 +60,7 @@
     else if (/kampanya|indirim|fırsat|promosyon|kupon|ikinci ürün|2 al|ücretsiz kargo|ne var ne yok/.test(t)) r.intent = 'campaign';
     else if (/parfüm|parfum|koku|edp|edt|esans/.test(t) || (r.like.length + r.dislike.length && !/krem/.test(t))) r.intent = 'perfume';
     else if (/(el|ayak|dudak|vücut|göz) krem|el bakım|losyon|balsam/.test(t)) r.intent = 'keyword';
+    else if (/serum/.test(t) && !/saç|fondöten|göz/.test(t)) { r.intent = 'moist'; r.kind = 'serum'; }
     else if (/nemlendir|yüz krem|gündüz krem|gece krem|cilt bakım|cildim|cildime|krem|cilt tipi/.test(t) || r.slots.skin || r.slots.concern) r.intent = 'moist';
     else r.intent = 'keyword';
     if (r.intent !== 'perfume') delete r.slots.intensity; // "hafif bir krem" is texture, matched against the labels instead
@@ -109,7 +110,7 @@
   const fitsSkin = (p, s) => !s || /tüm ciltler/i.test(p.skin_type_fit || '') || low(p.skin_type_fit).includes(skinWord[s]) || (s === 'karma' && /yağlı/i.test(p.skin_type_fit || ''));
 
   /* Free text against the enriched labels: whole label typed = strong, shared words = weaker. */
-  const STOP = new Set('bir için ile çok biraz daha en bu ve ama gibi olsun olan arıyorum istiyorum krem kremi nemlendirici yüz cilt cildim bana benim yaşındayım yaşında'.split(' '));
+  const STOP = new Set('bir için ile çok biraz daha en bu ve ama gibi olsun olan arıyorum istiyorum krem kremi nemlendirici serum serumu yüz cilt cildim bana benim yaşındayım yaşında'.split(' '));
   const stem = w => w.length > 5 ? w.slice(0, 5) : w;
   const wordsOf = s => low(s).split(/[^a-zçğıöşü0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
   function labelHits(p, text) {
@@ -123,18 +124,20 @@
     return { s: hits.reduce((a, h) => a + h.s, 0), hits: hits.slice(0, 3).map(h => h.l) };
   }
 
-  /* slots: skin, concern, age, timing, sens (answer id), detail (answer id). Returns picks, ruled-out products and notes. */
-  function moist(slots, text) {
-    const s = slots || {};
-    let pool = C().moist.slice();
+  /* slots: skin, concern, age, timing, sens (answer id), detail (answer id). kind: 'moist' or 'serum', the same questions and rules on another shelf.
+     Returns picks, ruled-out products and notes. */
+  const KIND = { moist: 'nemlendirici', serum: 'serum' };
+  function moist(slots, text, kind) {
+    const s = slots || {}, noun = KIND[kind] || KIND.moist;
+    let pool = (kind === 'serum' ? C().serums : C().moist).slice();
     const out = [], notes = [];
     const drop = (keep, reason) => { pool = pool.filter(p => keep(p) || (out.push({ p, reason: reason(p) }), false)); };
     if (s.age) { const gate = ageGate(s.age); drop(p => !gate.includes(p.primary_routine_code), p => `${bucketOf(s.age)} yaş için önerilmiyor: ${C().ROUTINES[p.primary_routine_code] || 'yaşlanma karşıtı bakım'} (Guided Selling yaş kuralı)`); }
-    if (s.skin) { const before = pool; drop(p => fitsSkin(p, s.skin), p => `Cilt tipinize uygun değil (${p.skin_type_fit})`); if (!pool.length) { pool = before; notes.push('Cilt tipinize birebir uyan krem kalmadı; en yakınlarını gösteriyorum.'); } }
+    if (s.skin) { const before = pool; drop(p => fitsSkin(p, s.skin), p => `Cilt tipinize uygun değil (${p.skin_type_fit})`); if (!pool.length) { pool = before; notes.push(`Cilt tipinize birebir uyan ${noun} kalmadı; en yakınlarını gösteriyorum.`); } }
     if (s.timing) { const before = pool, w = s.timing === 'aksam' ? /akşam/i : /sabah/i; pool = pool.filter(p => w.test(p.recommended_timing || '')); if (!pool.length) pool = before; }
     const concernA = s.concern && answerFor(Q.concern, 'concern', s.concern);
     const strict = concernA ? pool.filter(p => F().test(p, concernA.filter)) : pool;
-    if (concernA && !strict.length) notes.push(`${SLOTS.concern.v[s.concern]} için ${s.age ? 'yaşınıza ve ' : ''}cilt tipinize uygun bir nemlendirici yok; size en yakın olanları seçtim.`);
+    if (concernA && !strict.length) notes.push(`${SLOTS.concern.v[s.concern]} için ${s.age ? 'yaşınıza ve ' : ''}cilt tipinize uygun bir ${noun} yok; size en yakın olanları seçtim.`);
     if (concernA) pool.filter(p => !strict.includes(p)).forEach(p => out.push({ p, reason: `${SLOTS.concern.v[s.concern]} ihtiyacına yönelik değil (${p.concern_tags})`, soft: true }));
     const list = (strict.length ? strict : pool).map(p => {
       const why = [], fq = flow().questions;
@@ -212,7 +215,7 @@
     return sc[0] && sc[0].s ? sc[0].a : null;
   }
 
-  const Brain = { read, SLOTS, NOTES, NOTE_RX, label, bucketOf, factFromAnswer, forOther, moist, moistGap, ageGate, perfume, perfumeGap, matchAnswer, labelHits, fitsSkin, answerFor, Q, RUTIN, PARFUM, CHAT, fact: (q, a) => factFromAnswer(q, a) };
+  const Brain = { read, SLOTS, NOTES, NOTE_RX, label, bucketOf, factFromAnswer, forOther, moist, moistGap, ageGate, KIND, perfume, perfumeGap, matchAnswer, labelHits, fitsSkin, answerFor, Q, RUTIN, PARFUM, CHAT, fact: (q, a) => factFromAnswer(q, a) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Brain;
   else root.Brain = Brain;
 })(typeof window !== 'undefined' ? window : globalThis);

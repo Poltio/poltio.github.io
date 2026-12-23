@@ -30,9 +30,10 @@
   // Some feed image links are broken (no file name); fall back to the site's standard product image path once.
   const shot = p => `<img class="ps" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='https://www.yvesrocher.com.tr/image/product/${esc(p.id)}.jpg'">`;
 
-  /* Product card. opts: why (reason line), badge, out (ruled-out reason, shown greyed), camp (show campaign line). */
+  /* Product card. opts: why (reasons, a list or one line), badge, out (ruled-out reason, shown greyed), camp (show campaign line). */
   function card(p, opts = {}) {
     const href = `pdp.html?id=${encodeURIComponent(p.id)}`;
+    const why = [].concat(opts.why || []).filter(Boolean);
     const c = opts.camp !== false && campaignLine(p);
     return `<div class="card${opts.out ? ' card--out' : ''}">
       <a class="card__media" href="${href}" tabindex="-1" aria-hidden="true">
@@ -41,7 +42,7 @@
       <div class="card__body">
         <span class="card__brand">${esc(p.brand || '')}</span>
         <a class="card__name" href="${href}">${esc(p.name)}</a>
-        ${opts.why ? `<p class="card__why">${esc(opts.why)}</p>` : ''}
+        ${why.length ? `<div class="card__why"><b>Neden öneriyorum?</b><ul>${why.map(w => `<li>${ICON.check}<span>${esc(w)}</span></li>`).join('')}</ul></div>` : ''}
         ${opts.out ? `<p class="card__out">${esc(opts.out)}</p>` : ''}
         ${c ? `<p class="card__camp${c.personal ? ' is-personal' : ''}">${ICON.tag}<span>${esc(c.short)}</span></p>` : ''}
         <div class="card__foot"><p class="card__price">${priceHtml(p)}</p>
