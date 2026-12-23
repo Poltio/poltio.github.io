@@ -23,7 +23,6 @@
     ['Başkası için', 'Annem için verilen bilgiler “Annem” profiline yazılır; kendi profiliniz değişmez. Tercihlerim’den kontrol edin.', 'Anneme parfüm, çiçeksi sever, hafif olsun'],
     ['Ürün sayfası asistanı', 'Fiyatın hemen altında, ana aramadan bağımsız: uygunluk, alternatif, karşılaştırma, tamamlayıcı ve kampanya.', null, 'Hydra Water Plump Jel Krem', 'pdp.html?id=38184'],
     ['Poltio Echoes', 'Cilt Bakım Rutini Bulucu ya da İndirim Bulucu yanıtlarıyla ürün sayfasında “neden size uygun”. Yapay zekâ araması olmadan da çalışır.', null, 'Cilt Bakım Rutini Bulucu', 'finder:a6bf82ae-d16d-4e2f-bc99-780a55cdf384'],
-    ['Arama analitiği', 'Yazılan her prompt, sonuçsuz aramalar ve kampanya aramaları.', null, 'Analitiği aç', 'analytics.html'],
   ];
   $('[data-scen]').innerHTML = SCEN.map(([t, d, ask, label, go]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span>${ask ? `<button type="button" class="link-btn" data-ak-ask="${esc(ask)}">“${esc(ask)}”</button>`
     : go === 'focus' ? `<button type="button" class="link-btn" data-focus>${esc(label)}</button>` : go.startsWith('finder:') ? `<button type="button" class="link-btn" data-finder="${go.slice(7)}">${esc(label)}</button>` : `<a class="link-btn" href="${go}">${esc(label)}</a>`}</li>`).join('');

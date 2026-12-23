@@ -5,7 +5,7 @@
 
   function header() {
     return `<div class="demo-bar">Poltio konsept demosu · Yves Rocher ürün feed’i ve Guided Selling içerikleriyle · Yves Rocher mağazası değildir, ödeme kapalıdır ·
-        <a href="index.html#senaryolar">Sunum senaryoları</a> · <a href="analytics.html">Arama analitiği</a></div>
+        <a href="index.html#senaryolar">Sunum senaryoları</a></div>
     <div class="ticker" aria-label="Kampanya"><button type="button" data-ak-ask="Şu an hangi kampanyalar var?">Yılbaşı fırsatı: seçili ürünlerde %40 · Cilt bakımında 2+ alımda %25 <u>Kampanyaları gör</u></button></div>
     <header class="site-header yr-header">
       <div class="wrap site-header__bar">
