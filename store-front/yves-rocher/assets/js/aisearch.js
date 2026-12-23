@@ -12,7 +12,6 @@
   const reduce = root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MARK = '<span class="ak-mark" aria-hidden="true"></span>';
   const MAX_Q = 5; // guided, never an interrogation
-  const EXAMPLES = ['Nemlendirici arıyorum', 'Yağlı his bırakmayan hafif bir krem', '20 yaşındayım, kırışıklık kremi arıyorum', 'Çiçeksi kokuları sevmiyorum, kendime parfüm', 'Anneme parfüm, çiçeksi sever', 'Şu an hangi kampanyalar var?', 'Doğum günü kampanyam var mı?'];
   const TOPIC = { moist: 'nemlendirici', perfume: 'parfüm' };
   // "Babam" → "Babanız", genitive "Babanızın": the vowel follows the word's last vowel (Turkish vowel harmony).
   const HARM = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' };
@@ -290,7 +289,7 @@
       if (S.view === 'idle' || !S.gap) return head + offer;
     }
     if (S.view === 'idle') return head + `<p class="hs__hint">Ürün adı yazın ya da ne aradığınızı kendi cümlelerinizle anlatın. Eksik bilgi varsa Guided Selling sorularıyla kısaca sorarım; kampanyaları da sorabilirsiniz.</p>
-      <div class="hs__tries">${EXAMPLES.map(x => `<button type="button" data-try="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div>`;
+      <p class="hs__tl">Çok aranan ihtiyaçlar</p><div class="hs__tries">${M().popular(6).map(x => `<button type="button" data-try="${esc(x)}">${ICON.search}${esc(x)}</button>`).join('')}</div>`;
     let body = `<p class="hs__you">“${esc(S.q)}”</p>${chips()}${lines()}`;
     if (S.view === 'confirm') body += `<div class="ak__card"><b>${esc(S.stale.map(i => i.t).join(', '))}: bunu ${Math.round((Date.now() - S.stale[0].f.at) / 864e5)} gün önce söylemiştiniz. Hâlâ geçerli mi?</b>
       <div class="ak__ans"><button type="button" data-ok>Evet, geçerli</button><button type="button" data-chg>Değişti</button></div></div>`;

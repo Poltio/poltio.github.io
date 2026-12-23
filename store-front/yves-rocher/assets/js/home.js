@@ -3,8 +3,7 @@
   const C = CATALOG, B = Brain, M = Memory, { esc, ICON } = Ui;
   Shell.mount({});
   const $ = s => document.querySelector(s);
-  const EX = ['Nemlendirici arıyorum', 'Yağlı his bırakmayan hafif bir krem', 'Çiçeksi kokuları sevmiyorum, kendime parfüm', 'Şu an hangi kampanyalar var?'];
-  $('[data-home-ex]').innerHTML = EX.map(x => `<button type="button" data-ak-ask="${esc(x)}">${esc(x)}</button>`).join('');
+  $('[data-home-ex]').innerHTML = '<span class="hh__exl">Çok arananlar</span>' + M.popular(4).map(x => `<button type="button" data-ak-ask="${esc(x)}">${esc(x)}</button>`).join('');
   $('[data-home-ask]').addEventListener('submit', e => { e.preventDefault(); const i = e.target.querySelector('input'); if (i.value.trim()) { Ask.open(i.value.trim()); i.value = ''; } });
   $('[data-home-img]').src = C.byId('38184').img;
 

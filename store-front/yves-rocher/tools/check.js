@@ -51,6 +51,11 @@ m=B.moist({skin:'kuru',concern:'yas',age:20},'','serum');assert(m.list.every(i=>
 const fq=g.FLOWS.find(f=>f.id===B.RUTIN).questions.find(q=>q.id===261385);console.log(B.matchAnswer(fq,'genelde kuru ve gergin hissediyorum').title);
 console.log('ok');
 }
+// Prompt suggestions follow the search log: the most searched need comes first, and a need searched more often moves up.
+{ const k={};vm.createContext(k);k.window=k;vm.runInContext(fs.readFileSync(D+'/assets/js/memory.js','utf8'),k);const M=k.Memory;M.init();
+  const before=M.popular(6);console.log('popular',before);assert.strictEqual(before.length,6);assert(/nemlendirici/i.test(before[0]));
+  for(let i=0;i<9;i++)M.log({q:'anneme çiçeksi parfüm',mode:'ai',intent:'perfume',n:3});
+  assert.strictEqual(M.popular(1)[0],'Anneme çiçeksi parfüm'); }
 // Every field a live flow filters on must survive the build, or that answer silently matches nothing.
 { const have=new Set();g.FEED.forEach(p=>Object.keys(p).forEach(k=>have.add(k)));
   const miss=new Set();g.FLOWS.forEach(fl=>fl.questions.forEach(q=>q.answers.forEach(a=>a.filter&&F.parse(a.filter).forEach(c=>have.has(c.field)||miss.add(c.field)))));

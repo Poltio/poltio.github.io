@@ -5,14 +5,7 @@
   const M = Memory, { esc } = Ui;
   Shell.mount({});
   const h = 36e5;
-  const SAMPLE = [
-    ['Nemlendirici arıyorum', 'ai', 'moist', 3], ['kuru cildim için gece kremi', 'ai', 'moist', 2], ['20 yaşındayım kırışıklık kremi', 'ai', 'moist', 1],
-    ['yağlı his bırakmayan hafif krem', 'ai', 'moist', 3], ['hydra water', 'classic', 'keyword', 9], ['ruj', 'classic', 'keyword', 37],
-    ['Şu an hangi kampanyalar var?', 'ai', 'campaign', 4], ['2 alana 1 bedava var mı', 'ai', 'campaign', 4], ['doğum günü indirimim var mı', 'ai', 'personal', 1],
-    ['anneme çiçeksi parfüm', 'ai', 'perfume', 3], ['vanilyalı ama tatlı olmayan parfüm', 'ai', 'perfume', 3], ['güneş kremi spf 50 bebek', 'ai', 'keyword', 0],
-    ['retinol serum', 'classic', 'keyword', 0], ['niacinamide', 'classic', 'keyword', 0], ['Hassas ciltte kullanılır mı?', 'pdp', 'pdp', 1],
-    ['Bu krem gözenek tıkar mı', 'pdp', 'pdp', 0], ['erkek için nemlendirici', 'ai', 'moist', 2], ['kargo ücretsiz mi', 'ai', 'campaign', 4],
-  ].map(([q, mode, intent, n], i) => ({ q, mode, intent, n, at: Date.now() - (i + 2) * 3 * h, sample: true }));
+  const SAMPLE = M.sampleQueries();
   const mine = M.queries();
   const all = [...mine.slice().reverse(), ...SAMPLE];
   const INTENT = { moist: 'Nemlendirici', serum: 'Serum', perfume: 'Parfüm', campaign: 'Kampanya', personal: 'Kişisel kampanya', keyword: 'Ürün arama', pdp: 'Ürün sayfası sorusu' };
@@ -51,7 +44,8 @@
   const table = list => `<table class="an__t"><tr><th>Sorgu</th><th>Kanal</th><th>Niyet</th><th>Sonuç</th><th>Zaman</th></tr>${list.map(x => `<tr class="${x.n ? '' : 'is-none'}${x.sample ? ' is-sample' : ''}"><td>${esc(x.q)}${x.person ? ' <em>başkası için</em>' : ''}</td><td>${MODE[x.mode] || x.mode}</td><td>${INTENT[x.intent] || x.intent || '—'}</td><td>${x.n ? x.n : 'Sonuç yok'}</td><td>${new Date(x.at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td></tr>`).join('')}</table>`;
   document.querySelector('[data-analytics]').innerHTML = `<h1 class="display">Arama analitiği</h1>
     <p class="an__lede">Kullanıcıların yazdığı her sorgu: klasik arama, yapay zekâ ile arama ve ürün sayfası asistanı. Sorgular kimlik ya da profil bilgisi olmadan saklanır.
-      Bu tarayıcıda yaptığınız <b>${mine.length}</b> arama en üstte; gri satırlar örnek veridir.</p>
+      Bu tarayıcıda yaptığınız <b>${mine.length}</b> arama en üstte; gri satırlar örnek veridir.
+      Arama kutusundaki öneriler de bu sorgulardan gelir: en çok aranan ihtiyaçlar ve en sık yazılan cümleleri.</p>
     <div class="an__kpis">
       <div><b>${all.length}</b><span>Sorgu</span></div><div><b>${pct(all.filter(x => x.mode === 'ai').length, all.length)}</b><span>Yapay zekâ ile</span></div>
       <div><b>${pct(none.length, all.length)}</b><span>Sonuçsuz</span></div><div><b>${camp.length}</b><span>Kampanya sorusu</span></div></div>

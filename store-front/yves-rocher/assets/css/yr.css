@@ -76,6 +76,7 @@ h1, h2, h3 { font-weight: 600; }
 .hs__lh .link-btn { margin-left: auto; font-size: 12px; }
 .hs__you { margin: 0; font-size: 15px; font-weight: 600; }
 .hs__hint { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.hs__tl { margin: 4px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .hs__tries { display: grid; }
 .hs__tries button { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; font-size: 13.5px; text-align: left; }
 .hs__tries button:hover { color: var(--green); }
@@ -307,6 +308,7 @@ dialog.sheet { border-radius: 0; }
 .hh__ask input { flex: 1; min-width: 0; height: 50px; padding: 0 16px; border: 0; border-radius: var(--radius) 0 0 var(--radius); font: inherit; font-size: 16px; }
 .hh__ask .btn { min-height: 50px; border-radius: 0 var(--radius) var(--radius) 0; background: #003d2c; border-color: #003d2c; }
 .hh__ex { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hh__exl { align-self: center; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.75); }
 .hh__ex button { min-height: 32px; padding: 0 12px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: none; color: #fff; font: inherit; font-size: 12.5px; }
 .hh__ex button:hover { background: #fff; color: var(--green); }
 .hh__img { justify-self: center; width: min(360px, 80%); aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 50%; padding: 30px; }
