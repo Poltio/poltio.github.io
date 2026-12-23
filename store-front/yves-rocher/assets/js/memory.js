@@ -1,7 +1,8 @@
 /* What the store remembers. One profile for the shopper ("self") and one per person they shop for: a search for "annem"
    writes to Annem's profile and never touches the shopper's own. Every fact keeps where and when it was learned.
    Consent decides where it lives: "remember" (this device, `days` long), "session" (until the tab closes) or "off".
-   The query log (for Search Analytics) keeps only the text, intent and result count; no profile, no identity. */
+   The query log (for Search Analytics) keeps only the text, intent, result count and the products shown, plus product page
+   views and cart adds; no profile, no identity. */
 (function (root) {
   const P = 'yr.';
   const DAY = 864e5, STALE = 30; // a fact older than this is used, but confirmed first
@@ -85,7 +86,7 @@
       save();
     },
     getCart: () => cart.map(x => ({ ...x })),
-    add(id) { const l = cart.find(x => x.id === id); if (l) l.qty++; else cart.push({ id, qty: 1 }); save(); },
+    add(id) { const l = cart.find(x => x.id === id); if (l) l.qty++; else cart.push({ id, qty: 1 }); Memory.track({ ev: 'cart', id }); save(); },
     setQty(id, q) { cart = cart.map(x => x.id === id ? { ...x, qty: q } : x).filter(x => x.qty > 0); save(); },
     account: () => account && { ...account },
     login(name, bmonth) { account = { name: String(name).slice(0, 40), bmonth: +bmonth || null }; save(); },
@@ -93,6 +94,9 @@
     /* Search Analytics: every query the shopper types, anonymous. */
     log(e) { const l = get(local(), 'queries') || []; l.push({ ...e, at: Date.now() }); put(local(), 'queries', l.slice(-500)); },
     queries: () => get(local(), 'queries') || [],
+    /* What the shopper did after a search (product page, cart), so Search Analytics can show the journey. */
+    track(e) { const l = get(local(), 'events') || []; l.push({ ...e, at: Date.now() }); put(local(), 'events', l.slice(-500)); },
+    events: () => get(local(), 'events') || [],
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Memory;
   else root.Memory = Memory;

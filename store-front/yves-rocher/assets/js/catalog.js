@@ -31,6 +31,8 @@
   const byId = id => products.find(p => p.id === String(id));
   const isMoist = p => /Nemlendirici G(ü|e)/.test(p.google_product_category || '');
   const isPerfume = p => !!p.ana_nota && !/şampuan|duş jeli/i.test(p.name);
+  // Face serums the Guided Selling mapping covers; two new SKUs have no mapping yet and stay out of the AI picks.
+  const isSerum = p => p.custom_label_2 === 'Cilt Bakım Serumu' && !!p.concern_tags;
 
   /* The routine names the feed gives each code (R01…R10). */
   const ROUTINES = {};
@@ -44,5 +46,5 @@
     return ws.length ? products.filter(p => ws.every(w => hay(p).includes(w))) : [];
   }
 
-  root.CATALOG = { products, byId, CATS, isMoist, isPerfume, ROUTINES, classic, low, fold, moist: products.filter(isMoist), perfumes: products.filter(isPerfume) };
+  root.CATALOG = { products, byId, CATS, isMoist, isPerfume, isSerum, ROUTINES, classic, low, fold, moist: products.filter(isMoist), serums: products.filter(isSerum), perfumes: products.filter(isPerfume) };
 })(typeof window !== 'undefined' ? window : globalThis);

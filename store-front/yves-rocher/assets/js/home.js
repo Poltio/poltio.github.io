@@ -34,7 +34,7 @@
   function shelf() {
     const s = M.slots('self');
     const known = s.skin || s.concern || s.age;
-    const list = known ? B.moist(s, '').list.map(x => ({ p: x.p, why: x.why.slice(0, 2).join(' · ') })) : C.moist.map(p => ({ p }));
+    const list = known ? B.moist(s, '').list.map(x => ({ p: x.p, why: x.why.slice(0, 2) })) : C.moist.map(p => ({ p }));
     $('[data-shelf-title]').textContent = known ? 'Cildiniz için seçtiklerimiz' : 'Nemlendiriciler';
     $('[data-shelf-sub]').textContent = known ? `Hatırladıklarıma göre: ${Object.entries(s).filter(([k]) => B.SLOTS[k] && ['skin', 'concern', 'age'].includes(k)).map(([k, v]) => B.label(k, v).toLocaleLowerCase('tr-TR')).join(', ')}` : 'Gündüz ve gece kremleri, cilt tipinize göre';
     $('[data-shelf]').innerHTML = list.slice(0, 4).map(x => Ui.card(x.p, { why: x.why })).join('');

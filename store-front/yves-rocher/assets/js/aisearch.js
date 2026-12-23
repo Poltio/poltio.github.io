@@ -27,7 +27,8 @@
   let box, inp, drop, scrim, S;
   /* view: idle | confirm | question | results | out | why | campaigns | personal | keyword. lines: what the lane says this turn. */
   const fresh = () => ({ view: 'idle', q: '', lines: [], prods: [], prodTitle: '', topic: null, who: 'self', session: {}, skip: new Set(), asked: 0,
-    text: '', told: new Set(), said: new Set(), pendingPersonal: false, gap: null, stale: null, res: null, busy: false, extra: '' });
+    text: '', told: new Set(), said: new Set(), pendingPersonal: false, gap: null, stale: null, res: null, busy: false, extra: '', kind: 'moist' });
+  const noun = () => S.topic === 'moist' ? B().KIND[S.kind] : TOPIC[S.topic];
   const say = (t, cls) => S.lines.push({ t, cls });
 
   /* ---------- Box and dropdown ---------- */
@@ -85,6 +86,7 @@
     if (d.out != null) { S.back = S.view; S.view = 'out'; return render(); }
     if (d.why != null) { S.back = S.view; S.view = 'why'; return render(); }
     if (d.back != null) { S.view = S.back || 'results'; return render(); }
+    if (d.other != null) { forPerson(S.who === 'self' ? 'Hediye' : 'self'); return render(); }
     if (d.chip) { const [w, k] = d.chip.split('|'); M().clear(w, k); delete S.session[k]; S.lines = []; say('Kaldırdım.'); if (S.topic) next(); return render(); }
     if (d.ask) return ask(d.ask);
   }
@@ -115,18 +117,20 @@
     if (r.intent === 'campaign') return campaigns(text);
     const topic = r.intent === 'moist' || r.intent === 'perfume' ? r.intent : null;
     if (!topic && !S.topic) return keyword(text);
-    if (topic && topic !== S.topic) { S.topic = topic; S.session = {}; S.skip = new Set(); S.asked = 0; S.text = ''; }
+    // An answer typed during a serum search ("cildim kuru") stays a serum search; naming a cream switches back.
+    const kind = topic !== 'moist' ? S.kind : r.kind || (S.topic === 'moist' && !/nemlendir|krem/.test(low) ? S.kind : 'moist');
+    if (topic && (topic !== S.topic || kind !== S.kind)) { S.topic = topic; S.kind = kind; S.session = {}; S.skip = new Set(); S.asked = 0; S.text = ''; }
     if (r.person) S.who = r.person; else if (topic && /kendim|bana|benim/.test(low)) S.who = 'self';
     S.text += ' ' + text;
     learn(r, `aramada: “${text.length > 40 ? text.slice(0, 40) + '…' : text}”`);
-    S.log = { q: text, mode: 'ai', intent: S.topic, person: S.who !== 'self' };
+    S.log = { q: text, mode: 'ai', intent: S.topic === 'moist' && S.kind === 'serum' ? 'serum' : S.topic, person: S.who !== 'self' };
     if (S.who !== 'self' && r.person) say(`${r.person === 'Hediye' ? 'Hediye' : yours(r.person)} için arıyoruz. Burada söyledikleriniz ${r.person === 'Hediye' ? 'hediye' : yoursOf(r.person)} profiline kaydedilir; kendi tercihlerinizi değiştirmez.`, 'ak__say--note');
     next();
   }
 
   const slots = () => ({ ...M().slots(S.who), ...S.session });
   const mem = () => { const p = M().profile(S.who); return { like: p.like.map(x => x.n), dislike: p.dislike.map(x => x.n) }; };
-  const pick = () => S.topic === 'moist' ? B().moist(slots(), S.text) : B().perfume({ ...slots(), gift: S.who !== 'self' }, mem());
+  const pick = () => S.topic === 'moist' ? B().moist(slots(), S.text, S.kind) : B().perfume({ ...slots(), gift: S.who !== 'self' }, mem());
 
   /* Remembered facts: said once per search; old ones are confirmed before they are used (returns true to wait for that). */
   function remembered() {
@@ -156,8 +160,8 @@
   }
   function candidates() {
     const res = pick();
-    S.prods = res.list.slice(0, 4).map(x => ({ p: x.p, why: x.why.slice(0, 2).join(' · ') })); S.extra = '';
-    S.prodTitle = `Şu an uyan ${res.list.length} ${TOPIC[S.topic]}; her cevapla daralıyor`;
+    S.prods = res.list.slice(0, 4).map(x => ({ p: x.p, why: x.why.slice(0, 2) })); S.extra = '';
+    S.prodTitle = `Şu an uyan ${res.list.length} ${noun()}; her cevapla daralıyor`;
   }
 
   const flowIdFor = gap => S.topic === 'moist' ? B().RUTIN : gap.q.id === 267026 ? B().CHAT : B().PARFUM;
@@ -182,13 +186,13 @@
     S.gap = null; S.view = 'results';
     const s = slots(), m = mem(), res = pick();
     S.res = res;
-    const pool = S.topic === 'moist' ? C().moist.length : C().perfumes.length;
+    const pool = S.topic === 'moist' ? (S.kind === 'serum' ? C().serums : C().moist).length : C().perfumes.length;
     const top = res.list.slice(0, 4);
-    M().log({ ...S.log, n: res.list.length, out: res.out.length });
+    M().log({ ...S.log, n: res.list.length, out: res.out.length, picks: top.map(x => x.p.id) });
     const keys = S.topic === 'moist' ? ['skin', 'concern', 'age', 'timing'] : ['gender', 'intensity']; // only what this search used
     const facts = keys.filter(k => s[k]).map(k => lc(B().label(k, s[k])));
     const noteTxt = S.topic === 'perfume' ? [...m.like.map(n => B().label('like', n)), ...m.dislike.map(n => B().label('dislike', n))].map(lc) : [];
-    say(top.length ? `${lcList([...facts, ...noteTxt]) || 'Söyledikleriniz'} için ${pool} ${TOPIC[S.topic]} arasından seçtiklerim sağda.` : 'Bu tercihlere uyan bir ürün bulamadım. Bir tercihi × ile kaldırıp tekrar bakabilirsiniz.');
+    say(top.length ? `${lcList([...facts, ...noteTxt]) || 'Söyledikleriniz'} için ${pool} ${noun()} arasından seçtiklerim sağda.` : 'Bu tercihlere uyan bir ürün bulamadım. Bir tercihi × ile kaldırıp tekrar bakabilirsiniz.');
     (res.notes || []).forEach(n => say(n, 'ak__say--note'));
     const first = top[0] && root.Ui.campaignLine(top[0].p);
     if (first) say(`${top[0].p.name} ${S.topic === 'moist' ? (s.skin ? 'cilt tipinize uygun' : 'ihtiyacınıza uygun') : S.who === 'self' ? 'tercihlerinize uygun' : 'söylediklerinize uygun'}. Ayrıca şu anda “${first.title}” kampanyasına dahil${first.personal ? ' (size özel)' : ''}.`, 'ak__say--camp');
@@ -201,8 +205,8 @@
     }
     const ages = byRule.filter(o => /yaş/.test(o.reason)), skins = byRule.filter(o => !/yaş/.test(o.reason));
     if (ages.length) say(`${B().bucketOf(s.age)} yaş için ${lcList([...new Set(ages.map(o => o.p.brand))].map(brand))} serilerini önermedim: Guided Selling kurallarımıza göre bu seriler daha ileri yaşlar için.`, 'ak__say--out');
-    if (skins.length) say(`Cilt tipinize uymayan ${skins.length} kremi de listeye almadım.`, 'ak__say--out');
-    S.prods = top.map((x, i) => ({ p: x.p, why: x.why.slice(0, 3).join(' · '), badge: i ? '' : 'İlk seçimim' }));
+    if (skins.length) say(`Cilt tipinize uymayan ${skins.length} ürünü de listeye almadım.`, 'ak__say--out');
+    S.prods = top.map((x, i) => ({ p: x.p, why: x.why.slice(0, 3), badge: i ? '' : 'İlk seçimim' }));
     S.prodTitle = `Sizin için seçtiklerim · ${res.list.length} uygun ürün`;
     S.extra = res.list.length > 4 ? `<a class="hs__all" href="plp.html?cat=${S.topic === 'moist' ? 'cilt' : 'parfum'}">Tüm ${S.topic === 'moist' ? 'cilt bakım ürünleri' : 'parfümler'} →</a>` : '';
   }
@@ -243,10 +247,17 @@
     S.extra = hits.length > 4 ? `<a class="hs__all" href="plp.html?q=${encodeURIComponent(text)}">Tüm sonuçlar (${hits.length}) →</a>` : '';
   }
 
+  /* "Kendim için aramıyorum": the same search for someone else, so nothing said here lands in the shopper's own profile. */
+  function forPerson(who) {
+    S.who = who; S.session = {}; S.skip = new Set(); S.asked = 0; S.lines = [];
+    say(who === 'self' ? 'Artık sizin için arıyoruz; tercihleriniz kullanılıyor.' : 'Hediye için arıyoruz. Burada söyledikleriniz hediye profiline kaydedilir; kendi tercihlerinizi değiştirmez.', 'ak__say--note');
+    next();
+  }
+
   /* ---------- Rendering ---------- */
   function chips() {
     if (!S.topic) return '';
-    const w = S.who, pr = M().profile(w), list = [`<span class="ak__chip ak__chip--cat">${esc(TOPIC[S.topic])} · ${esc(WHO(w))}</span>`];
+    const w = S.who, pr = M().profile(w), list = [`<span class="ak__chip ak__chip--cat">${esc(noun())} · ${esc(WHO(w))}</span>`];
     const keys = S.topic === 'moist' ? ['skin', 'concern', 'age', 'timing'] : ['gender', 'intensity'];
     keys.forEach(k => { const f = pr.facts[k]; if (f) list.push(`<button type="button" class="ak__chip" data-chip="${esc(w)}|${k}" aria-label="${esc(B().label(k, f.v))}: kaldır">${esc(B().label(k, f.v))} <span aria-hidden="true">×</span></button>`); });
     if (S.topic === 'perfume') [...pr.like.map(n => ['like', n]), ...pr.dislike.map(n => ['dislike', n])].forEach(([k, n]) => list.push(`<button type="button" class="ak__chip${k === 'dislike' ? ' ak__chip--neg' : ''}" data-chip="${esc(w)}|note:${n.n}">${esc(B().label(k, n.n))} <span aria-hidden="true">×</span></button>`));
@@ -255,13 +266,16 @@
   /* What the reader would pick up from the words being typed: read only, nothing is remembered until Enter. */
   function preview(q) {
     const r = B().read(q), out = [];
-    if (r.intent === 'moist' || r.intent === 'perfume') out.push(TOPIC[r.intent]);
+    if (r.intent === 'moist' || r.intent === 'perfume') out.push(r.kind ? B().KIND[r.kind] : TOPIC[r.intent]);
     if (r.intent === 'campaign' || r.intent === 'personal') out.push('kampanya');
     if (r.person) out.push(WHO(r.person));
     Object.entries(r.slots).forEach(([k, v]) => out.push(B().label(k, v)));
     r.like.forEach(n => out.push(B().label('like', n))); r.dislike.forEach(n => out.push(B().label('dislike', n)));
     return out;
   }
+  /* Under the questions and the picks: the preferences in use, and searching for someone else instead. */
+  const whoActs = () => `<div class="hs__acts hs__acts--who"><button type="button" class="link-btn" data-open="memory">Tercihlerimi yönet</button>
+    <button type="button" class="link-btn" data-other>${S.who === 'self' ? 'Kendim için aramıyorum' : 'Kendim için ara'}</button></div>`;
   const lines = () => S.lines.map(l => `<p class="ak__say${l.cls ? ' ' + l.cls : ''}">${esc(l.t)}</p>`).join('');
 
   function lane(typed) {
@@ -285,9 +299,9 @@
       body += `<div class="ak__card"><div class="ak__prog"><span>${S.asked === 1 ? 'Birkaç kısa soru' : 'Bir de'}</span><span class="ak__dots">${Array.from({ length: Math.min(MAX_Q, S.asked + 1) }, (_, i) => `<i class="${i < S.asked ? 'on' : ''}"></i>`).join('')}</span></div>
         <b>${esc(q.title)}</b><div class="ak__ans">${q.answers.map(a => `<button type="button" data-v="${a.id}">${esc(a.title)}</button>`).join('')}</div>
         <small>ya da cevabınızı arama kutusuna yazın · Soru: ${esc(root.Finder.NAME[flowIdFor(S.gap)])}</small></div>
-        <div class="hs__acts"><button type="button" class="link-btn" data-skip>Bu soruyu geç</button><button type="button" class="link-btn" data-done>Sonuçları göster</button></div>`;
+        <div class="hs__acts"><button type="button" class="link-btn" data-skip>Bu soruyu geç</button><button type="button" class="link-btn" data-done>Sonuçları göster</button></div>${whoActs()}`;
     }
-    if (S.view === 'results' && S.res) body += `<div class="hs__acts">${S.res.out.length ? `<button type="button" class="link-btn" data-out>Elenenleri göster (${S.res.out.length})</button>` : ''}<button type="button" class="link-btn" data-why>Neden bunlar?</button></div>`;
+    if (S.view === 'results' && S.res) body += `<div class="hs__acts">${S.res.out.length ? `<button type="button" class="link-btn" data-out>Elenenleri göster (${S.res.out.length})</button>` : ''}<button type="button" class="link-btn" data-why>Neden bunlar?</button></div>${whoActs()}`;
     if (S.view === 'out') body = `${chips()}<p class="ak__say">Elediğim ${S.res.out.length} ürün ve nedenleri sağda. Tercihiniz değiştiyse yukarıdaki × ile ya da “Tercihlerim”den silebilir, veya yazabilirsiniz (örneğin “artık çiçeksi de seviyorum”).</p><div class="hs__acts"><button type="button" class="link-btn" data-back>← Önerilere dön</button></div>`;
     if (S.view === 'why') body = `<p class="ak__say">Nasıl seçtim: önce Guided Selling kurallarını uyguladım (yaş, cilt tipi), sonra ihtiyacınıza göre Yves Rocher’nin ürün eşlemelerini, en son da yazdıklarınızı ürünlerin zenginleştirilmiş açıklamalarıyla eşleştirdim.</p>
       <ul class="ak__why">${S.res.list.slice(0, 4).map(x => `<li><b>${esc(x.p.name)}</b>: ${esc(x.why.join(' · ') || 'genel uyum')}${x.p.proposed ? ' <em>(yeni ürün; eşleme önerisi onay bekliyor)</em>' : ''}</li>`).join('')}</ul>

@@ -5,6 +5,7 @@
   if (!p) { location.replace('plp.html'); return; }
   const cat = C.CATS.find(c => c.key === p.cat);
   Shell.mount({ cat: p.cat });
+  M.track({ ev: 'view', id: p.id });
   const $ = s => document.querySelector(s);
   const lc = s => String(s).toLocaleLowerCase('tr-TR');
 
