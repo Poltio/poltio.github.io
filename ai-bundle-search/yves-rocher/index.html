@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Rutin oluşturucu · Yves Rocher · Poltio konsept demosu</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+  <!-- Borrowed read-only from the Yves Rocher store-front demo (same site template): base.css, yr.css, data/feed.js,
+       data/campaigns.js, assets/js/catalog.js, ui.js, brain.js. Edits there change this page too. -->
+  <link rel="stylesheet" href="../../store-front/yves-rocher/assets/css/base.css">
+  <link rel="stylesheet" href="../../store-front/yves-rocher/assets/css/yr.css">
+  <link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+  <div class="demo-bar">Poltio konsept demosu · Yves Rocher ürün feed’i ve Guided Selling içerikleriyle · Yves Rocher mağazası değildir, ödeme kapalıdır ·
+    <a href="../../store-front/yves-rocher/index.html">Mağaza demosu</a></div>
+  <div class="ticker"><button type="button" data-start="cilt">Cilt bakımında 2+ alımda sepette %25 · Parfümde 2. ürüne %50 <u>Rutininizi kurun</u></button></div>
+  <header class="site-header yr-header">
+    <div class="wrap site-header__bar">
+      <a class="yr-logo" href="./" aria-label="Yves Rocher, rutin oluşturucu"><span data-icon="leaf"></span><b>YVES ROCHER</b><small>Botanik Güzellik</small></a>
+      <form class="hs" data-ask role="search" autocomplete="off">
+        <div class="hs__form"><label class="visually-hidden" for="hs-input">Rutininizi anlatın</label>
+          <input id="hs-input" placeholder="Kuru cildim için 4 adımlı bir rutin">
+          <span class="hs__tag"><span data-icon="spark"></span>Rutin</span><button class="hs__go" aria-label="Rutini kur" data-icon="search"></button></div>
+      </form>
+      <div class="hdr-icons">
+        <button type="button" class="icon-btn" data-open-panel aria-label="Rutinim" data-icon="bag"><span class="badge-count" data-count hidden></span></button>
+      </div>
+    </div>
+    <nav class="yr-nav" aria-label="Ana menü">
+      <a href="../../store-front/yves-rocher/plp.html?cat=cilt">Cilt Bakımı</a><a href="../../store-front/yves-rocher/plp.html?cat=makyaj">Makyaj</a>
+      <a href="../../store-front/yves-rocher/plp.html?cat=parfum">Parfüm</a><a href="../../store-front/yves-rocher/plp.html?cat=vucut">Vücut &amp; Banyo</a>
+      <a href="../../store-front/yves-rocher/plp.html?cat=sac">Saç</a><a href="./" aria-current="page">Rutin Oluşturucu</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hh">
+      <div class="wrap hh__in">
+        <div><p class="eyebrow">Yeni · Yapay zekâ ile rutin oluşturucu</p>
+          <h1>Rutininizi <b>adım adım</b> birlikte kuralım</h1>
+          <p>Cildinizi, saçınızı ya da sevdiğiniz kokuyu anlatın. Asistan birkaç kısa soru sorar, sonra temizleyiciden maskeye her adımı bir öncekine uyumlu seçer. Rutininiz yan panelde birikir; toplam ve kampanyalar anında görünür.</p>
+          <form class="hh__ask" data-ask autocomplete="off"><label class="visually-hidden" for="hh-in">Rutininizi anlatın</label>
+            <input id="hh-in" placeholder="Karma cildim var, siyah noktalar için bir rutin"><button class="btn btn--accent">Kur</button></form>
+          <div class="hh__ex" data-examples><span class="hh__exl">Deneyin:</span></div></div>
+        <ol class="hh__steps" aria-label="Örnek cilt bakım rutini" data-hero-steps></ol>
+      </div>
+    </section>
+
+    <section class="wrap hsec"><h2 class="display">Hangi rutini kuralım?</h2>
+      <p class="hsec__sub">Üç rutin, tek sepet. Birini bitirince asistan diğerini önerir; hepsi aynı panelde toplanır.</p>
+      <div class="tracks" data-tracks></div></section>
+
+    <section class="wrap hsec"><h2 class="display">Nasıl çalışır?</h2>
+      <ol class="how">
+        <li><b>Sizi tanır</b><span>En fazla üç soru. Sorular Poltio’daki canlı Yves Rocher içeriklerinden: cilt bakım rutini, saç bakımı, parfüm.</span></li>
+        <li><b>Adım adım seçer</b><span>Her adımda üç seçenek: önerim, daha uygun ve bir alternatif. Her biri sepetteki diğer adımlara göre sıralanır: aynı rutin kodu, aynı seri, kalan bütçe.</span></li>
+        <li><b>Rutini tamamlar</b><span>Sabah, akşam ve haftalık kullanım sırasını çıkarır; uyumlu ek adımları ve öteki rutinleri önerir. Toplam çok mu geldi? Daha uygun eşleri bulur.</span></li>
+      </ol></section>
+  </main>
+
+  <footer class="site-footer yr-footer"><div class="wrap yr-footer__grid">
+    <div><b class="yr-footer__logo"><span data-icon="leaf"></span> YVES ROCHER</b><p>1959’dan beri bitkilerin gücüyle güzellik.</p></div>
+    <div><h3>Kurumsal</h3><ul><li>Hakkımızda</li><li>Mağazalar</li><li>Yeşil Kart</li></ul></div>
+    <div><h3>Yardım</h3><ul><li>Sıkça Sorulan Sorular</li><li>Kargo ve Teslimat</li><li>İade ve Değişim</li></ul></div>
+    <div class="yr-footer__base">Ürün adları, görseller, fiyatlar, rutin kodları ve cilt tipi eşlemeleri: Yves Rocher ürün feed’i (21 Ara 2026). Sorular: Poltio’daki Yves Rocher Guided Selling içerikleri.
+      Parfüm katmanlama eşleşmeleri Yves Rocher’nin kural seti gelene kadar seri ve nota ailesine göre yapılıyor. “2+ cilt bakımına %25” ve “2. parfüme %50” demo kampanyalardır. Konsept demo: Poltio.</div>
+  </div></footer>
+
+  <!-- The routine builder: chat on the left, the routine (cart) on the right. -->
+  <div class="rb" id="rb" role="dialog" aria-modal="true" aria-labelledby="rb-title" hidden>
+    <div class="rb__in">
+      <header class="rb__head"><span class="ak-mark" aria-hidden="true"></span>
+        <div><b id="rb-title">Yves Rocher Asistan · Rutin oluşturucu</b><small>Yapay zekâ ile rutin kurma · Poltio</small></div>
+        <button type="button" class="icon-btn" data-close aria-label="Kapat" data-icon="close"></button></header>
+      <div class="rb__body">
+        <div class="rb__chat">
+          <div class="rb__und" data-und hidden><span>Anladığım</span><div class="rb__chips" data-chips></div></div>
+          <div class="rb__thread" data-thread aria-live="polite"></div>
+          <footer class="rb__foot"><div class="rb__qr" data-qr></div>
+            <form class="rb__form" data-form autocomplete="off"><input aria-label="Asistana yazın" placeholder="Bir şey ekleyin… “toplam çok fazla”, “serum değişsin”, “saç rutini de kuralım”">
+              <button aria-label="Gönder" data-icon="search"></button></form></footer>
+        </div>
+        <aside class="rb__panel" data-panel aria-label="Rutinim"></aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../store-front/yves-rocher/data/feed.js"></script>
+  <script src="../../store-front/yves-rocher/data/campaigns.js"></script>
+  <script src="../../store-front/yves-rocher/assets/js/catalog.js"></script>
+  <script src="../../store-front/yves-rocher/assets/js/ui.js"></script>
+  <script src="../../store-front/yves-rocher/assets/js/brain.js"></script>
+  <script src="routine.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
