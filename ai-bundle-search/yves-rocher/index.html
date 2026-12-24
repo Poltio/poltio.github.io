@@ -10,7 +10,7 @@
        data/campaigns.js, assets/js/catalog.js, ui.js, brain.js. Edits there change this page too. -->
   <link rel="stylesheet" href="../../store-front/yves-rocher/assets/css/base.css">
   <link rel="stylesheet" href="../../store-front/yves-rocher/assets/css/yr.css">
-  <link rel="stylesheet" href="app.css?v=1">
+  <link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
   <div class="demo-bar">Poltio konsept demosu · Yves Rocher ürün feed’i ve Guided Selling içerikleriyle · Yves Rocher mağazası değildir, ödeme kapalıdır ·
@@ -37,14 +37,17 @@
 
   <main>
     <section class="hh">
-      <div class="wrap hh__in">
-        <div><p class="eyebrow">Yeni · Yapay zekâ ile rutin oluşturucu</p>
-          <h1>Rutininizi <b>adım adım</b> birlikte kuralım</h1>
-          <p>Cildinizi, saçınızı ya da sevdiğiniz kokuyu anlatın. Asistan birkaç kısa soru sorar, sonra temizleyiciden maskeye her adımı bir öncekine uyumlu seçer. Rutininiz yan panelde birikir; toplam ve kampanyalar anında görünür.</p>
-          <form class="hh__ask" data-ask autocomplete="off"><label class="visually-hidden" for="hh-in">Rutininizi anlatın</label>
-            <input id="hh-in" placeholder="Karma cildim var, siyah noktalar için bir rutin"><button class="btn btn--accent">Kur</button></form>
-          <div class="hh__ex" data-examples><span class="hh__exl">Deneyin:</span></div></div>
-        <ol class="hh__steps" aria-label="Örnek cilt bakım rutini" data-hero-steps></ol>
+      <div class="wrap hq">
+        <h1 class="hq__ask">Hangi rutinle başlayalım? İhtiyacınızı da yazabilirsiniz.</h1>
+        <div class="hq__card">
+          <div class="hq__opts">
+            <button type="button" data-start="cilt">+ Cilt bakım rutini</button>
+            <button type="button" data-start="sac">+ Saç bakım rutini</button>
+            <button type="button" data-start="koku">+ Koku katmanlama</button>
+          </div>
+          <form class="hh__ask" data-ask autocomplete="off"><label class="visually-hidden" for="hh-in">İhtiyacınızı yazın</label>
+            <input id="hh-in" placeholder="Ya da yazın: karma cildim var, siyah noktalar için bir rutin"><button class="btn btn--accent">Gönder</button></form>
+        </div>
       </div>
     </section>
 
@@ -93,6 +96,6 @@
   <script src="../../store-front/yves-rocher/assets/js/ui.js"></script>
   <script src="../../store-front/yves-rocher/assets/js/brain.js"></script>
   <script src="routine.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

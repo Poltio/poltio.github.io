@@ -47,9 +47,6 @@
     R.needed(S, t).forEach(s => { const x = R.rank(s, S).list[0]; if (x) S.cart[s] = x.p; });
     return S.cart;
   }
-  const heroCart = sample('cilt', { skin: 'kuru', concern: 'nem', level: 'haftalik' });
-  $('[data-hero-steps]').innerHTML = R.TRACKS.cilt.use.filter(s => heroCart[s]).map((s, i) => `<li><span class="hh__n">${i + 1}</span>${U.shot(heroCart[s])}<b>${esc(N(s))}</b><small>${esc(heroCart[s].brand || '')}</small></li>`).join('');
-  $('[data-examples]').insertAdjacentHTML('beforeend', EXAMPLES.slice(0, 4).map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join(''));
   const TILES = [['cilt', { skin: 'karma', concern: 'yag', level: 'haftalik' }, 'Temizleyiciden maskeye, cilt tipinize ve derdinize göre; aynı rutin kodundan ve seriden.'],
     ['sac', { type: 'boyali', concern: 'yipranma', level: 'medium' }, 'Şampuan, saç kremi ve maske aynı seriden; saç tipinize ve kaygınıza göre.'],
     ['koku', { gender: 'kadin', fam: 'ciceksi', intensity: 'orta' }, 'Parfümünüz ve onunla katmanlanan duş jeli, losyon, sprey. Üstüne ikinci bir parfüm de.']];
@@ -253,7 +250,7 @@
     const first = S.cart[inTrack(t)[0]], rest = R.open(S, t);
     await bot(async bb => {
       await say(bb, `${first.name} rutininizde. Bununla uyumlu diğer önerilerimi görmek ister misiniz? Sırada: ${rest.map(N).join(', ')}.`);
-      bb.append(div('offer', `<button type="button" class="btn btn--accent" data-offer="yes">Evet, rutini tamamlayalım</button><button type="button" class="btn btn--ghost" data-offer="no">Şimdilik bu kadar</button>`));
+      bb.append(div('offer', `<button type="button" class="btn btn--accent" data-offer="yes">Evet, devam edelim</button><button type="button" class="btn btn--ghost" data-offer="no">Şimdilik bu kadar</button>`));
     });
     setQR([]);
   }
