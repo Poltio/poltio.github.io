@@ -47,9 +47,13 @@
     R.needed(S, t).forEach(s => { const x = R.rank(s, S).list[0]; if (x) S.cart[s] = x.p; });
     return S.cart;
   }
-  const heroCart = sample('cilt', { skin: 'kuru', concern: 'nem', level: 'haftalik' });
-  $('[data-hero-steps]').innerHTML = R.TRACKS.cilt.use.filter(s => heroCart[s]).map((s, i) => `<li><span class="hh__n">${i + 1}</span>${U.shot(heroCart[s])}<b>${esc(N(s))}</b><small>${esc(heroCart[s].brand || '')}</small></li>`).join('');
-  $('[data-examples]').insertAdjacentHTML('beforeend', EXAMPLES.slice(0, 4).map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join(''));
+  const heroCart = sample('cilt', { skin: 'karma', concern: 'yag', level: 'haftalik' });
+  const stepChain = t => R.TRACKS[t].use.slice(0, 4).map(N).join(' → ');
+  const heroSteps = R.TRACKS.cilt.use.filter(s => heroCart[s]).slice(0, 4);
+  $('[data-hero-art]').innerHTML = ['koku', 'sac'].map(t => `<div class="art__c"><b>${esc(R.TRACKS[t].title)}</b><small>${esc(stepChain(t))}</small></div>`).join('')
+    + `<div class="art__c"><small>${ICON.leaf}Örnek: karma cilt, siyah noktalar</small><b>${esc(R.TRACKS.cilt.title)}</b>
+      <ol class="art__row">${heroSteps.map((s, i) => `<li><span class="art__p"><img src="${esc(heroCart[s].img)}" alt="" onerror="this.remove()"></span><small>${i + 1}. ${esc(N(s))}</small></li>`).join('')}</ol>
+      <p class="art__sum"><span>${heroSteps.length} adım · birbirine uyumlu</span><b>${tl(R.totals(Object.fromEntries(heroSteps.map(s => [s, heroCart[s]]))).pay)}</b></p></div>`;
   const TILES = [['cilt', { skin: 'karma', concern: 'yag', level: 'haftalik' }, 'Temizleyiciden maskeye, cilt tipinize ve derdinize göre; aynı rutin kodundan ve seriden.'],
     ['sac', { type: 'boyali', concern: 'yipranma', level: 'medium' }, 'Şampuan, saç kremi ve maske aynı seriden; saç tipinize ve kaygınıza göre.'],
     ['koku', { gender: 'kadin', fam: 'ciceksi', intensity: 'orta' }, 'Parfümünüz ve onunla katmanlanan duş jeli, losyon, sprey. Üstüne ikinci bir parfüm de.']];
@@ -253,7 +257,7 @@
     const first = S.cart[inTrack(t)[0]], rest = R.open(S, t);
     await bot(async bb => {
       await say(bb, `${first.name} rutininizde. Bununla uyumlu diğer önerilerimi görmek ister misiniz? Sırada: ${rest.map(N).join(', ')}.`);
-      bb.append(div('offer', `<button type="button" class="btn btn--accent" data-offer="yes">Evet, rutini tamamlayalım</button><button type="button" class="btn btn--ghost" data-offer="no">Şimdilik bu kadar</button>`));
+      bb.append(div('offer', `<button type="button" class="btn btn--accent" data-offer="yes">Evet, devam edelim</button><button type="button" class="btn btn--ghost" data-offer="no">Şimdilik bu kadar</button>`));
     });
     setQR([]);
   }
