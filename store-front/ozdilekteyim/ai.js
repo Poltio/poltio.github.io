@@ -116,7 +116,9 @@ function dropAI(k) {
   nextAsk();
 }
 function handle(text) {
-  if (guided && text.trim()) {
+  text = String(text ?? '').trim();
+  if (!text) return;
+  if (guided) {
     const q = questions(intent.c, intent).find(
       (x) => intent[x.k] === undefined
     );
@@ -133,7 +135,6 @@ function handle(text) {
     delete intent.use;
     clearQuestion();
   }
-  if (!text.trim()) return;
   say(text, true);
   let s = norm(text.replace(/(\d)\.(?=\d{3})/g, '$1')),
     max =
@@ -505,7 +506,7 @@ function starters() {
       cat,
       state.last,
       ...(market ? [503, 505, 500, 504] : [12, 61, 356, 256]),
-    ].filter((c) => c && c >= 500 === market)
+    ].filter((c) => c && c >= 500 === market && by(c).length)
   ).slice(0, 4);
   $('#thread').insertAdjacentHTML(
     'beforeend',

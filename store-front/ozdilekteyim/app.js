@@ -33,7 +33,31 @@ const unique = (a) => [...new Set(a)],
   by = (c) => products.filter((p) => p.c == c),
   types = (c) => unique(by(c).map((p) => p.t));
 products.forEach((p, i) => (p.id = i));
-let state = JSON.parse(localStorage.ozdemo || '{"fav":[],"bag":[],"prefs":{}}'),
+function readState() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem('ozdemo'));
+  } catch {
+    // A corrupt entry or blocked storage should not prevent rendering.
+  }
+  const ids = (values) =>
+    Array.isArray(values)
+      ? values.filter((id) => Number.isInteger(id) && products[id])
+      : [];
+  const prefs = {};
+  for (const c of all) {
+    const answers = saved?.prefs?.[c];
+    if (answers && typeof answers === 'object' && !Array.isArray(answers))
+      prefs[c] = answers;
+  }
+  return {
+    fav: ids(saved?.fav),
+    bag: ids(saved?.bag),
+    prefs,
+    last: all.includes(saved?.last) ? saved.last : undefined,
+  };
+}
+let state = readState(),
   market = false,
   cat = 0,
   mode = 0,
@@ -42,7 +66,13 @@ let state = JSON.parse(localStorage.ozdemo || '{"fav":[],"bag":[],"prefs":{}}'),
   sort = 0,
   filter = '',
   limit = 20;
-const save = () => (localStorage.ozdemo = JSON.stringify(state)),
+const save = () => {
+    try {
+      localStorage.setItem('ozdemo', JSON.stringify(state));
+    } catch {
+      // Keep the current page usable when storage is unavailable.
+    }
+  },
   pref = (c) => state.prefs[c] || {},
   list = () => all.filter((c) => c >= 500 == market),
   modes = ['Ürün Bulucu', 'Yılbaşı Hediyesi', 'Outlet'];
@@ -193,9 +223,11 @@ function desc(c) {
     .join(' · ');
 }
 function checks(p) {
+  if (!p) return [];
   let a = pref(p.c),
     r = [];
-  if (a.use) r.push([inGroup(p, a.use), guides[p.c][1] + ': ' + a.use]);
+  if (a.use && guides[p.c])
+    r.push([inGroup(p, a.use), guides[p.c][1] + ': ' + a.use]);
   if (a.t) r.push([p.t == a.t, 'Ürün tercihin: ' + a.t]);
   if (a.max) r.push([p.p <= a.max, 'Bütçen: ' + money(a.max)]);
   if (a.color) r.push([p.props.color === a.color, 'Renk tercihin: ' + a.color]);
@@ -205,6 +237,7 @@ function checks(p) {
   return r;
 }
 function score(p) {
+  if (!p) return 0;
   let a = pref(p.c);
   return (
     (a.use && inGroup(p, a.use) ? 140 : 0) +
@@ -222,7 +255,7 @@ const image = (p) =>
   esc(p.n) +
   '">';
 const norm = (s) =>
-  s
+  String(s ?? '')
     .toLocaleLowerCase('tr')
     .replaceAll('ı', 'i')
     .normalize('NFD')

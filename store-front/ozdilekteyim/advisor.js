@@ -198,7 +198,7 @@ const guides = {
   ],
 };
 const groupsFor = (c) =>
-  guides[c].slice(2).map((line) => {
+  (guides[c] ?? []).slice(2).map((line) => {
     const [label, ids] = line.split(':');
     return { label, types: [...ids].map((n) => types(c)[parseInt(n, 16)]) };
   });
@@ -232,6 +232,7 @@ const swatches = {
   HAKİ: '#71734b',
 };
 function questions(c, a) {
+  if (!Array.isArray(guides[c])) return [];
   const [first, label] = guides[c],
     allRows = by(c),
     rows = allRows.filter((p) => inGroup(p, a.use)),

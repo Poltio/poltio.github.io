@@ -172,6 +172,12 @@ function card(p) {
 const grid = (a) => '<div class="grid">' + a.map(card).join('') + '</div>';
 const best = (c) => by(c).sort((p, q) => score(q) - score(p));
 let slide = 0;
+let guideHidden = false;
+try {
+  guideHidden = !!sessionStorage.hideGuide;
+} catch {
+  // Storage is optional.
+}
 function carousel() {
   const items = market ? ['m9.jpg', 'm10.jpg'] : ['hero.jpg', 'home.jpg'];
   $('.slider').innerHTML =
@@ -195,7 +201,7 @@ function carousel() {
     ' <i style="--pos:' +
     slide +
     '"></i> 02</div>';
-  if (!slide && !market && !sessionStorage.hideGuide) mountHomeGuide();
+  if (!slide && !market && !guideHidden) mountHomeGuide();
 }
 function mountHomeGuide() {
   $('.slider').insertAdjacentHTML('beforeend', '<div id="homeguide"></div>');
@@ -207,7 +213,7 @@ function homeChoices(c) {
     '<div class="row"><b class="accent">✦ POLTIO · ÜRÜN BULUCU</b>' +
     btn('×', 'hideGuide()', 'close', 'Kapat') +
     '</div><h2>' +
-    (c ? guides[c][0] : 'Bugün ne arıyorsun?') +
+    (guides[c]?.[0] ?? 'Bugün ne arıyorsun?') +
     '</h2><div class="homeoptions">' +
     (c
       ? groupsFor(c)
@@ -228,7 +234,12 @@ function homeAnswer(c, i) {
   go(c);
 }
 function hideGuide() {
-  sessionStorage.hideGuide = 1;
+  guideHidden = true;
+  try {
+    sessionStorage.hideGuide = 1;
+  } catch {
+    // The guide stays closed for this page.
+  }
   $('#homeguide').remove();
 }
 function story(i) {
@@ -247,7 +258,9 @@ function story(i) {
   );
 }
 function landing() {
-  let ids = list().sort((a, b) => (b == state.last) - (a == state.last));
+  let ids = list()
+    .filter((c) => by(c).length)
+    .sort((a, b) => (b == state.last) - (a == state.last));
   let stories = market
     ? list()
         .slice(0, 8)
@@ -632,6 +645,7 @@ if (matchMedia('(hover:hover)').matches) {
     b.onmouseenter = () => {
       clearTimeout(menuTimer);
       menuTimer = setTimeout(() => {
+        const item = best(id)[0];
         menu.innerHTML =
           '<div class="wrap"><div><h3>' +
           cats[id] +
@@ -644,7 +658,7 @@ if (matchMedia('(hover:hover)').matches) {
           '</div>' +
           btn('Tümünü gör →', 'go(' + id + ')', 'accent') +
           '</div>' +
-          btn(image(best(id)[0]), 'go(' + id + ')') +
+          (item ? btn(image(item), 'go(' + id + ')') : '') +
           '<div class="stack">' +
           btn('✦ Ürün Bulucu', 'dismiss();mode=0;pick(' + id + ')', 'primary') +
           btn('Özdilek’e sor →', "dismiss();ask(''," + id + ')', 'accent') +
@@ -682,7 +696,7 @@ if (cat) {
 }
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {
-    state = JSON.parse(localStorage.ozdemo || JSON.stringify(state));
+    state = readState();
     if (current) echo();
     else if (cat || query) listing();
     else {
