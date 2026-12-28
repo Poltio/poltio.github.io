@@ -89,7 +89,7 @@
       if (a.color) r.push({ key: 'color', ok: p.cf === a.color, short: 'Renk', want: a.color, have: p.props.Renk || 'Belirtilmemiş' })
       if (a.budget) r.push({ key: 'budget', ok: Budget.fits(p, a.budget), short: 'Bütçe', want: Budget.label(a.budget), have: U.tl(p.p) })
       if (a.deal) r.push({ key: 'deal', ok: p.d > 0, short: 'Fırsat', want: 'İndirimli', have: p.d ? `%${p.d} indirimli` : 'İndirimsiz' })
-      if (a.term) { const n = U.norm(p.n + ' ' + p.b); r.push({ key: 'term', ok: U.norm(a.term).split(' ').every(w => n.includes(w)), short: 'Aradığın', want: a.term, have: '' }) }
+      if (a.term) { const n = U.norm(p.n + ' ' + (p.b ?? '')); r.push({ key: 'term', ok: U.norm(a.term).split(' ').every(w => n.includes(w)), short: 'Aradığın', want: a.term, have: '' }) }
       return r
     },
     score(p, a) {
@@ -169,15 +169,15 @@
     const brand = brands.find(x => raw.includes(' ' + x.n + ' '))
     if (brand) out.brand = brand.b
     if (!hit && words.length) {
-      const scored = C.products.map(p => { const n = U.norm(p.n + ' ' + p.b + ' ' + p.s); return { p, h: words.filter(w => n.includes(w)).length } }).filter(x => x.h).sort((a, b) => b.h - a.h || ((a.p.c.startsWith('m-')) === !!preferMarket ? -1 : 1))
+      const scored = C.products.map(p => { const n = U.norm(p.n + ' ' + (p.b ?? '') + ' ' + (p.s ?? '')); return { p, h: words.filter(w => n.includes(w)).length } }).filter(x => x.h).sort((a, b) => b.h - a.h || ((a.p.c.startsWith('m-')) === !!preferMarket ? -1 : 1))
       if (scored.length) { const best = scored[0]; hit = { c: best.p.c }; const sameSub = scored.filter(x => x.h === best.h && x.p.c === best.p.c && x.p.s === best.p.s).length; if (sameSub >= 2) hit.s = best.p.s }
     }
     if (hit) { out.cat = hit.c; if (hit.s && Cat.get(hit.c)?.subs.includes(hit.s)) out.type = [hit.s] }
     // Ürün adında geçmesi gereken ek kelimeler (ör. marka/model)
     if (out.cat) {
-      const known = U.norm([Cat.get(out.cat).name, ...(out.type || []), out.color || '', out.who || ''].join(' '))
+      const known = U.norm([Cat.get(out.cat)?.name ?? '', ...(out.type ?? []), out.color ?? '', out.who ?? ''].join(' '))
       const pool = Cat.products(out.cat)
-      const extra = words.filter(w => !known.includes(w) && !COLORS.some(([, re]) => re.test(' ' + w + ' ')) && !WHO.some(([, re]) => re.test(' ' + w + ' ')) && pool.some(p => U.norm(p.n + ' ' + p.b).includes(w)) && pool.filter(p => U.norm(p.n + ' ' + p.b).includes(w)).length < pool.length * 0.6)
+      const extra = words.filter(w => !known.includes(w) && !COLORS.some(([, re]) => re.test(' ' + w + ' ')) && !WHO.some(([, re]) => re.test(' ' + w + ' ')) && pool.some(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)) && pool.filter(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)).length < pool.length * 0.6)
       if (extra.length) out.term = extra.slice(0, 3).join(' ')
     }
     if (out.who && out.cat && (Cat.get(out.cat).genders || []).length < 2) {

@@ -43,7 +43,8 @@
     I = {}; asked = 0; shown = []; first = ''
     U.$('[data-thread]', dlg).innerHTML = ''; chips()
     if (text) return handle(text)
-    if (cat) { I = { cat }; say(`${Cat.get(cat).name} kategorisinde sana yardımcı olayım.`); return next() }
+    const c = cat && Cat.get(cat)
+    if (c) { I = { cat }; say(`${c.name} kategorisinde sana yardımcı olayım.`); return next() }
     say('Merhaba! Ne aradığını kendi cümlelerinle anlat: ürün, kimin için, renk ya da bütçe. Sadece eksik olanı soracağım.')
     replies(examples().map(x => btn(x, 'say', x)).join('') + btn('Kategori seçerek başla', 'say', '__cats'))
     U.$('input', dlg).focus()

@@ -71,7 +71,9 @@
       a.addEventListener('mouseenter', () => {
         clearTimeout(t)
         t = setTimeout(() => {
-          const c = Cat.get(a.dataset.cat), ans = State.answers(c.key)
+          const c = Cat.get(a.dataset.cat)
+          if (!c) return
+          const ans = State.answers(c.key)
           const best = Match.rank(Cat.products(c.key), ans)[0]?.p
           mega.innerHTML = `<div class="wrap mega-in">
             <div class="mega-subs"><h4>${esc(c.name)}</h4><div>${c.subs.map(s => `<a href="${href.plp(c.key, { type: s })}">${esc(s)}</a>`).join('')}</div><a class="all" href="${href.plp(c.key)}">Tümünü gör →</a></div>
