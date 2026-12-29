@@ -196,22 +196,36 @@
       </div>`
     const hover = document.createElement('div'); hover.id = 'hoverdiv'; hover.className = 'hoverdiv'
     document.body.append(box, hover)
-    const on = () => box.classList.add('rotated'), off = () => box.classList.remove('rotated')
-    const start = () => root.Finder.open({ cat: t.cat, mode: t.mode, cover: { img: t.img, title: t.cover, sub: t.sub } })
     const body = box.firstElementChild
-    body.addEventListener('click', () => box.classList.contains('rotated') ? (off(), start()) : on())
-    body.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); start() } })
-    box.addEventListener('focusin', on)
+    const canHover = window.matchMedia('(hover: hover)').matches
+    let timer
+    const on = () => box.classList.add('rotated')
+    const off = () => { clearTimeout(timer); box.classList.remove('rotated') }
+    /* Kart açılır ve süre dolunca kapanır; fare üstündeyse ya da klavye odağı içindeyse açık kalır (onlar mouseleave/focusout ile kapanır) */
+    const peekFor = ms => {
+      on(); clearTimeout(timer)
+      timer = setTimeout(() => { if (!(canHover && box.matches(':hover')) && !body.matches(':focus-visible')) off() }, ms)
+    }
+    const start = () => {
+      off(); if (!body.matches(':focus-visible')) body.blur()
+      root.Finder.open({ cat: t.cat, mode: t.mode, cover: { img: t.img, title: t.cover, sub: t.sub } })
+    }
+    /* Dokunmatikte ilk dokunuş kartı açar, ikincisi widget'ı; dokunulmazsa 3 sn sonra kendiliğinden kapanır */
+    body.addEventListener('click', () => box.classList.contains('rotated') ? start() : peekFor(3000))
+    body.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start() } })
+    box.addEventListener('focusin', () => { if (body.matches(':focus-visible')) on() })
     box.addEventListener('focusout', e => { if (!e.relatedTarget || !box.contains(e.relatedTarget)) off() })
+    document.addEventListener('pointerdown', e => { if (box.classList.contains('rotated') && !box.contains(e.target)) off() }, true)
+    /* Widget kapanınca kart kapalı kalsın (dialog odağı geri verse de) */
+    document.addEventListener('close', e => { if (e.target.matches?.('dialog.pf')) setTimeout(() => { if (!(canHover && box.matches(':hover'))) off() }) }, true)
     /* SDK boxOpenOnScroll: ilk kaydırmada kart hover'daki gibi açılır, 3 sn sonra kapanır; sayfa başına bir kez */
     const peek = () => {
       if (scrollY < 100) return
       removeEventListener('scroll', peek)
-      if (box.classList.contains('rotated')) return
-      on(); setTimeout(() => { if (!box.matches(':hover, :focus-within')) off() }, 3000)
+      if (!box.classList.contains('rotated')) peekFor(3000)
     }
     addEventListener('scroll', peek, { passive: true })
-    if (window.matchMedia('(hover: hover)').matches) {
+    if (canHover) {
       box.addEventListener('mouseover', on); box.addEventListener('mouseleave', off)
       hover.addEventListener('mouseover', on); hover.addEventListener('mouseleave', off)
     }
