@@ -73,22 +73,12 @@
     }, 190)
   }
 
-  /* Arama kutusunun altındaki karşılama */
-  function tease() {
-    const m = recall('search'), form = U.$('form.search')
-    if (!m || !form) return
-    const items = news(m)
-    if (!items.length) return
-    form.q.placeholder = `${need(m)} için ${items.length} yeni ürün var`
-    U.$('.ask-btn', form).insertAdjacentHTML('beforeend', `<sup>${items.length}</sup>`)
-    if (document.body.dataset.page !== 'home' || sessionStorage.getItem('ozp.tease')) return
-    setTimeout(() => {
-      if (U.$('dialog[open]')) return
-      form.insertAdjacentHTML('beforeend', `<div class="tease" role="status">
-        <button type="button" class="tease-go" data-act="ask-from-search"><span class="tease-im">${items.slice(0, 3).map(x => `<img src="${img(x.p.im, 160)}" alt="">`).join('')}</span>
-        <span class="tease-tx"><b>Sana uygun ${items.length} yeni ürün var</b><span>${esc(sentence(m))}</span></span><span class="btn sm">Göster</span></button>
-        <button type="button" class="x" data-act="tease-close" aria-label="Kapat">×</button></div>`)
-    }, 900)
+  /* Arama kutusu yeni ürün sayısını söyler, Sor düğmesi onları açar */
+  function hint() {
+    const m = recall('search'), form = U.$('form.search'), n = m ? news(m).length : 0
+    if (!n || !form) return
+    form.q.placeholder = `${need(m)} için ${n} yeni ürün var`
+    U.$('.ask-btn', form).insertAdjacentHTML('beforeend', `<sup>${n}</sup>`)
   }
 
   /* Katalogdaki birkaç görsel artık CDN'de yok; kırık simge göstermeyelim. */
@@ -97,13 +87,12 @@
     const act = e.target.closest('[data-act]')?.dataset.act
     if (act === 'jump') jump()
     if (act === 'restart') { State.wipe(); sessionStorage.clear(); location.href = 'index.html' }
-    if (act === 'tease-close' || act === 'ask-from-search') { sessionStorage.setItem('ozp.tease', '1'); U.$('.tease')?.remove() }
   })
 
-  root.Return = { recall, sentence, prefs, past, news, saves, versus, strip, jumpBtn, tease }
+  root.Return = { recall, sentence, prefs, past, news, saves, versus, strip, jumpBtn }
   /* index.html?return=1 doğrudan ikinci ziyareti örnek geçmişle açar. */
   root.addEventListener('DOMContentLoaded', () => {
-    if (!U.param('return') || State.visit() === 2) return tease()
+    if (!U.param('return') || State.visit() === 2) return hint()
     if (!State.memory('search')) sample()
     State.goto(2); location.replace('index.html')
   })
