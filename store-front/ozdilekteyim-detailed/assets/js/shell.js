@@ -217,7 +217,7 @@
     box.addEventListener('focusout', e => { if (!e.relatedTarget || !box.contains(e.relatedTarget)) off() })
     document.addEventListener('pointerdown', e => { if (box.classList.contains('rotated') && !box.contains(e.target)) off() }, true)
     /* Widget kapanınca kart kapalı kalsın (dialog odağı geri verse de) */
-    document.addEventListener('close', e => { if (e.target.matches?.('dialog.pf')) setTimeout(off) }, true)
+    document.addEventListener('close', e => { if (e.target.matches?.('dialog.pf')) setTimeout(() => { if (!(canHover && box.matches(':hover'))) off() }) }, true)
     /* SDK boxOpenOnScroll: ilk kaydırmada kart hover'daki gibi açılır, 3 sn sonra kapanır; sayfa başına bir kez */
     const peek = () => {
       if (scrollY < 100) return
