@@ -177,17 +177,37 @@
   })
   root.addEventListener('ozp:change', counts)
 
-  /* Poltio kulakçığı: ekran kenarındaki tek giriş noktası. PLP ve PDP'de o kategorinin Ürün Bulucu'sunu,
-     ana sayfada Yılbaşı Hediye Bulucu'yu açar; hepsi aynı Poltio widget deneyimi. */
-  function fab() {
+  /* Poltio "box" trigger: sdk.poltio.com'un ozdilekteyim.com'da çalışan kutusunun aynısı.
+     240×240 kart -90° döndürülüp sağ kenara yaslanır, yalnızca başlık şeridi görünür; hover'da düzleşir.
+     Dokunmatikte ilk dokunuş kartı açar, ikincisi widget'ı. PLP/PDP'de kategori bulucusu, diğer sayfalarda Yılbaşı. */
+  const GIFT_IMG = 'https://sdk.poltio.com/sdk/assets/widget/1797344798.7225.jpg'
+  function trigger() {
     const page = document.body.dataset.page
-    const cat = page === 'plp' ? Cat.get(U.param('cat'))?.key : page === 'pdp' ? Cat.product(U.param('id'))?.c : null
-    const d = document.createElement('button'); d.className = 'kulak'; d.type = 'button'
-    d.dataset.act = 'finder'; if (cat) d.dataset.cat = cat; else d.dataset.mode = 'gift'
-    d.innerHTML = `<span class="kulak-ic">${cat ? ICON.spark : '🎁'}</span><span class="kulak-tx">${cat ? 'Sana uygun olanı bul' : 'Yılbaşı Hediye Bulucu'}</span>`
-    d.setAttribute('aria-label', cat ? `${Cat.get(cat)?.name ?? ''} Ürün Bulucu` : 'Yılbaşı Hediye Bulucu')
-    document.body.append(d)
+    const c = page === 'plp' ? Cat.get(U.param('cat')) : page === 'pdp' ? Cat.get(Cat.product(U.param('id'))?.c) : null
+    const t = c
+      ? { cat: c.key, img: img(c.img, 480), first: `${c.name} Ürün Bulucu ✨`, second: 'Sana Uygun Olanı Beraber Bulalım!', cover: c.name, sub: `Aradığın ${c.name} Ürününü Beraber Bulalım.` }
+      : { mode: 'gift', img: GIFT_IMG, first: 'Yılbaşı Hediye Bulucu 🎁', second: 'Aradığın Hediyeyi Beraber Bulalım!', cover: 'Yılbaşı Hediyeleri', sub: 'Aradığın Yılbaşı Hediyesini Beraber Bulalım.' }
+    const box = document.createElement('div')
+    box.id = 'poltio-floating-container'; box.className = 'poltio-floating-container second centered'; box.dataset.poltioTrigger = 'box'
+    box.innerHTML = `<div class="poltio-floating-body-second" role="button" tabindex="0" aria-label="${esc(t.first)}">
+        <div class="poltio-first-text"><div class="poltio-first-text-child">${esc(t.first)}</div></div>
+        <div class="poltio-middle-img" style="width:240px;height:120px;"><img height="120" width="240" src="${t.img}" alt=""></div>
+        <div class="poltio-second-text"><div class="poltio-second-text-child">${esc(t.second)}</div></div>
+      </div>`
+    const hover = document.createElement('div'); hover.id = 'hoverdiv'; hover.className = 'hoverdiv'
+    document.body.append(box, hover)
+    const on = () => box.classList.add('rotated'), off = () => box.classList.remove('rotated')
+    const start = () => root.Finder.open({ cat: t.cat, mode: t.mode, cover: { img: t.img, title: t.cover, sub: t.sub } })
+    const body = box.firstElementChild
+    body.addEventListener('click', () => box.classList.contains('rotated') ? (off(), start()) : on())
+    body.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); start() } })
+    box.addEventListener('focusin', on)
+    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) off() })
+    if (!('ontouchstart' in window)) {
+      box.addEventListener('mouseover', on); box.addEventListener('mouseleave', off)
+      hover.addEventListener('mouseover', on); hover.addEventListener('mouseleave', off)
+    }
   }
 
-  root.Shell = { header, footer, card, grid, toast, drawer, profile, counts, href, ICON, market, mount() { header(); footer(); fab() } }
+  root.Shell = { header, footer, card, grid, toast, drawer, profile, counts, href, ICON, market, mount() { header(); footer(); trigger() } }
 })(window)
