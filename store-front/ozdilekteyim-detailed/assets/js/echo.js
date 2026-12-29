@@ -35,17 +35,18 @@
     return `<strong>Bu ürün sana pek uygun olmayabilir.</strong> ${esc(w[0].toLocaleUpperCase('tr') + w.slice(1))}${bad[1] ? `, ayrıca ${esc(why(p, bad[1]))}` : ''}.${alt ? ' Senin için daha yakın bir seçenek buldum.' : ''}`
   }
   /* Echo kutusu görünür olunca kısa bir "düşünüyor" anının ardından yorumunu yazarak verir; ✓/✕ satırları ve öneri yazı bitince belirir. */
-  let io
   function stream(el, html) {
     if (!el) return
     const box = el.closest('.echo')
     const go = () => {
       el.innerHTML = '<span class="echo-think"><i></i><i></i><i></i> Echo bu ürünü senin yanıtlarına göre değerlendiriyor</span>'
-      setTimeout(() => root.Oz.type(el, html, end => { if (end) box?.classList.add('echo-done') }, 24), 750)
+      el._timeout = setTimeout(() => root.Oz.type(el, html, end => { if (end) box?.classList.add('echo-done') }, 24), 750)
     }
-    io?.disconnect()
+    if (el._io) { el._io.disconnect(); delete el._io }
+    if (el._timeout) { clearTimeout(el._timeout); delete el._timeout }
     if (!('IntersectionObserver' in window)) return go()
-    io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go() } }, { threshold: .4 })
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go() } }, { threshold: .4 })
+    el._io = io
     io.observe(el)
   }
   /* Henüz sorulmamış ilk soru (kademeli profilleme) */

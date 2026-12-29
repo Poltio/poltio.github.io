@@ -79,7 +79,7 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.innerHTML = html; return }
     const plain = html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     let i = 0; el.classList.add('typing'); el.textContent = ''
-    el._t = setInterval(() => { i += 2; if (i >= plain.length) { clearInterval(el._t); el.innerHTML = html; el.classList.remove('typing'); step && step(true); return } el.textContent = plain.slice(0, i); step && step(false) }, speed)
+    el._t = setInterval(() => { if (!el.isConnected) { clearInterval(el._t); return } i += 2; if (i >= plain.length) { clearInterval(el._t); el.innerHTML = html; el.classList.remove('typing'); step && step(true); return } el.textContent = plain.slice(0, i); step && step(false) }, speed)
   }
 
   const Match = {

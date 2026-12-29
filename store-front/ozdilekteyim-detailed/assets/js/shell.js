@@ -60,8 +60,8 @@
     const form = U.$('form.search', el)
     form.addEventListener('submit', e => { e.preventDefault(); root.Ask.open(form.q.value.trim(), { anchor: form }) })
     // Arama kutusuna tıklayınca Poltio AI Search doğrudan açılır; yazmaya başlamak da açar.
-    form.q.addEventListener('pointerdown', e => { e.preventDefault(); root.Ask.open(form.q.value.trim(), { anchor: form }) })
-    form.q.addEventListener('keydown', e => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) { e.preventDefault(); root.Ask.open('', { anchor: form, seed: e.key }) } else if (e.key === 'Enter') { e.preventDefault(); root.Ask.open(form.q.value.trim(), { anchor: form }) } })
+    form.q.addEventListener('click', e => { e.preventDefault(); const val = form.q.value.trim(); form.q.blur(); root.Ask.open(val, { anchor: form }) })
+    form.q.addEventListener('input', () => { const val = form.q.value; if (val) { form.q.value = ''; form.q.blur(); root.Ask.open('', { anchor: form, seed: val }) } })
     megaMenu(el)
     counts()
   }
