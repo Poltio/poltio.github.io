@@ -30,17 +30,13 @@
     if (/outlet|firsat|indirim/.test(u)) return root.Finder.open({ mode: 'outlet' })
     if (/yilbasi-heyecan|hediye/.test(u)) return root.Finder.open({ mode: 'gift' })
     const m = LINKS.find(([re]) => re.test(u))
-    if (m) location.href = H.plp(m[1]); else root.Finder.open({})
+    if (m) location.href = H.plp(m[1])
   }
   const shelf = (title, items, more = '') => items.length ? `<section class="shelf wrap"><div class="sec-hd"><h2>${title}</h2>${more}</div>${S.grid(items)}</section>` : ''
 
   /* ---------- Ana sayfa ---------- */
-  const PANEL = {
-    magaza: { q: 'Bugün kimin için alışveriş yapıyorsun?', opts: [['Kendim için · Kadın', 'kadin2'], ['Kendim için · Erkek', 'erkek'], ['Çocuğum için', 'cocuk'], ['Evim için', 'ev-tekstili'], ['Patili dostum için', 'crony-pet2'], ['Hediye arıyorum 🎁', 'gift']] },
-    market: { q: 'Bugün mutfağında neler eksik?', opts: [['Kahvaltılık', 'm-sut-urunleri-kahvaltilik'], ['Atıştırmalık', 'm-atistirmaliklar'], ['İçecek', 'm-icecek'], ['Et & Tavuk', 'm-et-balik'], ['Temizlik', 'm-temizlik'], ['Bebek', 'm-bebek-urunleri']] },
-  }
   function home() {
-    const m = S.market(), b = m ? B.market : B.magaza, P = PANEL[m ? 'market' : 'magaza']
+    const m = S.market(), b = m ? B.market : B.magaza
     document.title = (m ? 'Gusto Market' : 'Online Alışveriş') + ' | Özdilekteyim · Poltio konsept demo'
     const [sl, bindSlider] = slider(b.slides)
     const last = State.get().last && Cat.get(State.get().last)?.market === m ? State.get().last : null
@@ -50,18 +46,12 @@
       ${b.taksit ? `<div class="wrap"><img class="strip" src="${raw(b.taksit)}" alt="Peşin fiyatına taksit"></div>` : ''}
       ${b.lead ? `<div class="wrap"><img class="strip" src="${raw(b.lead)}" alt="İlk alışverişe özel indirim"></div>` : ''}
       <div class="wrap">${sl}</div>
-      <section class="wrap hero-poltio" data-panel aria-live="polite"></section>
       <div class="wrap stories">${stories.join('')}</div>
       <div data-shelf-main></div>
       <section class="wrap askband">
         <div class="ask-copy"><span class="ai-badge">${S.ICON.spark} Yeni · Poltio AI Search</span><h2>Ne aradığını <b>Özdilek’e sor</b></h2><p>Kendi cümlelerinle anlat: ürün, kimin için, renk ya da bütçe. Özdilek’e Sor yalnızca eksik olanı sorar, tüm katalogdan seçer ve her öneri için nedenini yazar. Her yanıt profilini de günceller, mağaza sana göre şekillenmeye devam eder.</p></div>
         <div class="ask-try"><form data-home-ask autocomplete="off"><input placeholder="${esc(root.Ask.examples()[0])}" aria-label="Özdilek’e sor"><button class="btn">Özdilek’e sor</button></form>
         <p class="lbl">Bir tane dene</p><div class="ex">${root.Ask.examples().map(x => `<button data-act="ask" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-      </section>
-      <section class="wrap experiences">
-        <button class="exp" data-act="finder"><span class="ico">✦</span><b>Ürün Bulucu</b><span>3-4 soruda ${m ? 'market' : 'mağaza'} ürünlerinden sana en uygunlarını bulalım.</span><i>Başla →</i></button>
-        <button class="exp gift" data-act="finder" data-mode="gift"><span class="ico">🎁</span><b>Yılbaşı Hediye Bulucu</b><span>Kime, hangi kategoride, hangi bütçeyle? Hediyeyi birlikte seçelim.</span><i>Hediyeyi bul →</i></button>
-        <button class="exp outlet" data-act="finder" data-mode="outlet"><span class="ico">%</span><b>Outlet Ürün Bulucu</b><span>Sadece indirimdeki ürünler arasından sana uygun fırsatlar.</span><i>Fırsatları gör →</i></button>
       </section>
       ${!m && b.gifts.length ? `<section class="wrap"><div class="sec-hd"><h2>Sevdiklerinize Özel Yeni Yıl Hediyeleri</h2><button class="link" data-act="finder" data-mode="gift">Hediye Bulucu →</button></div><div class="gifts">${b.gifts.map((g, k) => `<button data-gift="${['kadin2', 'kadin2', 'ayakkabi', 'ev-yasam', 'ev-yasam', 'ev-yasam'][k]}"><img src="${raw(g.im)}" alt="${esc(g.t)}" loading="lazy"></button>`).join('')}</div></section>` : ''}
       ${m && b.tiles.length ? `<section class="wrap tiles4">${b.tiles.map(t => `<a href="#" data-story="${esc(t.u)}" data-t="${esc(t.t)}"><img src="${raw(t.im)}" alt="${esc(t.t)}" loading="lazy"></a>`).join('')}</section>` : ''}
@@ -73,34 +63,10 @@
     U.$('[data-home-ask]').addEventListener('submit', e => { e.preventDefault(); root.Ask.open(e.target.querySelector('input').value || root.Ask.examples()[0]) })
     U.$$('[data-story]').forEach(a => a.onclick = e => { e.preventDefault(); slideAction({ u: a.dataset.story, t: a.dataset.t }) })
     U.$$('[data-gift]').forEach(a => a.onclick = () => root.Finder.open({ mode: 'gift', cat: a.dataset.gift }))
-    panel(P, m); homeShelves(m)
-  }
-  /* "3 dokunuşta" Poltio paneli: kategori → sıradaki soru → raf yeniden dizilir */
-  let panelCat = null
-  function panel(P, m) {
-    const el = U.$('[data-panel]'); if (!el) return
-    const c = Cat.get(panelCat)
-    if (!c) {
-      const done = Object.keys(State.get().answers).filter(k => Cat.get(k)?.market === m)
-      el.innerHTML = `<div class="hp-copy"><span class="eyebrow">${S.ICON.spark} Poltio · Sana özel Özdilek</span><h2>3 dokunuşta mağaza<br><b>sana göre şekillensin</b></h2><p>${done.length ? `Şu ana kadar <b>${done.length}</b> kategoride tercihlerini öğrendik. Raflar ve sıralamalar buna göre düzenlendi.` : 'Birkaç soruya yanıt ver; ana sayfa, kategori listeleri ve ürün sayfaları senin için yeniden sıralansın.'}</p></div>
-        <div class="hp-q"><p class="q">${P.q}</p><div class="opts">${P.opts.map(([l, k]) => `<button data-hp="${k}">${esc(l)}${State.answered(k).length ? ' <i>✓</i>' : ''}</button>`).join('')}</div></div>`
-    } else {
-      const a = State.answers(c.key), q = c.questions.find(x => a[x.key] === undefined)
-      if (!q) {
-        el.innerHTML = `<div class="hp-copy"><span class="eyebrow">${S.ICON.spark} Poltio</span><h2>${esc(c.name)} rafın <b>hazır</b></h2><p>${esc(Object.entries(a).filter(([, v]) => v !== '*').map(([k, v]) => Match.label(c.key, k, v)).join(' · ') || 'Tüm seçenekler açık')}</p></div>
-          <div class="hp-q"><p class="q">Aşağıda senin için sıraladık.</p><div class="opts"><a class="btn" href="${H.plp(c.key)}">Tüm ${esc(c.name)} ürünlerini gör</a><button data-hp="__back">Başka bir kategori</button><button data-act="finder" data-cat="${c.key}">Yanıtlarımı düzenle</button></div></div>`
-      } else {
-        const opts = q.key === 'budget' ? q.opts.map(o => [o, Budget.label(o)]) : q.opts.slice(0, 10).map(o => [o, o])
-        const step = c.questions.indexOf(q) + 1
-        el.innerHTML = `<div class="hp-copy"><span class="eyebrow">${S.ICON.spark} Poltio · ${esc(c.name)} · ${step}/${c.questions.length}</span><h2>${esc(q.title)}</h2><p>Her yanıtla aşağıdaki raf anında yeniden diziliyor.</p><div class="hp-prog"><i style="width:${(step - 1) / c.questions.length * 100}%"></i></div></div>
-          <div class="hp-q"><div class="opts">${opts.map(([v, l]) => `<button data-hpk="${q.key}" data-v='${esc(JSON.stringify(q.key === 'type' ? [v] : v))}'>${esc(l)}</button>`).join('')}<button class="muted" data-hpk="${q.key}" data-v='"*"'>Fark etmez</button></div><button class="link" data-hp="__back">← Kategori değiştir</button></div>`
-      }
-    }
-    U.$$('[data-hp]', el).forEach(b => b.onclick = () => { const k = b.dataset.hp; if (k === 'gift') return root.Finder.open({ mode: 'gift' }); panelCat = k === '__back' ? null : k; panel(P, m); homeShelves(m) })
-    U.$$('[data-hpk]', el).forEach(b => b.onclick = () => { State.set(c.key, b.dataset.hpk, JSON.parse(b.dataset.v), 'home') })
+    homeShelves(m)
   }
   function homeShelves(m) {
-    const focus = panelCat || (State.get().last && Cat.get(State.get().last)?.market === m ? State.get().last : null)
+    const focus = (State.get().last && Cat.get(State.get().last)?.market === m ? State.get().last : null)
     const box = U.$('[data-shelf-main]')
     if (focus) {
       const c = Cat.get(focus), a = State.answers(focus)
@@ -109,12 +75,12 @@
       box.innerHTML = shelf(`${State.answered(focus).length ? 'Senin için seçtiklerimiz' : 'Öne çıkanlar'} · <span class="accent">${esc(c.name)}</span>`, items, `<span class="muted">${State.answered(focus).length ? `${great} ürün tüm yanıtlarına uyuyor` : ''}</span><a class="link" href="${H.plp(focus)}">Tümünü gör →</a>`)
     } else {
       const deals = Cat.of(m).map(c => Cat.products(c.key).slice().sort((x, y) => (y.d || 0) - (x.d || 0))[0]).filter(Boolean).slice(0, 5)
-      box.innerHTML = shelf('Haftanın Fırsatları', deals, `<button class="link" data-act="finder" data-mode="outlet">Outlet Ürün Bulucu →</button>`)
+      box.innerHTML = shelf('Haftanın Fırsatları', deals, '')
     }
     const order = Cat.of(m).map(c => c.key).sort((x, y) => State.answered(y).length - State.answered(x).length).filter(k => k !== focus).slice(0, 4)
     U.$('[data-shelves]').innerHTML = order.map(k => {
       const c = Cat.get(k), a = State.answers(k), on = State.answered(k).length
-      return shelf(`${esc(c.name)}${on ? ' <span class="pill-mini">✦ Sana göre sıralandı</span>' : ''}`, Match.rank(Cat.products(k), a).slice(0, 5).map(x => x.p), `${on ? '' : `<button class="link" data-act="finder" data-cat="${k}">✦ 3 soruda kişiselleştir</button>`}<a class="link" href="${H.plp(k)}">Tümünü gör →</a>`)
+      return shelf(`${esc(c.name)}${on ? ' <span class="pill-mini">✦ Sana göre sıralandı</span>' : ''}`, Match.rank(Cat.products(k), a).slice(0, 5).map(x => x.p), `<a class="link" href="${H.plp(k)}">Tümünü gör →</a>`)
     }).join('')
     S.counts()
   }
@@ -137,20 +103,19 @@
     const title = c ? esc(c.name) : `“${esc(q)}” araması için ${pool.length} sonuç`
     const head = !c ? `<p class="muted">Klasik arama kelime eşleşmesiyle çalışır. Ne istediğini anlatırsan <button class="link" data-act="ask" data-q="${esc(q)}">Özdilek’e Sor daha iyi sonuç verir →</button></p>`
       : answered ? `<div class="advisor"><span class="ai-badge">${S.ICON.spark} Poltio</span><span><b>${great}</b> ürün tüm yanıtlarına uyuyor${good ? `, <b>${good}</b> yakın eşleşme` : ''} · ${pool.length} ürün arasından sana göre sıralandı</span><button class="link" data-act="finder" data-cat="${k}">Yanıtlarımı düzenle</button></div>`
-        : `<div class="advisor"><span class="ai-badge">${S.ICON.spark} Poltio</span><span>${pool.length} ürün · Soldaki soruları yanıtla, liste sana göre sıralansın. Bunlar çözmen gereken filtreler değil, bir Özdilek satış danışmanının soracağı sorular.</span><button class="btn sm" data-act="finder" data-cat="${k}">Ürün Bulucu</button></div>`
-    const chips = c ? `<div class="qchips">${c.questions.map(qq => a[qq.key] !== undefined ? `<button class="on" data-clear="${qq.key}">${esc(qq.short)}: ${esc(Match.label(k, qq.key, a[qq.key]))} ×</button>` : `<button data-askq="${qq.key}">+ ${esc(qq.short)}</button>`).join('')}${a.deal ? '<button class="on" data-clear="deal">Sadece fırsatlar ×</button>' : ''}${a.term ? `<button class="on" data-clear="term">“${esc(a.term)}” ×</button>` : ''}</div>` : ''
+        : ''
+    const chips = ''
     // ızgara: yalnızca Akıllı sıralamada eşleşme ayracı
     const items = ranked.slice(0, shown)
     let cells = []
     items.forEach((x, i) => {
       if (c && sort === 0 && answered && x.t === 'other' && (i === 0 || items[i - 1].t !== 'other')) cells.push(`<div class="divider"><span>${i ? 'Tercihlerinin dışında kalanlar' : 'Tüm yanıtlarına uyan ürün yok · en yakın seçenekler'}</span></div>`)
       cells.push(S.card(x.p))
-      if (c && (i === 3 || i === 11)) { const nq = inlineQ(c, a, i === 3 ? 0 : 1); if (nq) cells.push(nq) }
     })
     const brands = U.uniq((c ? Cat.products(k) : search(q)).map(p => p.b).filter(Boolean)).slice(0, 14)
     main().innerHTML = `<div class="wrap crumb"><a href="${H.home(c?.market)}">Ana Sayfa</a> › ${c ? `<b>${esc(c.name)}</b>` : 'Arama'}</div>
       <div class="wrap plp">
-        <aside class="rail">${c ? `<div class="rail-poltio"><h4>${S.ICON.spark} Sana uygun olanı bulalım</h4>${c.questions.map(qq => railGroup(c, qq, a)).join('')}<p class="note">Yanıtların Ürün Bulucu, Özdilek’e Sor ve ürün sayfalarındaki Echo ile ortaktır.</p></div>` : ''}
+        <aside class="rail">
           <div class="rail-classic"><h4>Markalar</h4>${brands.map(b => `<label><input type="checkbox" data-brand="${esc(b)}" ${brandF.includes(b) ? 'checked' : ''}> ${esc(b)}</label>`).join('')}
           <h4>Fırsatlar</h4><label><input type="checkbox" data-deal ${onlyDeal ? 'checked' : ''}> Sadece indirimli ürünler</label></div></aside>
         <section class="plp-main">
@@ -161,33 +126,13 @@
           ${!ranked.length ? `<div class="empty">Sonuç bulunamadı. <button class="btn" data-act="ask" data-q="${esc(q || '')}">Özdilek’e sor →</button></div>` : ''}
         </section></div>`
     const m = main()
-    U.$$('[data-rail]', m).forEach(b => b.onclick = () => railSet(k, b.dataset.rail, JSON.parse(b.dataset.v)))
     U.$$('[data-clear]', m).forEach(b => b.onclick = () => State.set(k, b.dataset.clear, undefined, 'plp'))
-    U.$$('[data-askq]', m).forEach(b => b.onclick = () => U.$(`[data-group="${b.dataset.askq}"]`, m)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) || U.$(`[data-group="${b.dataset.askq}"]`, m)?.classList.add('flash'))
-    U.$$('[data-inline]', m).forEach(b => b.onclick = () => railSet(k, b.dataset.inline, JSON.parse(b.dataset.v)))
     U.$$('[data-brand]', m).forEach(x => x.onchange = () => { brandF = x.checked ? [...brandF, x.dataset.brand] : brandF.filter(v => v !== x.dataset.brand); shown = 24; plp() })
     U.$('[data-deal]', m).onchange = e => { onlyDeal = e.target.checked; plp() }
     U.$('[data-sort]', m).onchange = e => { sort = +e.target.value; plp() }
     const more = U.$('[data-more]', m); if (more) more.onclick = () => { shown += 24; plp() }
     S.counts()
   }
-  function railGroup(c, q, a) {
-    const cur = a[q.key]
-    const opts = q.key === 'budget' ? q.opts.map(o => [o, Budget.label(o)]) : q.opts.map(o => [o, o])
-    const on = v => q.key === 'type' ? (cur || []).includes(v) : cur === v
-    return `<div class="rg" data-group="${q.key}"><p>${esc(q.title)}${cur !== undefined ? `<button class="link" data-clear="${q.key}">Temizle</button>` : ''}</p><div class="opts">${opts.map(([v, l]) => `<button data-rail="${q.key}" data-v='${esc(JSON.stringify(v))}' aria-pressed="${on(v)}">${esc(l)}</button>`).join('')}<button data-rail="${q.key}" data-v='"*"' aria-pressed="${cur === '*'}" class="muted">Fark etmez</button></div></div>`
-  }
-  function railSet(k, key, v) {
-    if (key === 'type' && v !== '*') { const cur = State.answers(k).type; const arr = Array.isArray(cur) ? cur : []; v = arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v] }
-    State.set(k, key, v, 'plp')
-  }
-  function inlineQ(c, a, nth) {
-    const qs = c.questions.filter(q => a[q.key] === undefined)
-    const q = qs[nth]; if (!q) return ''
-    const opts = q.key === 'budget' ? q.opts.map(o => [o, Budget.label(o)]) : q.opts.slice(0, 8).map(o => [o, o])
-    return `<div class="inline-q"><span class="eyebrow">${S.ICON.spark} Poltio · hızlı soru</span><b>${esc(q.title)}</b><div class="opts">${opts.map(([v, l]) => `<button data-inline="${q.key}" data-v='${esc(JSON.stringify(v))}'>${esc(l)}</button>`).join('')}</div><small>Yanıtın listeyi anında yeniden sıralar.</small></div>`
-  }
-
   /* ---------- PDP ---------- */
   function pdp() {
     const p = Cat.product(U.param('id'))
@@ -252,7 +197,7 @@
   R && R()
   root.addEventListener('ozp:change', e => {
     if (e.detail && (e.detail.fav || e.detail.cart) && page !== 'cart') return
-    if (page === 'home') { const m = S.market(); panel(PANEL[m ? 'market' : 'magaza'], m); homeShelves(m) }
+    if (page === 'home') { homeShelves(S.market()) }
     if (page === 'plp') plp()
     if (page === 'pdp') { const box = U.$('[data-echo-box]'); const p = Cat.product(U.param('id')); root.Echo.render(box, p); S.counts() }
     if (page === 'cart') cart()

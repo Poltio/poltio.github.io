@@ -488,3 +488,12 @@ dialog::backdrop { background: rgba(20, 16, 40, .5); backdrop-filter: blur(2px) 
 /* Arama kutusundan açılan AI Search paneli */
 .ask.drop { position: fixed; margin: 0; height: min(660px, calc(100vh - 140px)); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, .25) }
 .ask.drop::backdrop { background: rgba(0, 0, 0, .28); backdrop-filter: none }
+
+/* Poltio kulakçığı (ekran kenarındaki sekme) */
+.kulak { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 9px; background: var(--brand); color: #fff; border-radius: 10px 0 0 10px; box-shadow: -4px 6px 18px rgba(0, 0, 0, .18); font-weight: 700; font-size: 13px; transition: padding .2s }
+.kulak:hover { padding-right: 14px }
+.kulak-ic { font-size: 16px; line-height: 1 }
+.kulak-ic svg { width: 16px; height: 16px }
+.kulak-tx { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .02em; white-space: nowrap }
+@media (max-width: 860px) { .kulak { top: auto; bottom: 90px; transform: none; padding: 10px 7px } .kulak-tx { font-size: 12px } }
+.pf-title { font-weight: 700; font-size: 14px; color: var(--brand); padding: 6px 4px }

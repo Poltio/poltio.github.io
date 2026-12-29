@@ -80,8 +80,6 @@
           const best = Match.rank(Cat.products(c.key), ans)[0]?.p
           mega.innerHTML = `<div class="wrap mega-in">
             <div class="mega-subs"><h4>${esc(c.name)}</h4><div>${c.subs.map(s => `<a href="${href.plp(c.key, { type: s })}">${esc(s)}</a>`).join('')}</div><a class="all" href="${href.plp(c.key)}">Tümünü gör →</a></div>
-            <div class="mega-poltio"><span class="eyebrow">${ICON.spark} Poltio</span><b>${esc(c.name)} içinde kararsız mı kaldın?</b><p>${c.questions.length} kısa soruyla sana uygun ürünleri sıralayalım.</p>
-              <button class="btn" data-act="finder" data-cat="${c.key}">Ürün Bulucu’yu başlat</button><button class="link" data-act="ask" data-cat="${c.key}">Özdilek’e sor →</button></div>
             ${best ? `<a class="mega-pick" href="${href.pdp(best.id)}"><img src="${img(best.im, 300)}" alt=""><small>${State.answered(c.key).length ? 'Sana en uygun' : 'Öne çıkan'}</small><span>${esc(best.n)}</span><b>${tl(best.p)}</b></a>` : ''}
           </div>`
           mega.hidden = false
@@ -141,9 +139,9 @@
         <a class="link" href="${href.plp(k)}">Sana uygun ${esc(c.name)} ürünleri →</a></div>`
     }).join('')
     drawer(`${ICON.spark} Poltio · Alışveriş profilim`, `
-      <p class="muted">Ürün Bulucu, Özdilek’e Sor ve ürün sayfalarındaki Echo sorularına verdiğin her yanıt burada birikir. Mağaza bu yanıtlara göre yeniden sıralanır.</p>
-      ${rows || '<div class="empty">Henüz yanıt yok. Bir kategori seçip 3 soruyu yanıtla, mağaza sana göre şekillensin.</div>'}
-      <div class="stack"><button class="btn" data-act="finder">Ürün Bulucu’yu başlat</button><button class="btn ghost" data-act="ask">Özdilek’e sor</button>${keys.length ? '<button class="link muted" data-act="reset">Tüm yanıtlarımı sıfırla</button>' : ''}</div>`)
+      <p class="muted">Kategori ve ürün sayfalarındaki Poltio sorularına, Özdilek’e Sor ve Echo’ya verdiğin her yanıt burada birikir. Mağaza bu yanıtlara göre yeniden sıralanır.</p>
+      ${rows || '<div class="empty">Henüz yanıt yok. Bir kategoriye girip sağdaki Poltio sekmesinden soruları yanıtla, mağaza sana göre şekillensin.</div>'}
+      <div class="stack"><button class="btn" data-act="ask">Özdilek’e sor</button>${keys.length ? '<button class="link muted" data-act="reset">Tüm yanıtlarımı sıfırla</button>' : ''}</div>`)
   }
   function favs() {
     const list = State.get().fav.map(Cat.product).filter(Boolean)
@@ -156,7 +154,7 @@
       <div><img src="assets/img/logo.svg" alt="Özdilekteyim" width="140"><p>1948’den bu yana Özdilek. Bu sayfa, Özdilekteyim ürün kataloğuyla hazırlanmış bir <b>Poltio</b> konsept demosudur.</p></div>
       <div><h5>Mağaza</h5>${Cat.of(false).slice(0, 7).map(c => `<a href="${href.plp(c.key)}">${esc(c.name)}</a>`).join('')}</div>
       <div><h5>Gusto Market</h5>${Cat.of(true).slice(0, 7).map(c => `<a href="${href.plp(c.key)}">${esc(c.name)}</a>`).join('')}</div>
-      <div><h5>Poltio deneyimleri</h5><button data-act="finder">Ürün Bulucu</button><button data-act="finder" data-mode="gift">Yılbaşı Hediye Bulucu</button><button data-act="finder" data-mode="outlet">Outlet Ürün Bulucu</button><button data-act="ask">Özdilek’e Sor (AI Search)</button><button data-act="profile">Alışveriş profilim</button></div>
+      <div><h5>Poltio deneyimleri</h5><button data-act="finder" data-mode="gift">Yılbaşı Hediye Bulucu</button><button data-act="finder" data-mode="outlet">Outlet Ürün Bulucu</button><button data-act="ask">Özdilek’e Sor (AI Search)</button><button data-act="profile">Alışveriş profilim</button></div>
     </div><div class="wrap legal">Ürün adları, görseller ve fiyatlar ${'29.12.2026'} tarihinde ozdilekteyim.com’dan alınmıştır. Sepet ve ödeme kapalıdır. · powered by <b>poltio</b></div></footer>`
   }
 
@@ -179,10 +177,15 @@
   })
   root.addEventListener('ozp:change', counts)
 
-  /* Sabit Poltio butonları */
+  /* Poltio kulakçığı: ekran kenarındaki tek giriş noktası. PLP ve PDP'de o kategorinin Ürün Bulucu'sunu,
+     ana sayfada Yılbaşı Hediye Bulucu'yu açar; hepsi aynı Poltio widget deneyimi. */
   function fab() {
-    const d = document.createElement('div'); d.className = 'fab'
-    d.innerHTML = `<button data-act="finder" data-mode="gift" class="gift">🎁 <span>Yılbaşı Hediye Bulucu</span></button>`
+    const page = document.body.dataset.page
+    const cat = page === 'plp' ? Cat.get(U.param('cat'))?.key : page === 'pdp' ? Cat.product(U.param('id'))?.c : null
+    const d = document.createElement('button'); d.className = 'kulak'; d.type = 'button'
+    d.dataset.act = 'finder'; if (cat) d.dataset.cat = cat; else d.dataset.mode = 'gift'
+    d.innerHTML = `<span class="kulak-ic">${cat ? ICON.spark : '🎁'}</span><span class="kulak-tx">${cat ? 'Sana uygun olanı bul' : 'Yılbaşı Hediye Bulucu'}</span>`
+    d.setAttribute('aria-label', cat ? `${Cat.get(cat).name} Ürün Bulucu` : 'Yılbaşı Hediye Bulucu')
     document.body.append(d)
   }
 
