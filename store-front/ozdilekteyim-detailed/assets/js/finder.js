@@ -82,7 +82,7 @@
       if (q.key === 'type') F.multi = (cur || []).slice()
       body = `<p class="pf-cat">${esc(Cat.get(F.cat).name)}</p><h2>${esc(title)}</h2>${q.multi ? '<p class="pf-hint">Birden fazla seçebilirsin</p>' : ''}${opts}<button class="pf-skip" data-f="skip">Fark etmez →</button>`
     }
-    dlg.innerHTML = `<div class="pf-hd"><div class="pf-tabs">${tabs}</div><button class="x" data-f="close" aria-label="Kapat">×</button></div>
+    dlg.innerHTML = `<div class="pf-hd"><div class="pf-tabs"><span class="pf-title">${F.mode === 'gift' ? '🎁 ' : F.mode === 'outlet' ? '% ' : '✦ '}${esc(M.name)}</span></div><button class="x" data-f="close" aria-label="Kapat">×</button></div>
       <div class="pf-bar" role="progressbar" aria-label="Soru" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <div class="pf-bd">${body}</div>
       <div class="pf-ft">${F.i > 0 || (F.presetCat && done) ? '<button class="link" data-f="back">↶ Geri Al</button>' : '<span></span>'}<span class="pf-pow">powered by <b>poltio</b></span></div>`
