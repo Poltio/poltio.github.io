@@ -203,6 +203,14 @@
     body.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); start() } })
     box.addEventListener('focusin', on)
     box.addEventListener('focusout', e => { if (!e.relatedTarget || !box.contains(e.relatedTarget)) off() })
+    /* SDK boxOpenOnScroll: ilk kaydırmada kart hover'daki gibi açılır, 3 sn sonra kapanır; sayfa başına bir kez */
+    const peek = () => {
+      if (scrollY < 100) return
+      removeEventListener('scroll', peek)
+      if (box.classList.contains('rotated')) return
+      on(); setTimeout(() => { if (!box.matches(':hover, :focus-within')) off() }, 3000)
+    }
+    addEventListener('scroll', peek, { passive: true })
     if (window.matchMedia('(hover: hover)').matches) {
       box.addEventListener('mouseover', on); box.addEventListener('mouseleave', off)
       hover.addEventListener('mouseover', on); hover.addEventListener('mouseleave', off)
