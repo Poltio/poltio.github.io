@@ -64,13 +64,17 @@
   function open(text = '', opts = {}) {
     ensure()
     const S = root.Shell
-    dlg.innerHTML = `<div class="ask-hd"><img class="ask-logo" src="assets/img/${S.market() ? 'market' : 'magaza'}.svg" alt=""><div><h3>Özdilek’e Sor</h3><span class="ask-sub">Alışveriş asistanın · <b>Poltio AI Search</b></span></div><button class="ask-classic" data-a="classic">Klasik arama</button><button class="x" data-a="close" aria-label="Kapat">×</button></div>
+    dlg.innerHTML = `<div class="ask-hd"><img class="ask-logo" src="assets/img/${S.market() ? 'market' : 'magaza'}.svg" alt=""><div><h3>Özdilek’e Sor</h3><span class="ask-sub"><b>Poltio AI Search</b> · Guided selling</span></div><button class="ask-classic" data-a="classic">Klasik arama</button><button class="x" data-a="close" aria-label="Kapat">×</button></div>
       <div class="ask-chips" data-chips></div><div class="ask-thread" data-thread aria-live="polite"></div><div class="ask-replies" data-replies></div>
       <form class="ask-form" autocomplete="off"><input name="q" placeholder="Ne arıyorsun? Örn: 1000 TL altı kırmızı battaniye" aria-label="Özdilek’e sor"><button class="btn">Gönder</button></form>
       <div class="ask-ft"><small>Yanıtların alışveriş profiline kaydedilir; mağaza buna göre sıralanır.</small><button class="link" data-a="new">Yeni arama</button></div>`
     U.$('form', dlg).addEventListener('submit', e => { e.preventDefault(); const q = e.target.q.value; e.target.reset(); handle(q) })
+    dlg.classList.toggle('drop', !!opts.anchor)
+    if (opts.anchor) { const r = opts.anchor.getBoundingClientRect(), w = Math.min(Math.max(r.width, 640), innerWidth - 16); dlg.style.top = (r.bottom + 6) + 'px'; dlg.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px'; dlg.style.width = w + 'px' }
+    else { dlg.style.top = dlg.style.left = dlg.style.width = '' }
     if (!dlg.open) dlg.showModal()
     start(text, opts.cat)
+    if (opts.seed) { const i = U.$('input', dlg); i.value = opts.seed; i.focus() }
   }
   function start(text = '', cat) {
     I = {}; asked = 0; shown = []; first = ''; done = new Set()
@@ -78,8 +82,9 @@
     if (text) return handle(text)
     const c = cat && Cat.get(cat)
     if (c) { I = { cat }; say(`${c.name} kategorisinde sana yardımcı olayım.`); return next() }
-    say('Merhaba, ben Özdilek’in alışveriş asistanıyım. Ne aradığını kendi cümlelerinle anlat; ürünü, kimin için olduğunu, rengi ya da bütçeyi yazabilirsin. Sadece seçimi gerçekten değiştirecek soruları soracağım.')
-    replies(examples().map(x => btn(x, 'say', x)).join('') + btn('Kategori seçerek başla', 'say', '__cats'))
+    say('Ne aradığını kendi cümlelerinle yaz: ürün, kimin için, renk ya da bütçe. Sadece seçimi gerçekten değiştirecek soruları sorarım.')
+    const m = root.Shell.market()
+    cards(Cat.of(m).slice(0, 10).map(c => card(c.name, 'cat', c.key, Match.rank(Cat.products(c.key), {})[0]?.p)).join(''), examples().map(x => btn(x, 'say', x)).join(''))
     U.$('input', dlg).focus()
   }
 
@@ -87,7 +92,11 @@
   const card = (label, k, v, p, count, sw) => `<button class="ask-card" data-a="set" data-k="${k}" data-v='${esc(JSON.stringify(v))}' data-say="${esc(label)}">
       ${sw ? `<span class="im sw-big" style="background:${sw}"></span>` : p ? `<span class="im"><img src="${img(p.im, 160)}" alt=""></span>` : '<span class="im any">✦</span>'}
       <b>${esc(label)}</b>${count ? `<small>${count} ürün</small>` : ''}</button>`
-  function say(text, me = false, html = false) { const t = U.$('[data-thread]', dlg); t.insertAdjacentHTML('beforeend', `<div class="msg ${me ? 'me' : 'bot'}">${html ? text : esc(text)}</div>`); t.scrollTop = t.scrollHeight }
+  function say(text, me = false, html = false) {
+    const t = U.$('[data-thread]', dlg), h = html ? text : esc(text)
+    t.insertAdjacentHTML('beforeend', `<div class="msg ${me ? 'me' : 'bot'}">${h}</div>`); t.scrollTop = t.scrollHeight
+    if (!me) root.Oz.type(t.lastElementChild, h, () => { t.scrollTop = t.scrollHeight })
+  }
   function replies(html) { U.$('[data-replies]', dlg).innerHTML = html }
   function cards(html, tail = '') { replies(`<div class="ask-cards">${html}</div>${tail ? `<div class="ask-tail">${tail}</div>` : ''}`) }
   function think(fn) { replies(''); const t = U.$('[data-thread]', dlg); t.insertAdjacentHTML('beforeend', '<div class="msg bot typing-dots" data-think><i></i><i></i><i></i></div>'); t.scrollTop = t.scrollHeight; setTimeout(() => { U.$('[data-think]', dlg)?.remove(); fn() }, 550) }

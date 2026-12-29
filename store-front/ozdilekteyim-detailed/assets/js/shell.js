@@ -58,7 +58,10 @@
         <button class="nav-finder" data-act="finder" data-mode="outlet">Kampanyalar</button>
       </div><div class="mega" hidden></div></nav>`
     const form = U.$('form.search', el)
-    form.addEventListener('submit', e => { e.preventDefault(); const q = form.q.value.trim(); if (q) location.href = href.search(q); else form.q.focus() })
+    form.addEventListener('submit', e => { e.preventDefault(); root.Ask.open(form.q.value.trim(), { anchor: form }) })
+    // Arama kutusuna tıklayınca Poltio AI Search doğrudan açılır; yazmaya başlamak da açar.
+    form.q.addEventListener('click', e => { e.preventDefault(); const val = form.q.value.trim(); form.q.blur(); root.Ask.open(val, { anchor: form }) })
+    form.q.addEventListener('input', () => { const val = form.q.value; if (val) { form.q.value = ''; form.q.blur(); root.Ask.open('', { anchor: form, seed: val }) } })
     megaMenu(el)
     counts()
   }
@@ -172,14 +175,14 @@
     if (act === 'reset') { State.reset(); profile() }
     if (act === 'finder') { U.$('dialog.drawer[open]')?.close(); root.Finder.open({ cat: b.dataset.cat, mode: b.dataset.mode }) }
     if (act === 'ask') { U.$('dialog.drawer[open]')?.close(); root.Ask.open(b.dataset.q || '', { cat: b.dataset.cat }) }
-    if (act === 'ask-from-search') { const v = U.$('form.search input').value.trim(); root.Ask.open(v) }
+    if (act === 'ask-from-search') { const f = U.$('form.search'); root.Ask.open(f.q.value.trim(), { anchor: f }) }
   })
   root.addEventListener('ozp:change', counts)
 
   /* Sabit Poltio butonları */
   function fab() {
     const d = document.createElement('div'); d.className = 'fab'
-    d.innerHTML = `<button data-act="finder" data-mode="gift" class="gift">🎁 <span>Yılbaşı Hediye Bulucu</span></button><button data-act="ask">${ICON.spark} <span>Özdilek’e Sor</span></button>`
+    d.innerHTML = `<button data-act="finder" data-mode="gift" class="gift">🎁 <span>Yılbaşı Hediye Bulucu</span></button>`
     document.body.append(d)
   }
 

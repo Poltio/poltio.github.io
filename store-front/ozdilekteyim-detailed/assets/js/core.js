@@ -72,6 +72,16 @@
   /* Eşleştirme: her yanıtlanmış soru için ✓/✕ gerekçe üretir. */
   const W = { type: 40, who: 30, budget: 20, color: 15, deal: 10, term: 25 }
   const whoOk = (p, who) => !who || p.g === who || (p.g === 'Unisex' && who !== 'Bebek') || (p.g === 'Çocuk' && /Çocuk/.test(who))
+  /* Poltio yazma efekti: metin harf harf akar (LLM yanıtı gibi), sonra biçimli hâline döner. */
+  function type(el, html, step, speed = 18) {
+    if (!el) return
+    clearInterval(el._t)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.innerHTML = html; return }
+    const plain = html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    let i = 0; el.classList.add('typing'); el.textContent = ''
+    el._t = setInterval(() => { if (!el.isConnected) { clearInterval(el._t); return } i += 2; if (i >= plain.length) { clearInterval(el._t); el.innerHTML = html; el.classList.remove('typing'); step && step(true); return } el.textContent = plain.slice(0, i); step && step(false) }, speed)
+  }
+
   const Match = {
     label(k, key, v) {
       if (v === '*') return 'Fark etmez'
@@ -212,5 +222,5 @@
       .filter(x => x.h).sort((a, b) => b.h - a.h || (b.p.d || 0) - (a.p.d || 0)).filter((x, i, arr) => x.h >= Math.max(1, arr[0].h - (words.length > 2 ? 1 : 0))).map(x => x.p)
   }
 
-  root.Oz = { U, Cat, Budget, State, Match, parse, search, C }
+  root.Oz = { type, U, Cat, Budget, State, Match, parse, search, C }
 })(window)
