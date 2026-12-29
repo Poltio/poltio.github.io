@@ -185,7 +185,7 @@
     const d = document.createElement('button'); d.className = 'kulak'; d.type = 'button'
     d.dataset.act = 'finder'; if (cat) d.dataset.cat = cat; else d.dataset.mode = 'gift'
     d.innerHTML = `<span class="kulak-ic">${cat ? ICON.spark : '🎁'}</span><span class="kulak-tx">${cat ? 'Sana uygun olanı bul' : 'Yılbaşı Hediye Bulucu'}</span>`
-    d.setAttribute('aria-label', cat ? `${Cat.get(cat).name} Ürün Bulucu` : 'Yılbaşı Hediye Bulucu')
+    d.setAttribute('aria-label', cat ? `${Cat.get(cat)?.name ?? ''} Ürün Bulucu` : 'Yılbaşı Hediye Bulucu')
     document.body.append(d)
   }
 
