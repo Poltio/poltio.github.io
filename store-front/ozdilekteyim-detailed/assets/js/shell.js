@@ -202,8 +202,8 @@
     body.addEventListener('click', () => box.classList.contains('rotated') ? (off(), start()) : on())
     body.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); off(); start() } })
     box.addEventListener('focusin', on)
-    box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget)) off() })
-    if (!('ontouchstart' in window)) {
+    box.addEventListener('focusout', e => { if (!e.relatedTarget || !box.contains(e.relatedTarget)) off() })
+    if (window.matchMedia('(hover: hover)').matches) {
       box.addEventListener('mouseover', on); box.addEventListener('mouseleave', off)
       hover.addEventListener('mouseover', on); hover.addEventListener('mouseleave', off)
     }

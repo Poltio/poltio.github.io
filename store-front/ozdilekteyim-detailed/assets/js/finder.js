@@ -88,7 +88,7 @@
       body = `<p class="pf-cat">${esc(Cat.get(F.cat).name)}</p><h2>${esc(title)}</h2>${q.multi ? '<p class="pf-hint">Birden fazla seçebilirsin</p>' : ''}${opts}<button class="pf-skip" data-f="skip">Fark etmez →</button>`
     }
     const cv = F.cover || cover()
-    dlg.innerHTML = `<aside class="pf-cover"><div class="pf-cover-tx"><b>${esc(cv.title.toLocaleUpperCase('tr'))}</b><span>${esc(cv.sub)}</span></div><img src="${cv.img}" alt=""></aside><div class="pf-main">
+    dlg.innerHTML = `<aside class="pf-cover"><div class="pf-cover-tx"><b>${esc((cv.title ?? '').toLocaleUpperCase('tr'))}</b><span>${esc(cv.sub)}</span></div><img src="${cv.img}" alt=""></aside><div class="pf-main">
       <button class="pf-close" data-f="close" aria-label="Kapat"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g opacity=".2"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.3 7.3C7.7 6.9 8.3 6.9 8.7 7.3L16 14.6L23.3 7.3C23.7 6.9 24.3 6.9 24.7 7.3C25.1 7.7 25.1 8.3 24.7 8.7L17.4 16L24.7 23.3C25.1 23.7 25.1 24.3 24.7 24.7C24.3 25.1 23.7 25.1 23.3 24.7L16 17.4L8.7 24.7C8.3 25.1 7.7 25.1 7.3 24.7C6.9 24.3 6.9 23.7 7.3 23.3L14.6 16L7.3 8.7C6.9 8.3 6.9 7.7 7.3 7.3Z" fill="#232323"/></g></svg></button>
       <div class="pf-bar" role="progressbar" aria-label="Soru" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <div class="pf-bd">${body}</div>
