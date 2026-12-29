@@ -20,7 +20,6 @@
       const b = e.target.closest('[data-f]'); if (!b) return
       const [act, v] = [b.dataset.f, b.dataset.v]
       if (act === 'close') dlg.close()
-      if (act === 'mode') { F.mode = v; F.cat = F.presetCat; F.i = 0; F.draft = {}; render() }
       if (act === 'cat') { F.cat = v; F.draft = { ...pick(v) }; F.i = 1; render() }
       if (act === 'ans') answer(v)
       if (act === 'toggle') { const a = F.multi = F.multi || []; F.multi = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; b.classList.toggle('on'); b.setAttribute('aria-pressed', F.multi.includes(v)); U.$('[data-f="next"]', dlg).disabled = !F.multi.length }
@@ -31,6 +30,13 @@
       if (act === 'all') { dlg.close(); location.href = root.Shell.href.plp(F.cat) }
     })
   }
+  /* Kapak: trigger'dan gelmediyse (kampanya linki vb.) moda göre */
+  function cover() {
+    const c = Cat.get(F.presetCat)
+    if (c) return { img: img(c.img, 480), title: c.name, sub: `Aradığın ${c.name} Ürününü Beraber Bulalım.` }
+    if (F.mode === 'outlet') return { img: 'https://sdk.poltio.com/sdk/assets/widget/1797344798.7225.jpg', title: 'Outlet Fırsatları', sub: 'Aradığın İndirimli Yılbaşı Hediyesini Beraber Bulalım.' }
+    return { img: 'https://sdk.poltio.com/sdk/assets/widget/1797344798.7225.jpg', title: 'Yılbaşı Hediyeleri', sub: 'Aradığın Yılbaşı Hediyesini Beraber Bulalım.' }
+  }
   const pick = k => { const a = { ...State.answers(k) }; delete a.term; return a }
   const steps = () => {
     const s = F.presetCat ? [] : [{ key: 'cat' }]
@@ -40,7 +46,7 @@
   function open(opts = {}) {
     ensure()
     const m = root.Shell.market()
-    F = { mode: MODES[opts.mode] ? opts.mode : 'finder', presetCat: opts.cat || null, cat: opts.cat || null, i: 0, draft: opts.cat ? pick(opts.cat) : {}, market: m }
+    F = { mode: MODES[opts.mode] ? opts.mode : 'finder', cover: opts.cover || null, presetCat: opts.cat || null, cat: opts.cat || null, i: 0, draft: opts.cat ? pick(opts.cat) : {}, market: m }
     render()
     if (!dlg.open) dlg.showModal()
   }
@@ -64,7 +70,6 @@
     const M = MODES[F.mode], st = steps(), q = st[F.i], done = F.cat && F.i >= st.length
     const total = Math.max(st.length, (F.presetCat ? 0 : 1) + 3)
     const pct = done ? 100 : Math.round((F.i / total) * 100)
-    const tabs = Object.entries(MODES).map(([k, x]) => `<button data-f="mode" data-v="${k}" class="${F.mode === k ? 'on' : ''}">${k === 'gift' ? '🎁 ' : k === 'outlet' ? '% ' : '✦ '}${x.name}</button>`).join('')
     let body
     if (done) body = results()
     else if (q.key === 'cat') {
@@ -82,10 +87,12 @@
       if (q.key === 'type') F.multi = (cur || []).slice()
       body = `<p class="pf-cat">${esc(Cat.get(F.cat).name)}</p><h2>${esc(title)}</h2>${q.multi ? '<p class="pf-hint">Birden fazla seçebilirsin</p>' : ''}${opts}<button class="pf-skip" data-f="skip">Fark etmez →</button>`
     }
-    dlg.innerHTML = `<div class="pf-hd"><div class="pf-tabs"><span class="pf-title">${F.mode === 'gift' ? '🎁 ' : F.mode === 'outlet' ? '% ' : '✦ '}${esc(M.name)}</span></div><button class="x" data-f="close" aria-label="Kapat">×</button></div>
+    const cv = F.cover || cover()
+    dlg.innerHTML = `<aside class="pf-cover"><div class="pf-cover-tx"><b>${esc((cv.title ?? '').toLocaleUpperCase('tr'))}</b><span>${esc(cv.sub)}</span></div><img src="${cv.img}" alt=""></aside><div class="pf-main">
+      <button class="pf-close" data-f="close" aria-label="Kapat"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g opacity=".2"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.3 7.3C7.7 6.9 8.3 6.9 8.7 7.3L16 14.6L23.3 7.3C23.7 6.9 24.3 6.9 24.7 7.3C25.1 7.7 25.1 8.3 24.7 8.7L17.4 16L24.7 23.3C25.1 23.7 25.1 24.3 24.7 24.7C24.3 25.1 23.7 25.1 23.3 24.7L16 17.4L8.7 24.7C8.3 25.1 7.7 25.1 7.3 24.7C6.9 24.3 6.9 23.7 7.3 23.3L14.6 16L7.3 8.7C6.9 8.3 6.9 7.7 7.3 7.3Z" fill="#232323"/></g></svg></button>
       <div class="pf-bar" role="progressbar" aria-label="Soru" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
       <div class="pf-bd">${body}</div>
-      <div class="pf-ft">${F.i > 0 || (F.presetCat && done) ? '<button class="link" data-f="back">↶ Geri Al</button>' : '<span></span>'}<span class="pf-pow">powered by <b>poltio</b></span></div>`
+      <div class="pf-ft">${F.i > 0 || (F.presetCat && done) ? '<button class="link" data-f="back">↶ Geri Al</button>' : '<span></span>'}<span class="pf-pow">powered by <b>poltio</b></span></div></div>`
     if (done) streamDescs()
   }
 
