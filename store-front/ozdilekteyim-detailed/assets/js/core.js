@@ -37,7 +37,7 @@
   }
 
   /* Profil: kategori başına yanıtlar + favori + sepet. Poltio yanıtları tüm sayfalarda ortak kullanılır. */
-  const KEY = 'ozp.claude.v1'
+  const KEY = 'ozp.detailed.v1'
   const blank = () => ({ answers: {}, fav: [], cart: [], store: 'magaza', last: null, log: [] })
   let S
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')) } catch (e) { S = blank() }
