@@ -120,7 +120,7 @@
   /* Sonuçlar: Poltio "LLM açıklaması" (demo: şablon metin, yazılarak gelir) */
   function desc(p, a, rank) {
     const r = Match.reasons(p, a), ok = r.filter(x => x.ok), bad = r.filter(x => !x.ok)
-    const bits = ok.map(x => x.key === 'type' ? 'aradığın ' + p.s.toLocaleLowerCase('tr') + ' kategorisinde' : x.key === 'who' ? (p.g === 'Unisex' ? 'herkese uygun' : (a.who || '').toLocaleLowerCase('tr') + ' için') : x.key === 'color' ? (p.props.Renk || '').toLocaleLowerCase('tr') + ' rengiyle tercihine uyuyor' : x.key === 'budget' ? Budget.label(a.budget) + ' bütçende kalıyor' : x.key === 'deal' ? '%' + p.d + ' indirimde' : '')
+    const bits = ok.map(x => x.key === 'type' ? 'aradığın ' + p.s.toLocaleLowerCase('tr') + ' kategorisinde' : x.key === 'who' ? (p.g === 'Unisex' ? 'herkese uygun' : (a.who ?? '').toLocaleLowerCase('tr') + ' için') : x.key === 'color' ? (p.props?.Renk ?? '').toLocaleLowerCase('tr') + ' rengiyle tercihine uyuyor' : x.key === 'budget' ? Budget.label(a.budget) + ' bütçende kalıyor' : x.key === 'deal' ? '%' + p.d + ' indirimde' : '')
       .filter(Boolean)
     const head = F.mode === 'gift' ? ['Hediye paketine çok yakışacak bir seçim.', 'Yeni yıl sürprizi için güvenli bir tercih.', 'Sevdiklerini mutlu edecek bir hediye.'][rank % 3]
       : F.mode === 'outlet' ? (p.o ? tl0(p.o) + ' yerine ' + tl0(p.p) + ': %' + p.d + ' tasarruf.' : 'Outlet seçkisinden.') : rank === 0 ? 'Yanıtlarına en çok uyan ürün.' : 'Tercihlerine uygun bir alternatif.'
