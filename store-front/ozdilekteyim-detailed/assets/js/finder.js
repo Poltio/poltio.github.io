@@ -21,13 +21,17 @@
       const [act, v] = [b.dataset.f, b.dataset.v]
       if (act === 'close') dlg.close()
       if (act === 'cat') { F.cat = v; F.draft = { ...pick(v) }; F.i = 1; render() }
-      if (act === 'ans') answer(v)
-      if (act === 'toggle') { const a = F.multi = F.multi || []; F.multi = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; b.classList.toggle('on'); b.setAttribute('aria-pressed', F.multi.includes(v)); U.$('[data-f="next"]', dlg).disabled = !F.multi.length }
+      if (act === 'ans') answer(v === '*' ? '*' : v)
+      if (act === 'toggle') { const a = F.multi || []; F.multi = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; b.classList.toggle('on', F.multi.includes(v)); b.setAttribute('aria-pressed', F.multi.includes(v)); U.$('[data-f="next"]', dlg).disabled = !F.multi.length }
       if (act === 'next') answer(F.multi)
       if (act === 'skip') answer('*')
-      if (act === 'back') back()
-      if (act === 'restart') { F.cat = F.presetCat; F.i = 0; F.draft = {}; render() }
-      if (act === 'all') { dlg.close(); location.href = root.Shell.href.plp(F.cat) }
+      if (act === 'back') { if (F.view) { clearTimeout(F.timer); F.view = null } back() }
+      if (act === 'restart') { clearTimeout(F.timer); F.cat = F.presetCat; F.i = 0; F.draft = {}; F.view = null; render() }
+      if (act === 'prev' && F.slide > 0) { F.slide--; slide() }
+      if (act === 'nxt' && F.slide < F.top.length - 1) { F.slide++; slide() }
+      if (act === 'compare') compare()
+      if (act === 'back-slide') slide()
+      if (act === 'share') share()
     })
   }
   /* Kapak: trigger'dan gelmediyse (kampanya linki vb.) moda göre */
@@ -66,72 +70,111 @@
   /* Cevap kartı görseli: o seçimle eşleşen en iyi ürünün fotoğrafı */
   const thumb = (pool, fn) => { const p = pool.filter(fn).sort((a, b) => (b.r || 0) - (a.r || 0) || (b.d || 0) - (a.d || 0))[0]; return p ? img(p.im, 300) : '' }
 
+  const CLOSE = '<button class="pf-close" data-f="close" aria-label="Kapat"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g opacity=".2"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.3 7.3C7.7 6.9 8.3 6.9 8.7 7.3L16 14.6L23.3 7.3C23.7 6.9 24.3 6.9 24.7 7.3C25.1 7.7 25.1 8.3 24.7 8.7L17.4 16L24.7 23.3C25.1 23.7 25.1 24.3 24.7 24.7C24.3 25.1 23.7 25.1 23.3 24.7L16 17.4L8.7 24.7C8.3 25.1 7.7 25.1 7.3 24.7C6.9 24.3 6.9 23.7 7.3 23.3L14.6 16L7.3 8.7C6.9 8.3 6.9 7.7 7.3 7.3Z" fill="#232323"/></g></svg></button>'
+  const I = {
+    check: '<svg class="ck" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    undo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    left: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    right: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    spark: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 4C10 8.5 11.5 10 16 10.5 11.5 11 10 12.5 9.5 17 9 12.5 7.5 11 3 10.5 7.5 10 9 8.5 9.5 4zM18 2c.2 1.8.8 2.4 2.6 2.6-1.8.2-2.4.8-2.6 2.6-.2-1.8-.8-2.4-2.6-2.6C17.2 4.4 17.8 3.8 18 2z" fill="#ff6c0c"/></svg>',
+    ok: '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff6c0c"/><path d="M5.8 10.2l2.8 2.8 5.6-5.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    restart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.7L3 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    compare: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    share: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg>',
+  }
+  const tl0 = n => Number(n).toLocaleString('tr-TR', Number.isInteger(+n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'
+
   function render() {
     const M = MODES[F.mode], st = steps(), q = st[F.i], done = F.cat && F.i >= st.length
+    if (done) return results()
     const total = Math.max(st.length, (F.presetCat ? 0 : 1) + 3)
-    const pct = done ? 100 : Math.round((F.i / total) * 100)
+    const pct = Math.max(8, Math.round(((F.i + 1) / total) * 100))
     let body
-    if (done) body = results()
-    else if (q.key === 'cat') {
+    if (q.key === 'cat') {
       const cats = Cat.of(F.market)
-      body = `<h2>${M.start}</h2><div class="pf-media">${cats.map(c => `<button data-f="cat" data-v="${c.key}"><span class="im"><img src="${img(c.img, 300)}" alt=""></span><span>${esc(c.name)}</span></button>`).join('')}</div>
-        <p class="pf-switch">${F.market ? 'Mağaza ürünlerinde mi arıyorsun?' : 'Market alışverişi mi yapıyorsun?'} <button class="link" data-f="mode" data-v="${F.mode}" onclick="Finder._store(${!F.market})">${F.market ? 'Mağaza kategorileri' : 'Gusto Market kategorileri'} →</button></p>`
+      body = '<h2>' + M.start + '</h2><div class="pf-media">' + cats.map(c => '<button data-f="cat" data-v="' + c.key + '"><span class="im"><img src="' + img(c.img, 300) + '" alt=""></span><span>' + esc(c.name) + '</span></button>').join('') + '</div>'
+        + '<p class="pf-switch">' + (F.market ? 'Mağaza ürünlerinde mi arıyorsun?' : 'Market alışverişi mi yapıyorsun?') + ' <button class="link" onclick="Finder._store(' + !F.market + ')">' + (F.market ? 'Mağaza kategorileri' : 'Gusto Market kategorileri') + ' →</button></p>'
     } else {
       const pool = Cat.products(F.cat), cur = F.draft[q.key]
       const title = q.key === 'who' ? M.who : F.mode === 'gift' && q.key === 'type' ? q.title.replace('arıyorsun', 'hediye etmek istersin').replace('bakalım', 'hediye edelim') : q.title
+      const row = (o, label, pre = '') => '<button data-f="ans" data-v="' + esc(o) + '" class="' + (cur === o ? 'on' : '') + '">' + pre + '<span>' + esc(label) + '</span>' + I.check + '</button>'
       let opts
-      if (q.key === 'who') opts = `<div class="pf-media small">${q.opts.map(o => `<button data-f="ans" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}"><span class="im"><img src="${thumb(pool, p => p.g === o)}" alt=""></span><span>${esc(o)}</span></button>`).join('')}</div>`
-      else if (q.key === 'type') opts = `<div class="pf-text img">${q.opts.map(o => `<button data-f="toggle" data-v="${esc(o)}" aria-pressed="${(cur || []).includes(o)}" class="${(cur || []).includes(o) ? 'on' : ''}"><img src="${thumb(pool, p => p.s === o && (!F.draft.who || F.draft.who === '*' || p.g === F.draft.who || p.g === 'Unisex'))}" alt=""><span>${esc(o)}</span></button>`).join('')}</div><button class="pf-next" data-f="next" ${(cur || []).length ? '' : 'disabled'}>Devam</button>`
-      else if (q.key === 'color') opts = `<div class="pf-text">${q.opts.map(o => `<button data-f="ans" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}"><i class="sw" style="background:${SWATCH[o] || '#ddd'}"></i>${esc(o)}</button>`).join('')}</div>`
-      else opts = `<div class="pf-text">${q.opts.map(o => `<button data-f="ans" data-v="${esc(o)}" class="${cur === o ? 'on' : ''}">${esc(Budget.label(o))}</button>`).join('')}</div>`
-      if (q.key === 'type') F.multi = (cur || []).slice()
-      body = `<p class="pf-cat">${esc(Cat.get(F.cat).name)}</p><h2>${esc(title)}</h2>${q.multi ? '<p class="pf-hint">Birden fazla seçebilirsin</p>' : ''}${opts}<button class="pf-skip" data-f="skip">Fark etmez →</button>`
+      if (q.key === 'who') opts = '<div class="pf-media">' + q.opts.map(o => '<button data-f="ans" data-v="' + esc(o) + '" class="' + (cur === o ? 'on' : '') + '"><span class="im"><img src="' + (thumb(pool, p => p.g === o) || img(Cat.get(F.cat).img, 300)) + '" alt=""></span><span>' + esc(o) + '</span></button>').join('') + '</div>'
+      else if (q.key === 'type') {
+        F.multi = (cur || []).slice()
+        opts = '<div class="pf-multi"><span>Birden fazla seçebilirsiniz</span><button class="pf-next" data-f="next" ' + (F.multi.length ? '' : 'disabled') + '>Devam</button></div><div class="pf-opts">'
+          + q.opts.map(o => '<button data-f="toggle" data-v="' + esc(o) + '" aria-pressed="' + F.multi.includes(o) + '" class="' + (F.multi.includes(o) ? 'on' : '') + '"><span>' + esc(o) + '</span>' + I.check + '</button>').join('') + '</div>'
+      }
+      else if (q.key === 'color') opts = '<div class="pf-opts">' + q.opts.map(o => row(o, o, '<i class="sw" style="background:' + (SWATCH[o] || '#ddd') + '"></i>')).join('') + row('*', 'Fark etmez') + '</div>'
+      else opts = '<div class="pf-opts">' + q.opts.map(o => row(o, Budget.label(o))).join('') + row('*', 'Fark etmez') + '</div>'
+      if (q.key === 'who') opts += '<div class="pf-opts">' + row('*', 'Fark etmez') + '</div>'
+      body = '<h2>' + esc(title) + '</h2>' + opts
     }
     const cv = F.cover || cover()
-    dlg.innerHTML = `<aside class="pf-cover"><div class="pf-cover-tx"><b>${esc((cv.title ?? '').toLocaleUpperCase('tr'))}</b><span>${esc(cv.sub)}</span></div><img src="${cv.img}" alt=""></aside><div class="pf-main">
-      <button class="pf-close" data-f="close" aria-label="Kapat"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g opacity=".2"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.3 7.3C7.7 6.9 8.3 6.9 8.7 7.3L16 14.6L23.3 7.3C23.7 6.9 24.3 6.9 24.7 7.3C25.1 7.7 25.1 8.3 24.7 8.7L17.4 16L24.7 23.3C25.1 23.7 25.1 24.3 24.7 24.7C24.3 25.1 23.7 25.1 23.3 24.7L16 17.4L8.7 24.7C8.3 25.1 7.7 25.1 7.3 24.7C6.9 24.3 6.9 23.7 7.3 23.3L14.6 16L7.3 8.7C6.9 8.3 6.9 7.7 7.3 7.3Z" fill="#232323"/></g></svg></button>
-      <div class="pf-bar" role="progressbar" aria-label="Soru" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
-      <div class="pf-bd">${body}</div>
-      <div class="pf-ft">${F.i > 0 || (F.presetCat && done) ? '<button class="link" data-f="back">↶ Geri Al</button>' : '<span></span>'}<span class="pf-pow">powered by <b>poltio</b></span></div></div>`
-    if (done) streamDescs()
+    dlg.className = 'pf'
+    dlg.innerHTML = '<aside class="pf-cover"><div class="pf-cover-tx"><b>' + esc((cv.title ?? '').toLocaleUpperCase('tr')) + '</b><span>' + esc(cv.sub) + '</span></div><img src="' + cv.img + '" alt=""></aside><div class="pf-main">' + CLOSE
+      + '<div class="pf-bd">' + body + '</div>'
+      + '<div class="pf-ft">' + (F.i > 0 ? '<button class="pf-pill" data-f="back">' + I.undo + 'Geri Al</button>' : '') + '<div class="pf-line" role="progressbar" aria-label="İlerleme" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div></div>'
   }
 
-  /* Sonuçlar: Poltio "LLM açıklaması" (demo: şablon metin, akışla yazılır) */
+  /* Sonuçlar: Poltio "LLM açıklaması" (demo: şablon metin, yazılarak gelir) */
   function desc(p, a, rank) {
     const r = Match.reasons(p, a), ok = r.filter(x => x.ok), bad = r.filter(x => !x.ok)
-    const bits = ok.map(x => x.key === 'type' ? `aradığın ${p.s.toLocaleLowerCase('tr')} kategorisinde` : x.key === 'who' ? `${p.g === 'Unisex' ? 'herkese uygun' : (a.who || '').toLocaleLowerCase('tr') + ' için'}` : x.key === 'color' ? `${(p.props.Renk || '').toLocaleLowerCase('tr')} rengiyle tercihine uyuyor` : x.key === 'budget' ? `${Budget.label(a.budget)} bütçende kalıyor` : x.key === 'deal' ? `%${p.d} indirimde` : '')
+    const bits = ok.map(x => x.key === 'type' ? 'aradığın ' + p.s.toLocaleLowerCase('tr') + ' kategorisinde' : x.key === 'who' ? (p.g === 'Unisex' ? 'herkese uygun' : (a.who || '').toLocaleLowerCase('tr') + ' için') : x.key === 'color' ? (p.props.Renk || '').toLocaleLowerCase('tr') + ' rengiyle tercihine uyuyor' : x.key === 'budget' ? Budget.label(a.budget) + ' bütçende kalıyor' : x.key === 'deal' ? '%' + p.d + ' indirimde' : '')
       .filter(Boolean)
     const head = F.mode === 'gift' ? ['Hediye paketine çok yakışacak bir seçim.', 'Yeni yıl sürprizi için güvenli bir tercih.', 'Sevdiklerini mutlu edecek bir hediye.'][rank % 3]
-      : F.mode === 'outlet' ? (p.o ? `${tl(p.o)} yerine ${tl(p.p)}: %${p.d} tasarruf.` : 'Outlet seçkisinden.') : rank === 0 ? 'Yanıtlarına en çok uyan ürün.' : 'Tercihlerine uygun bir alternatif.'
-    const tail = bad.length ? ` Tek fark: ${bad[0].short.toLocaleLowerCase('tr')} (${bad[0].have}).` : ''
-    return `${head} ${p.b ? p.b + ' imzalı bu ürün ' : 'Bu ürün '}${bits.length ? list(bits) : 'popüler seçimler arasında'}.${tail}`
+      : F.mode === 'outlet' ? (p.o ? tl0(p.o) + ' yerine ' + tl0(p.p) + ': %' + p.d + ' tasarruf.' : 'Outlet seçkisinden.') : rank === 0 ? 'Yanıtlarına en çok uyan ürün.' : 'Tercihlerine uygun bir alternatif.'
+    const real = bad.filter(x => x.have && x.have !== 'Belirtilmemiş'), tail = real.length ? ' Tek fark: ' + real[0].short.toLocaleLowerCase('tr') + ' (' + real[0].have + ').' : ''
+    return head + ' ' + (p.b ? p.b + ' imzalı bu ürün ' : 'Bu ürün ') + (bits.length ? list(bits) : 'popüler seçimler arasında') + '.' + tail
   }
   function results() {
-    const M = MODES[F.mode], a = { ...F.draft, ...(F.mode === 'outlet' ? { deal: true } : {}) }
+    const a = { ...F.draft, ...(F.mode === 'outlet' ? { deal: true } : {}) }
     let pool = Cat.products(F.cat)
     if (F.mode === 'outlet') pool = pool.filter(p => p.d > 0)
-    const ranked = Match.rank(pool, a, F.mode === 'outlet')
-    const top = ranked.slice(0, 6), great = ranked.filter(x => x.t === 'great').length
-    const chips = Object.entries(F.draft).filter(([k, v]) => v !== undefined && v !== '*').map(([k, v]) => `<span class="chip">${esc(Match.label(F.cat, k, v))}</span>`).join('')
-    F.top = top.map((x, i) => [x.p.id, desc(x.p, a, i)])
-    const lead = top[0] ? `<div class="pf-compare">${root.Shell.ICON.spark}<span><b>Karşılaştırma:</b> ${esc(top[0].p.n.split(' ').slice(0, 5).join(' '))} ${top[0].t === 'great' ? 'tüm tercihlerine uyan' : 'tercihlerine en yakın'} seçenek${top[1] ? `; ${tl(top[0].p.p)} fiyatıyla ${top[0].p.p <= top[1].p.p ? 'ikinci öneriden daha uygun' : 'ikinci öneriye göre daha üst segmentte'}` : ''}${top[0].p.d ? `, ayrıca %${top[0].p.d} indirimde` : ''}.</span></div>` : ''
-    return `<div class="pf-loading" aria-hidden="true"><i></i><i></i><i></i><span>Sana uygun ürünler hazırlanıyor…</span></div>
-      <div class="pf-res"><h2>${M.result}</h2><div class="chips">${chips}</div>
-      <p class="pf-count">${great ? `<b>${great}</b> ürün tüm yanıtlarına uyuyor` : 'Tüm yanıtlarına uyan ürün bulamadım, en yakın seçenekleri getirdim'} · ${esc(Cat.get(F.cat).name)}</p>${lead}
-      <div class="pf-list">${top.map((x, i) => `<div class="pf-item"><a href="${root.Shell.href.pdp(x.p.id)}"><img src="${img(x.p.im, 300)}" alt=""></a><div><a class="nm" href="${root.Shell.href.pdp(x.p.id)}">${esc(x.p.n)}</a>
-        <div class="pr">${x.p.o ? `<del>${tl(x.p.o)}</del> ` : ''}${x.p.d ? `<em>%${x.p.d}</em> ` : ''}<b>${tl(x.p.p)}</b></div><p class="ai" data-ai="${i}"></p>
-        <div class="row"><a class="btn sm" href="${root.Shell.href.pdp(x.p.id)}">Ürüne git</a><button class="btn sm ghost" data-add="${esc(x.p.id)}">Sepete ekle</button></div></div></div>`).join('')}</div>
-      <div class="row center"><button class="btn" data-f="all">Tümünü gör (${pool.length} ürün)</button><button class="btn ghost" data-f="restart">Yeniden başla</button></div></div>`
+    F.top = Match.rank(pool, a, F.mode === 'outlet').slice(0, 5).map((x, i) => ({ p: x.p, text: desc(x.p, a, i) }))
+    F.slide = 0; F.view = 'load'
+    dlg.className = 'pf pf-full'
+    dlg.innerHTML = '<div class="pf-load"><b>Kişiselleştirilmiş sonuçlarınızı hazırlıyoruz...</b><div class="pf-load-bar"><i></i></div></div>'
+    clearTimeout(F.timer)
+    F.timer = setTimeout(() => { if (dlg.open && F.view === 'load') slide() }, 1600)
   }
-  function streamDescs() {
-    const res = U.$('.pf-res', dlg); res.hidden = true
-    setTimeout(() => {
-      U.$('.pf-loading', dlg)?.remove(); res.hidden = false
-      F.top.forEach(([, text], i) => {
-        const el = U.$(`[data-ai="${i}"]`, dlg); if (!el) return
-        let n = 0; const t = setInterval(() => { n += 4; el.textContent = text.slice(0, n); if (n >= text.length) clearInterval(t) }, 14 + i * 3)
-      })
-    }, 900)
+  function slide() {
+    F.view = 'slide'
+    const n = F.top.length, k = F.slide, x = F.top[k]
+    if (!x) { dlg.innerHTML = CLOSE + '<div class="pf-load"><b>Bu seçimlere uyan ürün bulamadık.</b><button class="pf-pill" data-f="restart">' + I.restart + 'Başa Dön</button></div>'; return }
+    const p = x.p, color = F.draft.color && F.draft.color !== '*' && p.props?.Renk ? '<span>' + I.ok + 'Renk: ' + esc(p.props.Renk) + '</span>' : ''
+    const href = root.Shell.href.pdp(p.id)
+    dlg.innerHTML = CLOSE + '<div class="pf-rc"><a class="pf-rc-img" href="' + href + '"><img src="' + img(p.im, 600) + '" alt="' + esc(p.n) + '"></a><div class="pf-rc-info">'
+      + '<div class="pf-rc-nav"><button class="pf-arrow" data-f="prev" aria-label="Önceki öneri" ' + (k ? '' : 'disabled') + '>' + I.left + '</button><div><span class="lbl">ÖNERİLERİMİZ</span><div class="pf-dots">' + F.top.map((_, i) => '<i class="' + (i === k ? 'on' : '') + '"></i>').join('') + '</div></div><button class="pf-arrow" data-f="nxt" aria-label="Sonraki öneri" ' + (k < n - 1 ? '' : 'disabled') + '>' + I.right + '</button></div>'
+      + '<h3>' + esc(p.n) + '</h3><div class="pr"><b>' + tl0(p.p) + '</b>' + (p.o ? '<del>' + tl0(p.o) + '</del>' : '') + (p.d ? '<em>-%' + p.d + '</em>' : '') + '</div>'
+      + '<a class="pf-cta" href="' + href + '">Ürünü İncele</a>'
+      + '<div class="pf-ai">' + I.spark + '<p data-ai></p></div>'
+      + '<div class="pf-tags">' + (p.b ? '<span>' + I.ok + 'Marka: ' + esc(p.b) + '</span>' : '') + '<span>' + I.ok + 'Kategori: ' + esc(p.s) + '</span>' + color + '</div>'
+      + '<div class="pf-actions"><button class="pf-pill" data-f="restart">' + I.restart + 'Başa Dön</button><button class="pf-pill" data-f="compare">' + I.compare + 'Karşılaştır</button><button class="pf-pill" data-f="share">' + I.share + 'Paylaş</button></div>'
+      + '</div></div>'
+    root.Oz.type(U.$('[data-ai]', dlg), esc(x.text), null, 16)
+  }
+  function compare() {
+    F.view = 'compare'
+    const top = F.top.slice(0, 3)
+    const cell = fn => top.map(x => '<td>' + fn(x.p) + '</td>').join('')
+    dlg.innerHTML = CLOSE + '<div class="pf-cmp"><div class="pf-rc-nav"><button class="pf-arrow" data-f="back-slide" aria-label="Önerilere dön">' + I.left + '</button><div><span class="lbl">KARŞILAŞTIR</span></div><span></span></div>'
+      + '<table><tbody><tr><th></th>' + cell(p => '<a href="' + root.Shell.href.pdp(p.id) + '"><img src="' + img(p.im, 300) + '" alt=""></a>') + '</tr>'
+      + '<tr><th>Ürün</th>' + cell(p => '<b>' + esc(p.n) + '</b>') + '</tr>'
+      + '<tr><th>Fiyat</th>' + cell(p => '<span class="o">' + tl0(p.p) + '</span>' + (p.o ? ' <del>' + tl0(p.o) + '</del>' : '')) + '</tr>'
+      + '<tr><th>İndirim</th>' + cell(p => p.d ? '%' + p.d : '–') + '</tr>'
+      + '<tr><th>Marka</th>' + cell(p => esc(p.b || '–')) + '</tr>'
+      + '<tr><th>Kategori</th>' + cell(p => esc(p.s)) + '</tr>'
+      + '<tr><th>Renk</th>' + cell(p => esc(p.props?.Renk || '–')) + '</tr>'
+      + '<tr><th></th>' + cell(p => '<a class="pf-cta sm" href="' + root.Shell.href.pdp(p.id) + '">Ürünü İncele</a>') + '</tr></tbody></table></div>'
+  }
+  async function share() {
+    const p = F.top[F.slide]?.p; if (!p) return
+    const url = new URL(root.Shell.href.pdp(p.id), location.href).href
+    try {
+      if (navigator.share) await navigator.share({ title: p.n, url })
+      else { await navigator.clipboard.writeText(url); root.Shell.toast('<b>Bağlantı kopyalandı</b> · ' + esc(p.n.slice(0, 40))) }
+    } catch (e) { /* paylaşım iptal edildi */ }
   }
 
   root.Finder = { open, _store(m) { F.market = m; F.cat = null; F.i = 0; F.draft = {}; setTimeout(render) } }
