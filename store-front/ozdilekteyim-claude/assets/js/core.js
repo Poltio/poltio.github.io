@@ -119,7 +119,7 @@
   const ALIAS = [
     [/kosu ayakkabi|spor ayakkabi|sneaker/, 'ayakkabi', 'Sneaker'], [/terlik/, 'ayakkabi', 'Terlik'], [/panduf|ev ayakkabisi/, 'ayakkabi', 'Panduf'], [/bot|cizme/, 'kadin2', 'Ayakkabı'],
     [/parfum|koku/, 'parfum-kozmetik', 'Parfüm'], [/fondoten/, 'parfum-kozmetik', 'Fondöten'], [/ruj|makyaj/, 'parfum-kozmetik', null], [/sampuan/, 'parfum-kozmetik', 'Şampuan'],
-    [/kedi mama|kedime/, 'crony-pet2', 'Kedi Maması'], [/kopek mama|kopegime/, 'crony-pet2', 'Köpek Maması'], [/tasma/, 'crony-pet2', 'Tasma'],
+    [/kedi\w* .{0,12}mama|mama.{0,12} kedi/, 'crony-pet2', 'Kedi Maması'], [/kopeg?\w* .{0,12}mama|mama.{0,12} kopek/, 'crony-pet2', 'Köpek Maması'], [/\bkedi|\bkopek|patili/, 'crony-pet2', null], [/tasma/, 'crony-pet2', 'Tasma'],
     [/battaniye|usuyorum|sicak tut|polar ortu/, 'ev-tekstili', 'Battaniye'], [/nevresim/, 'ev-tekstili', 'Nevresim Takımı'], [/havlu/, 'ev-tekstili', 'Havlu'], [/bornoz/, 'ev-tekstili', 'Bornoz'], [/hali|kilim/, 'ev-tekstili', 'Halı'],
     [/lokum/, 'ozdilek-lokum', null], [/cikolata/, 'm-atistirmaliklar', null], [/biskuvi/, 'm-atistirmaliklar', null], [/cips|kraker/, 'm-atistirmaliklar', null],
     [/kahve/, 'm-icecek', null], [/\bcay\b|caylar/, 'm-icecek', null], [/kola|gazoz/, 'm-icecek', null], [/peynir/, 'm-sut-urunleri-kahvaltilik', null], [/recel/, 'm-sut-urunleri-kahvaltilik', 'Reçeller'],
@@ -151,9 +151,15 @@
     let hit = null
     const al = ALIAS.find(([re]) => re.test(raw))
     if (al) hit = { c: al[1], s: al[2] }
-    const subs = subIndex.filter(x => x.n.length > 2 && (raw.includes(' ' + x.n + ' ') || (x.n.split(' ').length > 1 && x.n.split(' ').every(w => raw.includes(' ' + w)))))
+    const subs = subIndex.filter(x => x.w >= 3 && x.n.length > 2 && (raw.includes(' ' + x.n + ' ') || (x.n.split(' ').length > 1 && x.n.split(' ').every(w => raw.includes(' ' + w)))))
       .sort((a, b) => b.n.length - a.n.length || (a.market === !!preferMarket ? -1 : 1) - (b.market === !!preferMarket ? -1 : 1) || b.w - a.w)
-    if (!subs.length) subIndex.filter(x => x.n.split(' ').length > 1 && x.n.split(' ')[0].length > 4 && raw.includes(' ' + x.n.split(' ')[0] + ' ')).sort((a, b) => b.w - a.w).forEach(x => subs.push(x))
+    // Baş isim eşleşmesi: "çikolata" → Sütlü Çikolata, Çikolata Bar… (aynı kategorideki tüm eşleşmeler birlikte)
+    let multi = null
+    if (!subs.length) {
+      const hn = subIndex.filter(x => x.w >= 3 && x.n.split(' ').length > 1 && x.n.split(' ').some(w => w.length > 4 && raw.includes(' ' + w + ' '))).sort((a, b) => (a.market === !!preferMarket ? -1 : 1) - (b.market === !!preferMarket ? -1 : 1) || b.w - a.w)
+      hn.forEach(x => subs.push(x))
+      if (hn.length) { const same = hn.filter(x => x.c === hn[0].c); if (same.length > 1) multi = same.map(x => x.s) }
+    }
     const WHO_CAT = { 'Kadın': 'kadin2', 'Erkek': 'erkek', 'Kız Çocuk': 'cocuk', 'Erkek Çocuk': 'cocuk', 'Bebek': 'cocuk', 'Çocuk': 'cocuk' }
     const inWhoCat = out.who && subs.find(x => x.c === WHO_CAT[out.who] || (Cat.get(x.c).genders || []).includes(out.who))
     const inAliasCat = hit && subs.find(x => x.c === hit.c)
@@ -172,7 +178,8 @@
       const scored = C.products.map(p => { const n = U.norm(p.n + ' ' + (p.b ?? '') + ' ' + (p.s ?? '')); return { p, h: words.filter(w => n.includes(w)).length } }).filter(x => x.h).sort((a, b) => b.h - a.h || ((a.p.c.startsWith('m-')) === !!preferMarket ? -1 : 1))
       if (scored.length) { const best = scored[0]; hit = { c: best.p.c }; const sameSub = scored.filter(x => x.h === best.h && x.p.c === best.p.c && x.p.s === best.p.s).length; if (sameSub >= 2) hit.s = best.p.s }
     }
-    if (hit) { out.cat = hit.c; if (hit.s && Cat.get(hit.c)?.subs.includes(hit.s)) out.type = [hit.s] }
+    if (hit && multi && hit.c === subs[0].c && !inWhoCat) hit.s = multi
+    if (hit) { out.cat = hit.c; const t = [].concat(hit.s || []).filter(s => Cat.get(hit.c)?.subs.includes(s)); if (t.length) out.type = t }
     // Ürün adında geçmesi gereken ek kelimeler (ör. marka/model)
     if (out.cat) {
       const known = U.norm([Cat.get(out.cat)?.name ?? '', ...(out.type ?? []), out.color ?? '', out.who ?? ''].join(' '))
