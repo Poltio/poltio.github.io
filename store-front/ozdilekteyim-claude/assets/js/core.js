@@ -112,7 +112,7 @@
   }
 
   /* Doğal dil ayrıştırma: "1000 TL altı kırmızı battaniye", "annem için parfüm", "indirimli erkek mont" */
-  const STOP = new Set('bir icin icn istiyorum ariyorum aramak bana olsun olan olarak ve ile en cok daha gibi bul goster lazim lutfen tl lira alti altinda kadar ustu uzeri civari butce butcem fiyat fiyatli uygun ucuz pahali hediye hediyesi indirimli indirim outlet firsat kampanyali bu su o de da mi mu icinde tane adet her seyi neler var yok yeni guzel kaliteli sik rahat ozel'.split(' '))
+  const STOP = new Set('bir icin icn istiyorum ariyorum aramak bana olsun olan olarak ve ile en cok daha gibi bul goster lazim lutfen tl lira alti altinda kadar ustu uzeri civari butce butcem fiyat fiyatli uygun ucuz pahali hediye hediyesi indirimli indirim outlet firsat kampanyali bu su o de da mi mu icinde tane adet her seyi neler var yok yeni guzel kaliteli sik rahat ozel yas yasinda yasindaki numara no aylik beden boy'.split(' '))
   const COLORS = [['Siyah', /siyah/], ['Beyaz', /beyaz/], ['Gri', /\bgri\b|antrasit/], ['Bej & Krem', /\bbej\b|krem|ekru/], ['Kahverengi', /kahverengi|kahve rengi|taba/], ['Lacivert', /lacivert/], ['Mavi', /\bmavi\b|turkuaz/], ['Kırmızı & Bordo', /kirmizi|bordo/], ['Yeşil', /yesil|haki/], ['Pembe', /pembe|pudra/], ['Mor', /\bmor\b|lila/], ['Sarı & Turuncu', /\bsari\b|turuncu/], ['Altın', /altin rengi|gold/]]
   const WHO = [['Kız Çocuk', /kiz cocu|kizim|kizima|kiz kardes/], ['Erkek Çocuk', /erkek cocu|oglum|ogluma|ogul/], ['Bebek', /bebek|bebegim|yeni dogan/], ['Kadın', /kadin|bayan|annem|anneme|anne |kiz arkadas|sevgilime k|esime k|teyze|hala|ablam/], ['Erkek', /erkek|babam|babama|baba |dedem|abim|erkek arkadas|sevgilime e|esime e|amca|dayi/], ['Çocuk', /cocuk|cocugum|cocuguma|yegen/]]
   // Kelime → (kategori, alt kategori) eşlemesi: alt kategori adlarından otomatik + elle eklenen eşanlamlılar.
@@ -156,14 +156,20 @@
     // Baş isim eşleşmesi: "çikolata" → Sütlü Çikolata, Çikolata Bar… (aynı kategorideki tüm eşleşmeler birlikte)
     let multi = null
     if (!subs.length) {
-      const hn = subIndex.filter(x => x.w >= 3 && x.n.split(' ').length > 1 && x.n.split(' ').some(w => w.length > 4 && raw.includes(' ' + w + ' '))).sort((a, b) => (a.market === !!preferMarket ? -1 : 1) - (b.market === !!preferMarket ? -1 : 1) || b.w - a.w)
+      const hn = subIndex.filter(x => x.w >= 3 && x.n.split(' ').length > 1 && x.n.split(' ').some(w => w.length > 4 && raw.includes(' ' + w))).sort((a, b) => (a.market === !!preferMarket ? -1 : 1) - (b.market === !!preferMarket ? -1 : 1) || b.w - a.w)
       hn.forEach(x => subs.push(x))
       if (hn.length) { const same = hn.filter(x => x.c === hn[0].c); if (same.length > 1) multi = same.map(x => x.s) }
     }
     const WHO_CAT = { 'Kadın': 'kadin2', 'Erkek': 'erkek', 'Kız Çocuk': 'cocuk', 'Erkek Çocuk': 'cocuk', 'Bebek': 'cocuk', 'Çocuk': 'cocuk' }
     const inWhoCat = out.who && subs.find(x => x.c === WHO_CAT[out.who] || (Cat.get(x.c).genders || []).includes(out.who))
     const inAliasCat = hit && subs.find(x => x.c === hit.c)
-    if (inWhoCat) hit = { c: inWhoCat.c, s: inWhoCat.s }
+    // Birden çok kelime varsa: tüm kelimeleri ürün adında taşıyan alt kategoriyi tercih et ("spiderman havlu" → Lisanslı > Spiderman)
+    const cw = raw.trim().split(' ').filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w) && !COLORS.some(([, re]) => re.test(' ' + w + ' ')) && !WHO.some(([, re]) => re.test(' ' + w + ' ')))
+    const full = cw.length > 1 && subs.map(x => ({ x, n: Cat.products(x.c).filter(p => p.s === x.s && cw.every(w => U.norm(p.n + ' ' + p.s).includes(w.slice(0, Math.min(5, w.length))))).length })).filter(y => y.n).sort((a, b) => b.n - a.n)[0]
+    const lic = subs.find(x => x.c === 'lisansli-urunler' && raw.includes(' ' + x.n + ' '))
+    if (full && (!inWhoCat || full.x.c === inWhoCat.c)) hit = { c: full.x.c, s: full.x.s }
+    else if (lic) hit = { c: lic.c, s: lic.s }
+    else if (inWhoCat) hit = { c: inWhoCat.c, s: inWhoCat.s }
     else if (inAliasCat) hit = { c: inAliasCat.c, s: inAliasCat.s }
     else if (subs.length && (!hit || subs[0].n.length > 5)) hit = { c: subs[0].c, s: subs[0].s }
     if (!hit) { const cat = catIndex.filter(x => raw.includes(' ' + x.n + ' ')).sort((a, b) => (a.market === !!preferMarket ? -1 : 1) - (b.market === !!preferMarket ? -1 : 1))[0]; if (cat) hit = { c: cat.c } }
@@ -178,13 +184,14 @@
       const scored = C.products.map(p => { const n = U.norm(p.n + ' ' + (p.b ?? '') + ' ' + (p.s ?? '')); return { p, h: words.filter(w => n.includes(w)).length } }).filter(x => x.h).sort((a, b) => b.h - a.h || ((a.p.c.startsWith('m-')) === !!preferMarket ? -1 : 1))
       if (scored.length) { const best = scored[0]; hit = { c: best.p.c }; const sameSub = scored.filter(x => x.h === best.h && x.p.c === best.p.c && x.p.s === best.p.s).length; if (sameSub >= 2) hit.s = best.p.s }
     }
-    if (hit && multi && hit.c === subs[0].c && !inWhoCat) hit.s = multi
+    if (hit && multi && hit.c === subs[0]?.c && !inWhoCat && !(al && al[2])) hit.s = multi
     if (hit) { out.cat = hit.c; const t = [].concat(hit.s || []).filter(s => Cat.get(hit.c)?.subs.includes(s)); if (t.length) out.type = t }
     // Ürün adında geçmesi gereken ek kelimeler (ör. marka/model)
     if (out.cat) {
       const known = U.norm([Cat.get(out.cat)?.name ?? '', ...(out.type ?? []), out.color ?? '', out.who ?? ''].join(' '))
       const pool = Cat.products(out.cat)
-      const extra = words.filter(w => !known.includes(w) && !COLORS.some(([, re]) => re.test(' ' + w + ' ')) && !WHO.some(([, re]) => re.test(' ' + w + ' ')) && pool.some(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)) && pool.filter(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)).length < pool.length * 0.6)
+      const kw = known.split(' ')
+      const extra = words.filter(w => !known.includes(w) && !kw.some(k => k.startsWith(w.slice(0, Math.min(4, w.length - 1)))) && !COLORS.some(([, re]) => re.test(' ' + w + ' ')) && !WHO.some(([, re]) => re.test(' ' + w + ' ')) && pool.some(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)) && pool.filter(p => U.norm(p.n + ' ' + (p.b ?? '')).includes(w)).length < pool.length * 0.6)
       if (extra.length) out.term = extra.slice(0, 3).join(' ')
     }
     if (out.who && out.cat && (Cat.get(out.cat).genders || []).length < 2) {

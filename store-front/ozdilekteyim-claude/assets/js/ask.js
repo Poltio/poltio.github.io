@@ -98,8 +98,9 @@
     U.$('[data-chips]', dlg).innerHTML = base.concat(feats).join('')
   }
   function drop(k) {
-    if (k.startsWith('feat:')) { delete (I.feat || {})[k.slice(5)]; return }
-    delete I[k]; if (k === 'cat') { I = {}; done = new Set() }
+    if (k.startsWith('feat:')) delete (I.feat || {})[k.slice(5)]
+    else { delete I[k]; if (k === 'cat') { I = {}; done = new Set() } }
+    done.delete(k)
     asked = Math.max(0, asked - 1)
   }
   function assign(k, v) {
@@ -127,9 +128,9 @@
   function textFeats(text, c) {
     const n = ' ' + U.norm(text) + ' ', pool = Cat.products(c.key)
     for (const g of FEATS.filter(x => !x.on || x.on.includes(c.key))) for (const o of g.opts) {
-      if (typeof o[1] === 'function' || !o[1].test(n)) continue
-      if (o[1].test(' ' + U.norm([].concat(I.type || []).join(' ')) + ' ')) continue
-      if (pool.some(p => test(o, nm(p)))) { I.feat = { ...(I.feat || {}), [g.id]: o[0] }; done.add('feat:' + g.id) }
+      if (!test(o, n)) continue
+      if (test(o, ' ' + U.norm([].concat(I.type || []).join(' ')) + ' ')) continue
+      if (pool.some(p => test(o, nm(p)))) { I.feat = { ...(I.feat || {}), [g.id]: o[0] }; done.add('feat:' + g.id); if (I.term && test(o, ' ' + U.norm(I.term) + ' ')) delete I.term }
     }
   }
 
