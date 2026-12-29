@@ -558,16 +558,7 @@ body:has(dialog.pf[open]) .poltio-floating-container, body:has(dialog.pf[open]) 
 .visits button:hover { background: #ffe2cc }
 .jump { background: #1d1d1f; color: #fff; padding: 9px 16px; font-size: 13px; align-self: center; margin: 4px auto 0 }
 .jump:hover { background: #000 }
-.search { position: relative }
 .ask-btn sup { background: #0f7a50; color: #fff; border-radius: 99px; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; text-align: center }
-.tease { position: absolute; z-index: 60; top: calc(100% + 8px); left: 0; right: 0; display: flex; align-items: flex-start; background: #fff; border-radius: 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, .22); padding: 12px; animation: tease .35s ease-out }
-.tease-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; text-align: left }
-.tease-im { display: flex; flex: 0 0 auto }
-.tease-im img { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; border: 2px solid #fff; background: var(--soft) }
-.tease-im img + img { margin-left: -18px }
-.tease-tx { flex: 1; min-width: 0; display: grid; gap: 2px }
-.tease-tx b { color: var(--ink); font-size: 15px }
-@keyframes tease { from { opacity: 0; transform: translateY(-6px) } }
 .past p { margin: 6px 0 8px; font-weight: 600; font-size: 13px; color: var(--ink) }
 .past > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px }
 .past a { display: grid; gap: 4px; font-size: 12px; min-width: 0; align-content: start }
@@ -588,5 +579,4 @@ body:has(dialog.pf[open]) .poltio-floating-container, body:has(dialog.pf[open]) 
 .leap-day b { font-size: 92px; line-height: 1.15; font-weight: 800 }
 .leap-day small { font-size: 16px; font-weight: 600 }
 .leap-day small:first-child { width: 100%; text-align: center; background: var(--brand); color: #fff; padding: 10px }
-@media (max-width: 860px) { .tease-go .btn { display: none } }
 @media (max-width: 768px) { .pf-rc .jump { position: static; margin: 14px auto 0; display: block } }
