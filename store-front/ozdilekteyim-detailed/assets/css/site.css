@@ -542,7 +542,7 @@ dialog::backdrop { background: rgba(20, 16, 40, .5); backdrop-filter: blur(2px) 
 .poltio-first-text { padding: 0 1em; color: #fff; background: #d12c21; border: 1px solid #d12c21; display: flex; justify-content: center; align-items: center; font-size: .8rem; font-style: normal; font-weight: 700; line-height: normal; min-height: 48px; height: 43px; white-space: nowrap }
 .poltio-middle-img img { display: block; width: 240px; height: 120px; object-fit: cover; background: #fff }
 .poltio-second-text { padding: .875rem 1rem; color: #fff; background: #d12c21; font-size: 1.25rem; font-style: normal; font-weight: 700; line-height: 100%; display: flex; justify-content: center; align-items: center; text-align: center; height: 100% }
-.poltio-floating-container:focus-within { box-shadow: rgba(0, 0, 0, .1) 0 .5em 1.25em 0, 0 0 0 3px #fff inset }
+.poltio-floating-container:has(:focus-visible) { box-shadow: rgba(0, 0, 0, .1) 0 .5em 1.25em 0, 0 0 0 3px #fff inset }
 .hoverdiv { width: 3.6rem; height: 13.5rem; position: fixed; top: 0; bottom: 1.5rem; right: 0; margin: auto; z-index: 99 }
 @media (hover: none) { .hoverdiv { display: none } }
 @media (prefers-reduced-motion: reduce) { .poltio-floating-container, .poltio-floating-container * { animation: none !important; transition: none !important } }
