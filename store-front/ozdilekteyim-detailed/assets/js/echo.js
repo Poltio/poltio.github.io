@@ -34,13 +34,19 @@
     const w = why(p, bad[0])
     return `<strong>Bu ürün sana pek uygun olmayabilir.</strong> ${esc(w[0].toLocaleUpperCase('tr') + w.slice(1))}${bad[1] ? `, ayrıca ${esc(why(p, bad[1]))}` : ''}.${alt ? ' Senin için daha yakın bir seçenek buldum.' : ''}`
   }
-  let timer
+  /* Echo kutusu görünür olunca kısa bir "düşünüyor" anının ardından yorumunu yazarak verir; ✓/✕ satırları ve öneri yazı bitince belirir. */
+  let io
   function stream(el, html) {
-    clearInterval(timer)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.innerHTML = html; return }
-    const plain = html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"')
-    let i = 0; el.classList.add('typing')
-    timer = setInterval(() => { i += 3; if (i >= plain.length) { clearInterval(timer); el.innerHTML = html; el.classList.remove('typing'); return } el.textContent = plain.slice(0, i) }, 16)
+    if (!el) return
+    const box = el.closest('.echo')
+    const go = () => {
+      el.innerHTML = '<span class="echo-think"><i></i><i></i><i></i> Echo bu ürünü senin yanıtlarına göre değerlendiriyor</span>'
+      setTimeout(() => root.Oz.type(el, html, end => { if (end) box?.classList.add('echo-done') }, 24), 750)
+    }
+    io?.disconnect()
+    if (!('IntersectionObserver' in window)) return go()
+    io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go() } }, { threshold: .4 })
+    io.observe(el)
   }
   /* Henüz sorulmamış ilk soru (kademeli profilleme) */
   function nextQ(c, a) { return c.questions.find(q => a[q.key] === undefined) }
@@ -65,8 +71,9 @@
     }
     if (!answered) {
       el.innerHTML = `<div class="echo echo-invite"><div class="echo-hd">${MARK}</div><div class="echo-bd">
-        <p class="echo-msg">Bu ürün sana uygun mu? Bir soruya yanıt ver, Echo hemen söylesin.</p>
+        <p class="echo-msg" data-msg></p>
         <p class="echo-q">${esc(q.title)}</p><div class="echo-opts">${qButtons(c, q, p)}</div></div></div>`
+      stream(U.$('[data-msg]', el), 'Bu ürün sana uygun mu? Bir soruya yanıt ver, Echo hemen söylesin.')
       return
     }
     const tier = Match.tier(p, a) || 'great'
@@ -74,7 +81,7 @@
     const best = Match.rank(Cat.products(p.c), a)[0]
     const alt = best && best.p.id !== p.id && best.s > Match.score(p, a) + 5 ? best.p : null
     const rows = Match.reasons(p, a)
-    el.innerHTML = `<div class="echo">
+    el.innerHTML = `<div class="echo echo-live">
       <div class="echo-hd">${MARK}<span class="verdict v-${cls}">${label}</span></div>
       <div class="echo-bd">
         <p class="echo-msg" data-msg aria-live="polite"></p>
