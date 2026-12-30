@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <script src="../../sdk-host.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/public/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Libre+Franklin:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../../store-front/rebul/assets/css/base.css">
+  <link rel="stylesheet" href="../../../store-front/rebul/assets/css/home.css">
+  <link rel="stylesheet" href="../../../store-front/rebul/assets/css/rebul.css">
+  <link rel="stylesheet" href="page.css">
+  <title>Ana sayfa · Atelier Rebul · Poltio test page</title>
+  <script>
+    (function (t, e, p, i, n) {
+      if (!(t.poltio && t.poltio.push)) {
+        t.poltio = {
+          queue: [],
+          push: function (s, r, u) {
+            t.poltio.queue.push([s, r, u]);
+          },
+        };
+        var o = e.createElement('script');
+        (o.id = 'poltiosdk'),
+          (o.async = !0),
+          (o.src = p + '/' + i + '?p=' + n + '&r=' + encodeURIComponent(t.location.href)),
+          e.head.appendChild(o);
+      }
+    })(
+      window,
+      document,
+      window.POLTIO_SDK_HOST || 'https://sdk-stage.poltio.com',
+      'poltio.js',
+      '23000036'
+    );
+  </script>
+</head>
+<body>
+  <div id="top"></div>
+  <main>
+    <img class="t-hero" src="https://d3b8d9-atelier.akinoncloudcdn.com/cms/2026/11/05/84aba6a9-dd4a-4d76-a1af-d937a52b338f.jpg" alt="">
+    <section class="shelf wrap">
+      <header class="h-head"><h1 class="display">Çok sevilenler</h1></header>
+      <div class="shelf__row" data-shelf></div>
+    </section>
+  </main>
+
+  <script src="../../../ai-search/rebul/catalog.js"></script>
+  <script src="../../../ai-search/rebul/flow.js"></script>
+  <script src="../../../ai-search/rebul/phrases.js"></script>
+  <script src="../../../store-front/rebul/data/catalog.js"></script>
+  <script src="../../../store-front/rebul/assets/js/match.js"></script>
+  <script src="../../../store-front/rebul/assets/js/ui.js"></script>
+  <script src="page.js"></script>
+</body>
+</html>
