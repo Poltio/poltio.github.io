@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+  <head>
+    <script src="../sdk-host.js"></script>
+    <title>Poltio SDK Guided Search &mdash; Results Page</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="shortcut icon" href="/public/favicon.ico" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      (function (t, e, p, i, n) {
+        if (!(t.poltio && t.poltio.push)) {
+          t.poltio = {
+            queue: [],
+            push: function (s, r, u) {
+              t.poltio.queue.push([s, r, u]);
+            },
+          };
+          var o = e.createElement('script');
+          ((o.id = 'poltiosdk'),
+            (o.async = !0),
+            (o.src =
+              p +
+              '/' +
+              i +
+              '?p=' +
+              n +
+              '&r=' +
+              encodeURIComponent(t.location.href) +
+              (/[?&]cookie=off(&|$)/.test(t.location.search) ? '&cookie=off' : '')),
+            e.head.appendChild(o));
+        }
+      })(
+        window,
+        document,
+        (window.POLTIO_SDK_HOST || 'https://sdk-stage.poltio.com'),
+        'poltio.js',
+        '5431023'
+      );
+    </script>
+  </head>
+  <body>
+    <div class="mx-auto max-w-5xl px-6 py-16">
+      <a href="../2026.html#guided-search" class="mb-4 inline-block text-sm text-[#009EEC] hover:underline">&larr; Staging Test Cases</a>
+      <h1 class="text-3xl font-bold tracking-tight text-gray-900">Guided Search &mdash; Results Page</h1>
+      <p class="mt-4 text-base text-gray-600">
+        The setup&rsquo;s results selector is <code class="rounded bg-gray-100 px-1">#gs-results</code> and its results page URL is this page. The results fill the space between the input and the footer text.
+      </p>
+
+      <form id="gs-form" role="search" class="mt-8 flex max-w-xl gap-2">
+        <input type="search" id="gs-search" name="q" aria-label="Search products" placeholder="Search products" autocomplete="off" class="grow rounded-lg border border-gray-400 px-4 py-2 text-base" />
+        <button class="rounded-lg bg-gray-900 px-4 py-2 text-white">Search</button>
+      </form>
+
+      <div id="gs-results" class="mt-8"></div>
+      <p class="mt-8 border-t border-gray-200 pt-4 text-sm text-gray-600">This text belongs to the shop. It should sit right below the results, with no gap and no inner scrollbar above it.</p>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      for (const name of ['sdk', 'poltio_widget', 'cookie']) {
+        if (!params.has(name)) continue;
+        const field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = name;
+        field.value = params.get(name);
+        document.getElementById('gs-form').append(field);
+      }
+    </script>
+  </body>
+</html>
