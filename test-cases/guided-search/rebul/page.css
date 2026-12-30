@@ -1,0 +1,10 @@
+.t-icon { cursor: pointer; }
+.t-hero { display: block; width: 100%; height: min(46vw, 480px); object-fit: cover; }
+.card__add { display: none; }
+@media (min-width: 1024px) { .t-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* A simple copy of the PersonaClick overlay the live site opens. */
+#pc_instant_search_box { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .45); }
+#pc_instant_search_box form { display: flex; gap: 8px; padding: 24px var(--gutter); background: #fff; }
+#pc_instant_search_box input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid #767676; font: 16px var(--caps); }
+.site-header .logo--img img { width: 120px; height: auto; filter: invert(1); }
