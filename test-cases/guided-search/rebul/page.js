@@ -5,6 +5,7 @@
   const params = new URLSearchParams(location.search);
   const $ = (s) => document.querySelector(s);
 
+  const search = $('.t-search');
   // The live site's own markup for the two search icons: same handler, no class or id worth selecting.
   $('#top').outerHTML = `<div class="demo-bar">Poltio konsept demosu · Atelier Rebul mağazası değildir, ödeme kapalıdır</div>
     <header class="site-header rb-header">
@@ -23,7 +24,23 @@
       <nav class="nav rb-nav hide-mobile" aria-label="Ana menü">${NAV.map((n) => `<a href="list.html?search_text=${encodeURIComponent(n)}">${n}</a>`).join('')}</nav>
     </header>`;
 
-  window.pcToggleSearchBox = () => {
+  if (search) {
+    $('.site-header__left').replaceChildren();
+    $('.site-header__bar').after(search);
+    search.insertAdjacentHTML('afterbegin', ICON.search);
+    for (const name of ['sdk', 'poltio_widget', 'poltio_search_preview']) {
+      if (!params.has(name)) continue;
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = name;
+      hidden.value = params.get(name);
+      search.append(hidden);
+    }
+  }
+
+  // Both demos use the same signed [onclick^="pcToggleSearchBox"] preview selector.
+  window.pcToggleSearchBox = (trigger) => {
+    if (trigger instanceof HTMLInputElement) return trigger.focus();
     const shown = $('#pc_instant_search_box');
     if (shown) return shown.remove();
     document.body.insertAdjacentHTML(

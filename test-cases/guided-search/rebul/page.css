@@ -8,3 +8,32 @@
 #pc_instant_search_box form { display: flex; gap: 8px; padding: 24px var(--gutter); background: #fff; }
 #pc_instant_search_box input { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid #767676; font: 16px var(--caps); }
 .site-header .logo--img img { width: 120px; height: auto; filter: invert(1); }
+
+/* search-box.html uses a native shop input. Guided Search adds the glint and example. */
+.rb-header:has(.t-search) { display: flow-root; }
+.t-search {
+  position: relative; width: min(670px, 100% - 2 * var(--gutter));
+  margin: 0 auto 18px; color: #24211e;
+}
+.t-search input[type="search"] {
+  display: block; width: 100%; height: 54px; padding: 0 56px 0 58px;
+  background: white; border: 0; border-radius: 27px; color: inherit;
+  font: 16px var(--font); appearance: none;
+}
+.t-search input::placeholder { color: #69635f; opacity: 1; }
+.t-search input:focus { outline: 2px solid #f5cd98; outline-offset: 3px; }
+.t-search > svg {
+  position: absolute; left: 20px; top: 15px; width: 24px; height: 24px; pointer-events: none;
+}
+.t-search button {
+  position: absolute; right: 5px; top: 5px; display: grid; place-items: center;
+  height: 44px; width: 44px; background: #f6f0e9; color: #794f31;
+  border: 0; border-radius: 50%; cursor: pointer;
+}
+.t-search button:hover { background: #f3d9b8; }
+.t-search button svg { width: 21px; height: 21px; }
+@media (max-width: 600px) {
+  .t-search { margin-bottom: 12px; }
+  .t-search input[type="search"] { padding-left: 46px; }
+  .t-search > svg { left: 12px; }
+}
